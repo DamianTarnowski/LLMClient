@@ -23,6 +23,7 @@ static TOKENIZERS: Lazy<RwLock<HashMap<String, TokenizerType>>> = Lazy::new(|| R
 
 #[no_mangle]
 pub extern "C" fn tokenizer_init(path: *const c_char) -> i32 {
+    if path.is_null() { return -1; }
     let c_str = unsafe { CStr::from_ptr(path) };
     let path_str = match c_str.to_str() {
         Ok(s) => s,
@@ -44,6 +45,7 @@ pub extern "C" fn tokenizer_init(path: *const c_char) -> i32 {
 
 #[no_mangle]
 pub extern "C" fn tokenizer_encode(text: *const c_char, out_ids: *mut i32, max_len: usize) -> i32 {
+    if text.is_null() || out_ids.is_null() { return -1; }
     let c_str = unsafe { CStr::from_ptr(text) };
     let text_str = match c_str.to_str() {
         Ok(s) => s,
@@ -69,6 +71,7 @@ pub extern "C" fn tokenizer_encode(text: *const c_char, out_ids: *mut i32, max_l
 
 #[no_mangle]
 pub extern "C" fn tokenizer_decode(ids: *const i32, len: usize) -> *mut c_char {
+    if ids.is_null() { return ptr::null_mut(); }
     let guard = TOKENIZER.read().unwrap();
     let tokenizer = match guard.as_ref() {
         Some(t) => t,
@@ -77,7 +80,7 @@ pub extern "C" fn tokenizer_decode(ids: *const i32, len: usize) -> *mut c_char {
     let ids_slice = unsafe { std::slice::from_raw_parts(ids, len) };
     let tokens: Vec<u32> = ids_slice.iter().map(|&id| id as u32).collect();
     match tokenizer.decode(&tokens, true) {
-        Ok(text) => CString::new(text).unwrap().into_raw(),
+        Ok(text) => decoded_string(text),
         Err(_) => ptr::null_mut(),
     }
 }
@@ -94,6 +97,7 @@ pub extern "C" fn tokenizer_cleanup() {
 /// Najpierw próbuje HuggingFace tokenizers, potem Kitoken
 #[no_mangle]
 pub extern "C" fn tokenizer_init_named(name: *const c_char, path: *const c_char) -> i32 {
+    if name.is_null() || path.is_null() { return -1; }
     let name_str = match unsafe { CStr::from_ptr(name) }.to_str() {
         Ok(s) => s.to_string(),
         Err(_) => return -1,
@@ -149,6 +153,7 @@ pub extern "C" fn tokenizer_encode_named(
     out_ids: *mut i32,
     max_len: usize
 ) -> i32 {
+    if name.is_null() || text.is_null() || out_ids.is_null() { return -1; }
     let name_str = match unsafe { CStr::from_ptr(name) }.to_str() {
         Ok(s) => s,
         Err(_) => return -1,
@@ -202,6 +207,7 @@ pub extern "C" fn tokenizer_decode_named(
     ids: *const i32,
     len: usize
 ) -> *mut c_char {
+    if name.is_null() || ids.is_null() { return ptr::null_mut(); }
     let name_str = match unsafe { CStr::from_ptr(name) }.to_str() {
         Ok(s) => s,
         Err(_) => return ptr::null_mut(),
@@ -232,12 +238,30 @@ pub extern "C" fn tokenizer_decode_named(
         }
     };
     
-    CString::new(text).unwrap().into_raw()
+    decoded_string(text)
+}
+
+fn decoded_string(text: String) -> *mut c_char {
+    // A C string cannot represent an embedded NUL. Keep the existing error convention.
+    CString::new(text).map(CString::into_raw).unwrap_or(ptr::null_mut())
+}
+
+/// Releases a result returned by either decoder. Null is a no-op.
+///
+/// # Safety
+/// Pass an unmodified result returned by this library exactly once.
+/// The caller must copy the UTF-8 bytes before releasing the string.
+#[no_mangle]
+pub unsafe extern "C" fn tokenizer_free_string(text: *mut c_char) {
+    if !text.is_null() {
+        drop(unsafe { CString::from_raw(text) });
+    }
 }
 
 /// Usuwa tokenizer o podanej nazwie
 #[no_mangle]
 pub extern "C" fn tokenizer_cleanup_named(name: *const c_char) -> i32 {
+    if name.is_null() { return -1; }
     let name_str = match unsafe { CStr::from_ptr(name) }.to_str() {
         Ok(s) => s,
         Err(_) => return -1,

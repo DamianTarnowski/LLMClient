@@ -26,8 +26,39 @@ public static class TokenizerNative
     [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
     public static extern void tokenizer_cleanup();
 
+    // Native strings belong to the same Rust module that decoded them.
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    public static extern void tokenizer_free_string(IntPtr text);
+
+    private static bool IsCString(string value) => value is not null && !value.Contains('\0');
+
+    private static string? ReadDecodedString(IntPtr text)
+    {
+        if (text == IntPtr.Zero)
+            return null;
+
+        try
+        {
+            return Marshal.PtrToStringUTF8(text);
+        }
+        finally
+        {
+            try
+            {
+                tokenizer_free_string(text);
+            }
+            catch (EntryPointNotFoundException)
+            {
+                // Older shipped builds have no matching deallocator. Never free
+                // their Rust allocations with Marshal.FreeHGlobal.
+                System.Diagnostics.Debug.WriteLine("Rebuild tokenizer_rust to release decoded strings.");
+            }
+        }
+    }
+
     public static Task<int> InitAsync(string path) =>
         Task.Run(() => {
+            if (!IsCString(path)) return -1;
             try
             {
                 System.Diagnostics.Debug.WriteLine($"[TokenizerNative] Próba inicjalizacji z: {path}");
@@ -44,6 +75,9 @@ public static class TokenizerNative
 
     public static Task<int> EncodeAsync(string text, int[] out_ids, int maxLen) =>
         Task.Run(() => {
+            if (!IsCString(text)) return -1;
+            if (out_ids is null || maxLen < 0 || maxLen > out_ids.Length) return -1;
+            if (maxLen == 0) return 0;
             try
             {
                 return tokenizer_encode(text, out_ids, (UIntPtr)maxLen);
@@ -58,13 +92,11 @@ public static class TokenizerNative
     public static Task<string?> DecodeAsync(int[] ids, int len) =>
         Task.Run(() =>
         {
+            if (ids is null || len < 0 || len > ids.Length) return null;
+            if (len == 0) return string.Empty;
             try
             {
-                var ptr = tokenizer_decode(ids, (UIntPtr)len);
-                if (ptr == IntPtr.Zero) return null;
-                var str = Marshal.PtrToStringAnsi(ptr);
-                // Marshal.FreeHGlobal(ptr); // Rust zarządza pamięcią
-                return str;
+                return ReadDecodedString(tokenizer_decode(ids, (UIntPtr)len));
             }
             catch (Exception ex)
             {
@@ -106,6 +138,7 @@ public static class TokenizerNative
     /// </summary>
     public static Task<int> InitNamedAsync(string name, string path) =>
         Task.Run(() => {
+            if (!IsCString(name) || !IsCString(path)) return -1;
             try
             {
                 System.Diagnostics.Debug.WriteLine($"[TokenizerNative] Init '{name}' from: {path}");
@@ -123,6 +156,9 @@ public static class TokenizerNative
     /// </summary>
     public static Task<int> EncodeNamedAsync(string name, string text, int[] out_ids, int maxLen) =>
         Task.Run(() => {
+            if (!IsCString(name) || !IsCString(text)) return -1;
+            if (out_ids is null || maxLen < 0 || maxLen > out_ids.Length) return -1;
+            if (maxLen == 0) return 0;
             try
             {
                 return tokenizer_encode_named(name, text, out_ids, (UIntPtr)maxLen);
@@ -139,11 +175,12 @@ public static class TokenizerNative
     /// </summary>
     public static Task<string?> DecodeNamedAsync(string name, int[] ids, int len) =>
         Task.Run(() => {
+            if (!IsCString(name)) return null;
+            if (ids is null || len < 0 || len > ids.Length) return null;
+            if (len == 0) return string.Empty;
             try
             {
-                var ptr = tokenizer_decode_named(name, ids, (UIntPtr)len);
-                if (ptr == IntPtr.Zero) return null;
-                return Marshal.PtrToStringAnsi(ptr);
+                return ReadDecodedString(tokenizer_decode_named(name, ids, (UIntPtr)len));
             }
             catch (Exception ex)
             {
