@@ -7,6 +7,7 @@ namespace LLMClient
         public App()
         {
             InitializeComponent();
+            Appearance.Restore(this);
             System.Diagnostics.Debug.WriteLine("App: Constructor called");
             
             // Initialize crash reporting

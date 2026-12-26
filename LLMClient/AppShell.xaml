@@ -37,12 +37,6 @@
         ContentTemplate="{DataTemplate views:DocumentAnalysisPage}"
         Route="DocumentAnalysisPage" />
 
-    <!-- GGUF Model Manager - LLamaSharp (Gemma 3, Qwen3, Phi-3) -->
-    <ShellContent
-        Title="GGUF Models"
-        ContentTemplate="{DataTemplate views:GgufModelManagerPage}"
-        Route="GgufModelManagerPage" />
-
     <!-- Help Page -->
     <ShellContent
         Title="Help"

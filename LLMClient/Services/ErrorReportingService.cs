@@ -261,7 +261,8 @@ public class ErrorReportingService : IErrorReportingService
         {
             try
             {
-                details.Data[key?.ToString() ?? "null"] = exception.Data[key]?.ToString() ?? "null";
+                if (key is not null)
+                    details.Data[key.ToString() ?? string.Empty] = exception.Data[key]?.ToString() ?? string.Empty;
             }
             catch { }
         }

@@ -276,6 +276,7 @@ namespace LLMClient.Services
                 if (powerManager != null && _wakeLock == null)
                 {
                     _wakeLock = powerManager.NewWakeLock(Android.OS.WakeLockFlags.Partial, "LLMClient::ModelDownload");
+                    if (_wakeLock is null) return;
                     _wakeLock.Acquire();
                     _logger.LogInformation("WakeLock acquired for download");
                 }
@@ -1090,7 +1091,7 @@ namespace LLMClient.Services
                     if (settings != null)
                     {
                         // Normalize values
-                        settings.MaxLength = settings.MaxLength <= 0 ? 4096 : Math.Clamp(settings.MaxLength, 512, 4096);
+                        settings.MaxLength = settings.MaxLength <= 0 ? 4096 : Math.Clamp(settings.MaxLength, 128, 4096);
                         settings.Temperature = settings.Temperature <= 0 ? 0.6 : settings.Temperature;
                         settings.TopP = settings.TopP <= 0 ? 0.9 : settings.TopP;
                         settings.RepetitionPenalty = settings.RepetitionPenalty <= 0 ? 1.1 : settings.RepetitionPenalty;

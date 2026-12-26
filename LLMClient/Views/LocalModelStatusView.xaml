@@ -2,178 +2,41 @@
 <ContentView x:Class="LLMClient.Views.LocalModelStatusView"
              xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:viewModels="clr-namespace:LLMClient.ViewModels"
+             xmlns:vm="clr-namespace:LLMClient.ViewModels"
              xmlns:helpers="clr-namespace:LLMClient.Helpers"
-             x:DataType="viewModels:LocalModelStatusViewModel"
-             x:Name="LocalModelStatusRoot">
-
-    <Border StrokeShape="RoundRectangle 16"
-            Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
-            StrokeThickness="1"
-            Padding="20,16"
-            Margin="16,12"
-            IsVisible="{Binding IsVisible}">
-        <Border.Background>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark=#1F2937}" Offset="0.0" />
-                <GradientStop Color="{AppThemeBinding Light={StaticResource SurfaceLight2}, Dark=#111827}" Offset="1.0" />
-            </LinearGradientBrush>
-        </Border.Background>
-        <Border.Shadow>
-            <Shadow Brush="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Black}}" 
-                    Offset="0,4" Radius="12" Opacity="0.15" />
-        </Border.Shadow>
-
-        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto">
-
-            <!-- Status Icon -->
-            <Border Grid.Column="0" Grid.Row="0"
-                    WidthRequest="52"
-                    HeightRequest="52"
-                    StrokeShape="RoundRectangle 26"
-                    StrokeThickness="0"
-                    Margin="0,0,16,0"
-                    VerticalOptions="Center">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="{StaticResource Primary}" Offset="0.0" />
-                        <GradientStop Color="{StaticResource Tertiary}" Offset="1.0" />
-                    </LinearGradientBrush>
-                </Border.Background>
-                <Label Text="{Binding StatusIcon}"
-                       FontSize="24"
-                       HorizontalOptions="Center"
-                       VerticalOptions="Center" />
-            </Border>
-
-            <!-- Status Text and Model Info -->
-            <StackLayout Grid.Column="1" Grid.Row="0" VerticalOptions="Center" Spacing="2">
-                <Label Text="{Binding StatusText}"
-                       TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}"
-                       FontSize="14"
-                       FontAttributes="Bold" />
-                <!-- Model details row (visible when not downloading) -->
-                <StackLayout Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowModelInfo}">
-                    <Label Text="{Binding ModelSize}"
-                           TextColor="{StaticResource Gray500}"
-                           FontSize="11" />
-                    <Label Text="•"
-                           TextColor="{StaticResource Gray400}"
-                           FontSize="11" />
-                    <Label Text="{Binding ModelCategory}"
-                           TextColor="{StaticResource Gray500}"
-                           FontSize="11" />
-                </StackLayout>
-                <!-- Download progress info -->
-                <Label Text="{Binding EstimatedTimeText}"
-                       TextColor="{StaticResource Gray500}"
-                       FontSize="11"
-                       IsVisible="{Binding ShowProgressText}" />
-            </StackLayout>
-
-            <!-- Action Buttons -->
-            <StackLayout Grid.Column="2" Grid.Row="0" Orientation="Horizontal" Spacing="10" VerticalOptions="Center">
-                <!-- Change Model Button (only when not downloaded/downloading) -->
-                <Button Text="{helpers:Translate Change}"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray700}}"
-                        TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}"
-                        FontSize="12"
-                        CornerRadius="10"
-                        Padding="14,0"
-                        HeightRequest="38"
-                        Command="{Binding SelectModelCommand}"
-                        IsVisible="{Binding ShowModelInfo}">
-                    <Button.Shadow>
-                        <Shadow Brush="{StaticResource Gray400}" Offset="0,1" Radius="2" Opacity="0.1" />
-                    </Button.Shadow>
-                </Button>
-                
-                <!-- Main Action Button -->
-                <Button Text="{Binding ActionButtonText}"
-                        BackgroundColor="{Binding ActionButtonColor}"
-                        TextColor="White"
-                        FontSize="13"
-                        FontAttributes="Bold"
-                        CornerRadius="12"
-                        Padding="20,0"
-                        HeightRequest="42"
-                        Command="{Binding ActionCommand}"
-                        IsVisible="{Binding ShowActionButton}">
-                    <Button.Shadow>
-                        <Shadow Brush="{StaticResource Primary}" Offset="0,3" Radius="6" Opacity="0.3" />
-                    </Button.Shadow>
-                </Button>
-            </StackLayout>
-
-            <!-- Warning Banner -->
-            <Border Grid.Column="0" Grid.ColumnSpan="3" Grid.Row="1"
-                    BackgroundColor="{AppThemeBinding Light=#FEF3C7, Dark=#78350F}"
-                    StrokeShape="RoundRectangle 8"
-                    StrokeThickness="0"
-                    Padding="12,8"
-                    Margin="0,8,0,0"
-                    IsVisible="{Binding ShowWarning}">
-                <StackLayout Orientation="Horizontal" Spacing="8">
-                    <Label Text="&#xe002;"
-                           FontFamily="MaterialSymbols"
-                           FontSize="16"
-                           TextColor="{AppThemeBinding Light={StaticResource Warning}, Dark=#FCD34D}"
-                           VerticalOptions="Center" />
-                    <Label Text="{Binding WarningText}"
-                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark=#FCD34D}"
-                           FontSize="12"
-                           VerticalOptions="Center"
-                           LineBreakMode="WordWrap"
-                           HorizontalOptions="FillAndExpand" />
-                </StackLayout>
-            </Border>
-
-            <!-- Model Description (visible when showing model info) -->
-            <Label Grid.Column="0" Grid.ColumnSpan="3" Grid.Row="2"
-                   Text="{Binding ModelDescription}"
-                   TextColor="{StaticResource Gray500}"
-                   FontSize="11"
-                   Margin="0,8,0,0"
-                   LineBreakMode="WordWrap"
-                   IsVisible="{Binding ShowModelInfo}" />
-
-            <!-- Languages Info -->
-            <StackLayout Grid.Column="0" Grid.ColumnSpan="3" Grid.Row="3"
-                         Orientation="Horizontal" Spacing="4"
-                         Margin="0,4,0,0"
-                         IsVisible="{Binding ShowModelInfo}">
-                <Label Text="🌍"
-                       FontSize="11"
-                       VerticalOptions="Center" />
-                <Label Text="{Binding ModelLanguages}"
-                       TextColor="{StaticResource Gray400}"
-                       FontSize="10"
-                       VerticalOptions="Center" />
-            </StackLayout>
-
-            <!-- Progress Bar -->
-            <Border Grid.Column="0" Grid.ColumnSpan="3" Grid.Row="4"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"
-                    StrokeShape="RoundRectangle 4"
-                    StrokeThickness="0"
-                    HeightRequest="8"
-                    Margin="0,12,0,0"
-                    IsVisible="{Binding ShowProgressBar}">
-                <ProgressBar Progress="{Binding DownloadProgress}"
-                             ProgressColor="{StaticResource Primary}"
-                             BackgroundColor="Transparent"
-                             HeightRequest="8" />
-            </Border>
-
-            <!-- Progress Percentage Text -->
-            <Label Grid.Column="0" Grid.ColumnSpan="3" Grid.Row="5"
-                   Text="{Binding ProgressText}"
-                   TextColor="{StaticResource Gray500}"
-                   FontSize="12"
-                   FontAttributes="Bold"
-                   HorizontalOptions="Center"
-                   Margin="0,6,0,0"
-                   IsVisible="{Binding ShowProgressText}" />
-        </Grid>
+             x:DataType="vm:LocalModelStatusViewModel">
+    <Border Padding="17,15" StrokeShape="RoundRectangle 20"
+            BackgroundColor="{AppThemeBinding Light=White, Dark=#1B2435}"
+            Stroke="{AppThemeBinding Light=#DFE3F0, Dark=#343E56}">
+        <VerticalStackLayout Spacing="12">
+            <Grid ColumnDefinitions="42,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="11" RowSpacing="2">
+                <Border Grid.RowSpan="2" WidthRequest="42" HeightRequest="42" VerticalOptions="Center"
+                        StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                        BackgroundColor="{AppThemeBinding Light=#E8E6FF, Dark=#373760}">
+                    <Label Text="&#xe322;" FontFamily="MaterialSymbols" FontSize="23"
+                           HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light=#4A3FAD, Dark=#DFDCFF}" />
+                </Border>
+                <Label Grid.Column="1" Text="{helpers:Translate LocalModel}" FontSize="13"
+                       TextColor="{AppThemeBinding Light=#56617A, Dark=#BEC9DF}" />
+                <Label Grid.Column="2" Text="{Binding ModelSize}" IsVisible="{Binding HasSize}"
+                       TextColor="{AppThemeBinding Light=#484180, Dark=#D6D1FF}" FontSize="13" FontAttributes="Bold" />
+                <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding ModelName}"
+                       SemanticProperties.HeadingLevel="Level2" FontAttributes="Bold" FontSize="16"
+                       TextColor="{AppThemeBinding Light=#192138, Dark=#F4F6FE}" />
+            </Grid>
+            <Label Text="{Binding Status}" FontSize="14" TextColor="{AppThemeBinding Light=#475575, Dark=#CAD2E6}" />
+            <ProgressBar Progress="{Binding Progress}" IsVisible="{Binding Downloading}"
+                         ProgressColor="{AppThemeBinding Light=#5449C6, Dark=#C9C4FF}" />
+            <Grid x:Name="Actions" ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button x:Name="ChooseButton" Text="{helpers:Translate Change}" Command="{Binding SelectModelCommand}"
+                        IsEnabled="{Binding CanChange}" BackgroundColor="{AppThemeBinding Light=#F0F1F8, Dark=#2C3952}"
+                        TextColor="{AppThemeBinding Light=#293655, Dark=#EAEFFF}"
+                        MinimumHeightRequest="48" Padding="8,10" CornerRadius="14" LineBreakMode="WordWrap" />
+                <Button Grid.Column="1" Text="{Binding ActionText}" Command="{Binding ActionCommand}"
+                        IsEnabled="{Binding CanAct}" BackgroundColor="#5144CC" TextColor="White"
+                        MinimumHeightRequest="48" Padding="8,10" CornerRadius="14" LineBreakMode="WordWrap" />
+            </Grid>
+        </VerticalStackLayout>
     </Border>
 </ContentView>

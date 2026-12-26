@@ -286,4 +286,529 @@
   <data name="HelpVersion" xml:space="preserve">
     <value>LLMClient v1.0 - Je privé AI-metgezel</value>
   </data>
+  <data name="HistoryOpening" xml:space="preserve">
+    <value>Gesprekken openen…</value>
+  </data>
+  <data name="HistoryUnavailable" xml:space="preserve">
+    <value>De gespreksgeschiedenis kan niet worden geopend</value>
+  </data>
+  <data name="HistoryRecovery" xml:space="preserve">
+    <value>Controleer de toegang tot de opslag van je apparaat en probeer het opnieuw. Een mislukte start wist je gesprekken niet.</value>
+  </data>
+  <data name="HistoryRetry" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+  </data>
+  <data name="SearchAuthorUser" xml:space="preserve">
+    <value>Jij</value>
+  </data>
+  <data name="SearchAuthorAssistant" xml:space="preserve">
+    <value>Assistent</value>
+  </data>
+  <data name="RefreshVectorStats" xml:space="preserve">
+    <value>Vectorstatistieken vernieuwen</value>
+  </data>
+  <data name="VectorCoverage" xml:space="preserve">
+    <value>Geïndexeerde passages</value>
+  </data>
+  <data name="TokenLabTitle" xml:space="preserve">
+    <value>Tokenlab</value>
+  </data>
+  <data name="TokenOffline" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="TokenInput" xml:space="preserve">
+    <value>Te analyseren tekst</value>
+  </data>
+  <data name="TokenExample" xml:space="preserve">
+    <value>Ander voorbeeld</value>
+  </data>
+  <data name="TokenSplit" xml:space="preserve">
+    <value>Tekst splitsen</value>
+  </data>
+  <data name="TokenTotal" xml:space="preserve">
+    <value>Tokens</value>
+  </data>
+  <data name="TokenCharacters" xml:space="preserve">
+    <value>Tekens</value>
+  </data>
+  <data name="TokenBytes" xml:space="preserve">
+    <value>UTF-8-bytes</value>
+  </data>
+  <data name="TokenPick" xml:space="preserve">
+    <value>Kies een token</value>
+  </data>
+  <data name="TokenMore" xml:space="preserve">
+    <value>Meer tokens tonen</value>
+  </data>
+  <data name="TokenExact" xml:space="preserve">
+    <value>De gedecodeerde tekst is gelijk aan het origineel.</value>
+  </data>
+  <data name="TokenDifferent" xml:space="preserve">
+    <value>De gedecodeerde tekst verschilt van het origineel.</value>
+  </data>
+  <data name="TokenBoundary" xml:space="preserve">
+    <value>Markering</value>
+  </data>
+  <data name="TokenRange" xml:space="preserve">
+    <value>Tekenbereik</value>
+  </data>
+  <data name="TokenFootnote" xml:space="preserve">
+    <value>Grijze vakken zijn markeringen. De telling gebruikt de ingebouwde Unigram-tokenizer. Je chatmodel kan tekst anders opsplitsen.</value>
+  </data>
+  <data name="TokenInputUnsupported" xml:space="preserve">
+    <value>Probeer een kortere tekst zonder besturingstekens.</value>
+  </data>
+  <data name="TokenizerUnavailable" xml:space="preserve">
+    <value>De lokale tokenizer is niet beschikbaar. Controleer de systeemeigen bibliotheken van de app.</value>
+  </data>
+  <data name="LocalModel" xml:space="preserve">
+    <value>Op dit apparaat</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Downloaden</value>
+  </data>
+  <data name="LoadModel" xml:space="preserve">
+    <value>Laden</value>
+  </data>
+  <data name="UnloadModel" xml:space="preserve">
+    <value>Stoppen</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Wijzigen</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Laden…</value>
+  </data>
+  <data name="LoadingModel" xml:space="preserve">
+    <value>Model laden…</value>
+  </data>
+  <data name="DownloadingModel" xml:space="preserve">
+    <value>Downloaden</value>
+  </data>
+  <data name="RetryDownload" xml:space="preserve">
+    <value>Opnieuw</value>
+  </data>
+  <data name="LocalMissing" xml:space="preserve">
+    <value>Download het model eenmalig om offline te chatten.</value>
+  </data>
+  <data name="LocalStored" xml:space="preserve">
+    <value>Klaar om te laden.</value>
+  </data>
+  <data name="LocalRunning" xml:space="preserve">
+    <value>Dit model draait op dit apparaat.</value>
+  </data>
+  <data name="LocalModelError" xml:space="preserve">
+    <value>Controleer de modelbestanden of probeer het opnieuw.</value>
+  </data>
+  <data name="ModelMemory" xml:space="preserve">
+    <value>Vereist RAM</value>
+  </data>
+  <data name="MemoryWarning" xml:space="preserve">
+    <value>Dit apparaat heeft minder RAM</value>
+  </data>
+  <data name="DownloadModel" xml:space="preserve">
+    <value>Model downloaden</value>
+  </data>
+  <data name="GoBack" xml:space="preserve">
+    <value>Terug</value>
+  </data>
+  <data name="StartConversation" xml:space="preserve">
+    <value>Begin een gesprek</value>
+  </data>
+  <data name="ChooseChatModel" xml:space="preserve">
+    <value>Kies een model op dit apparaat of verbind een API.</value>
+  </data>
+  <data name="WriteMessageBelow" xml:space="preserve">
+    <value>Het model is klaar. Schrijf hieronder een bericht.</value>
+  </data>
+  <data name="ApiProfiles" xml:space="preserve">
+    <value>API-profielen</value>
+  </data>
+  <data name="LabIntro" xml:space="preserve">
+    <value>Bekijk de tokens van een zin zonder account of modeldownload.</value>
+  </data>
+  <data name="LabLaunch" xml:space="preserve">
+    <value>Tokens bekijken</value>
+  </data>
+  <data name="Tools" xml:space="preserve">
+    <value>Hulpmiddelen</value>
+  </data>
+  <data name="ModelSettings" xml:space="preserve">
+    <value>Modelinstellingen</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>Licht thema</value>
+  </data>
+  <data name="RAGDocuments" xml:space="preserve">
+    <value>Documenten</value>
+  </data>
+  <data name="DebugDiagnostics" xml:space="preserve">
+    <value>Diagnose</value>
+  </data>
+  <data name="ExportChat" xml:space="preserve">
+    <value>Chat exporteren</value>
+  </data>
+  <data name="LocalHistory" xml:space="preserve">
+    <value>Je gesprekken worden op dit apparaat opgeslagen.</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="SelectAPIModel" xml:space="preserve">
+    <value>API-model kiezen</value>
+  </data>
+  <data name="ChooseImage" xml:space="preserve">
+    <value>Afbeelding kiezen</value>
+  </data>
+  <data name="AttachedImage" xml:space="preserve">
+    <value>Afbeelding toegevoegd</value>
+  </data>
+  <data name="ImageLimit" xml:space="preserve">
+    <value>Kies een afbeelding van maximaal 5 MB.</value>
+  </data>
+  <data name="ImageReadFailed" xml:space="preserve">
+    <value>Kan de afbeelding niet lezen.</value>
+  </data>
+  <data name="ImageUnsupported" xml:space="preserve">
+    <value>Dit model verwerkt geen afbeeldingen. Verwijder de afbeelding of wissel van model.</value>
+  </data>
+  <data name="MessageLimit" xml:space="preserve">
+    <value>Beperk je bericht tot {0} tekens.</value>
+  </data>
+  <data name="RemoveMessagePrompt" xml:space="preserve">
+    <value>Dit bericht uit het gesprek verwijderen?</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>Kan de tekst niet kopiëren.</value>
+  </data>
+  <data name="PageUnavailable" xml:space="preserve">
+    <value>Kan deze pagina niet openen.</value>
+  </data>
+  <data name="ProfileUnavailable" xml:space="preserve">
+    <value>Controleer de modelinstellingen en probeer het opnieuw.</value>
+  </data>
+  <data name="MessageChanged" xml:space="preserve">
+    <value>Het bericht is gewijzigd. Het gesprek is opnieuw geladen.</value>
+  </data>
+  <data name="ReplyMissing" xml:space="preserve">
+    <value>Het model heeft geen tekst teruggegeven.</value>
+  </data>
+  <data name="MessageInterrupted" xml:space="preserve">
+    <value>Verzending onderbroken. Controleer het gesprek voor je het opnieuw probeert.</value>
+  </data>
+  <data name="AIModelConfiguration" xml:space="preserve">
+    <value>API-profielen</value>
+  </data>
+  <data name="Streaming" xml:space="preserve">
+    <value>Antwoorden streamen</value>
+  </data>
+  <data name="AvailableModels" xml:space="preserve">
+    <value>Opgeslagen profielen</value>
+  </data>
+  <data name="NoAIModels" xml:space="preserve">
+    <value>Nog geen API-profielen</value>
+  </data>
+  <data name="AddFirstModel" xml:space="preserve">
+    <value>Voeg een profiel toe voor je provider.</value>
+  </data>
+  <data name="NewModel" xml:space="preserve">
+    <value>Profiel toevoegen</value>
+  </data>
+  <data name="EditModel" xml:space="preserve">
+    <value>Profiel bewerken</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Weergavenaam</value>
+  </data>
+  <data name="ModelId" xml:space="preserve">
+    <value>Model-ID</value>
+  </data>
+  <data name="EndpointUrl" xml:space="preserve">
+    <value>Service-URL</value>
+  </data>
+  <data name="SupportsImages" xml:space="preserve">
+    <value>Afbeeldingen</value>
+  </data>
+  <data name="Test" xml:space="preserve">
+    <value>API testen</value>
+  </data>
+  <data name="List" xml:space="preserve">
+    <value>Profielen</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Voorkeur</value>
+  </data>
+  <data name="FieldRequired" xml:space="preserve">
+    <value>Vul ‘{0}’ in.</value>
+  </data>
+  <data name="ProfileSaved" xml:space="preserve">
+    <value>Profiel opgeslagen.</value>
+  </data>
+  <data name="ProfileMissing" xml:space="preserve">
+    <value>Dit profiel bestaat niet meer.</value>
+  </data>
+  <data name="ProfilePending" xml:space="preserve">
+    <value>Voer de sleutel opnieuw in om op te slaan.</value>
+  </data>
+  <data name="InvalidEndpoint" xml:space="preserve">
+    <value>Geef een volledig HTTP- of HTTPS-adres op.</value>
+  </data>
+  <data name="KeepSetting" xml:space="preserve">
+    <value>Laat leeg om de sleutel te behouden.</value>
+  </data>
+  <data name="ProfileRemoved" xml:space="preserve">
+    <value>Profiel verwijderd.</value>
+  </data>
+  <data name="TestInProgress" xml:space="preserve">
+    <value>Wachten op de provider…</value>
+  </data>
+  <data name="TestSucceeded" xml:space="preserve">
+    <value>De provider heeft geantwoord.</value>
+  </data>
+  <data name="TestFailed" xml:space="preserve">
+    <value>Geen geldig antwoord van de provider.</value>
+  </data>
+  <data name="ProfileReadFailed" xml:space="preserve">
+    <value>Kan profielen niet laden. Probeer het opnieuw.</value>
+  </data>
+  <data name="DeleteProfile" xml:space="preserve">
+    <value>Dit profiel verwijderen?</value>
+  </data>
+  <data name="TextMode" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="HybridMode" xml:space="preserve">
+    <value>Hybride</value>
+  </data>
+  <data name="VectorMode" xml:space="preserve">
+    <value>Vector</value>
+  </data>
+  <data name="LiteralHelp" xml:space="preserve">
+    <value>Zoek in de hele geschiedenis, inclusief leestekens. Werkt offline zonder modeldownload.</value>
+  </data>
+  <data name="Threshold" xml:space="preserve">
+    <value>Gelijkenisdrempel</value>
+  </data>
+  <data name="Limit" xml:space="preserve">
+    <value>Limiet</value>
+  </data>
+  <data name="SearchResults" xml:space="preserve">
+    <value>Resultaten</value>
+  </data>
+  <data name="NoResults" xml:space="preserve">
+    <value>Geen overeenkomsten.</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>Zoeken…</value>
+  </data>
+  <data name="MatchScore" xml:space="preserve">
+    <value>Score</value>
+  </data>
+  <data name="OpenThread" xml:space="preserve">
+    <value>Chat openen</value>
+  </data>
+  <data name="MessageCoverage" xml:space="preserve">
+    <value>Geïndexeerde berichten</value>
+  </data>
+  <data name="IndexMessages" xml:space="preserve">
+    <value>Berichten indexeren</value>
+  </data>
+  <data name="SearchUnavailable" xml:space="preserve">
+    <value>Zoeken mislukt. Controleer het model of zoek op tekst.</value>
+  </data>
+  <data name="IndexIncomplete" xml:space="preserve">
+    <value>Sommige berichten moeten nog worden geïndexeerd.</value>
+  </data>
+  <data name="MemoryChanges" xml:space="preserve">
+    <value>AI-wijzigingen</value>
+  </data>
+  <data name="MemorySettingsSaved" xml:space="preserve">
+    <value>Geheugeninstellingen opgeslagen.</value>
+  </data>
+  <data name="MemoryConflict" xml:space="preserve">
+    <value>Dit item bestaat al of is gewijzigd. Controleer de huidige waarde.</value>
+  </data>
+  <data name="MemoryUnavailable" xml:space="preserve">
+    <value>Kan geheugen niet bijwerken. Probeer het opnieuw.</value>
+  </data>
+  <data name="MemoryChanged" xml:space="preserve">
+    <value>Geheugen bijgewerkt.</value>
+  </data>
+  <data name="Tags" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Toepassen</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Afwijzen</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Ongedaan maken</value>
+  </data>
+  <data name="HistoryHeader" xml:space="preserve">
+    <value>Recente activiteit</value>
+  </data>
+  <data name="NoMemoryActivity" xml:space="preserve">
+    <value>Nog geen AI-wijzigingen.</value>
+  </data>
+  <data name="AnalyzeReplies" xml:space="preserve">
+    <value>Notities uit chats halen</value>
+  </data>
+  <data name="AutoExecute" xml:space="preserve">
+    <value>Automatisch opslaan</value>
+  </data>
+  <data name="Suggest" xml:space="preserve">
+    <value>Voorstellen</value>
+  </data>
+  <data name="AnalysisCost" xml:space="preserve">
+    <value>Na een cloudantwoord stuurt de app recente berichten naar de provider voor analyse. Dit extra verzoek kan geld kosten.</value>
+  </data>
+  <data name="AutoExplanation" xml:space="preserve">
+    <value>Wijzigingen worden meteen opgeslagen. Je kunt ze hier ongedaan maken.</value>
+  </data>
+  <data name="SuggestExplanation" xml:space="preserve">
+    <value>Controleer suggesties voordat je ze opslaat.</value>
+  </data>
+  <data name="AuditSuggested" xml:space="preserve">
+    <value>Voorgesteld</value>
+  </data>
+  <data name="AuditApplied" xml:space="preserve">
+    <value>Toegepast</value>
+  </data>
+  <data name="AuditUndone" xml:space="preserve">
+    <value>Ongedaan gemaakt</value>
+  </data>
+  <data name="AuditConflict" xml:space="preserve">
+    <value>Conflict</value>
+  </data>
+  <data name="AuditDismissed" xml:space="preserve">
+    <value>Afgewezen</value>
+  </data>
+  <data name="AuditSuperseded" xml:space="preserve">
+    <value>Vervangen</value>
+  </data>
+  <data name="CurrentModel" xml:space="preserve">
+    <value>Chatmodel</value>
+  </data>
+  <data name="NoActiveProfile" xml:space="preserve">
+    <value>Geen actief model</value>
+  </data>
+  <data name="LocalEngine" xml:space="preserve">
+    <value>Lokale engine</value>
+  </data>
+  <data name="SearchModel" xml:space="preserve">
+    <value>Zoekmodel</value>
+  </data>
+  <data name="IndexChange" xml:space="preserve">
+    <value>Bij een ander model is een nieuwe index nodig. Notities en chats blijven bewaard.</value>
+  </data>
+  <data name="EncoderReady" xml:space="preserve">
+    <value>Model gereed. Werk de index bij in Zoeken en Documenten.</value>
+  </data>
+  <data name="SystemPrompt" xml:space="preserve">
+    <value>Systeeminstructie</value>
+  </data>
+  <data name="AttachMemory" xml:space="preserve">
+    <value>Geheugen meesturen met cloudverzoeken</value>
+  </data>
+  <data name="LocalSettings" xml:space="preserve">
+    <value>Lokale generatie</value>
+  </data>
+  <data name="Temperature" xml:space="preserve">
+    <value>Temperatuur</value>
+  </data>
+  <data name="ReplyLimit" xml:space="preserve">
+    <value>Antwoordlengte in tokens</value>
+  </data>
+  <data name="RepeatPenalty" xml:space="preserve">
+    <value>Herhalingsstraf</value>
+  </data>
+  <data name="TextSize" xml:space="preserve">
+    <value>Tekstgrootte in chat</value>
+  </data>
+  <data name="ResetForm" xml:space="preserve">
+    <value>Herstellen</value>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Instellingen opgeslagen.</value>
+  </data>
+  <data name="PreparingModel" xml:space="preserve">
+    <value>Model voorbereiden</value>
+  </data>
+  <data name="StopReply" xml:space="preserve">
+    <value>Antwoord stoppen</value>
+  </data>
+  <data name="GGUFModels" xml:space="preserve">
+    <value>GGUF-modellen</value>
+  </data>
+  <data name="DeleteModel" xml:space="preserve">
+    <value>Model verwijderen</value>
+  </data>
+  <data name="ChooseDevice" xml:space="preserve">
+    <value>Kies een model. Start het downloaden apart in de chat.</value>
+  </data>
+  <data name="Chosen" xml:space="preserve">
+    <value>Geselecteerd</value>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Kiezen</value>
+  </data>
+  <data name="SourceLibrary" xml:space="preserve">
+    <value>Je bronnen</value>
+  </data>
+  <data name="LocalFiles" xml:space="preserve">
+    <value>Voeg PDF, DOCX, Markdown, CSV of tekst toe. Je zoekt op dit apparaat.</value>
+  </data>
+  <data name="AddDocuments" xml:space="preserve">
+    <value>Bestanden toevoegen</value>
+  </data>
+  <data name="PasteNote" xml:space="preserve">
+    <value>Tekst plakken</value>
+  </data>
+  <data name="DocumentTitle" xml:space="preserve">
+    <value>Titel</value>
+  </data>
+  <data name="DocumentBody" xml:space="preserve">
+    <value>Documenttekst</value>
+  </data>
+  <data name="DocumentSaved" xml:space="preserve">
+    <value>Document opgeslagen.</value>
+  </data>
+  <data name="ReadFailed" xml:space="preserve">
+    <value>Kan niet lezen</value>
+  </data>
+  <data name="Added" xml:space="preserve">
+    <value>Toegevoegd</value>
+  </data>
+  <data name="FindPassages" xml:space="preserve">
+    <value>Passage zoeken</value>
+  </data>
+  <data name="Passage" xml:space="preserve">
+    <value>Passage</value>
+  </data>
+  <data name="NoPassages" xml:space="preserve">
+    <value>Geen passende passages.</value>
+  </data>
+  <data name="NoDocuments" xml:space="preserve">
+    <value>De bibliotheek is leeg.</value>
+  </data>
+  <data name="DeleteDocument" xml:space="preserve">
+    <value>Document verwijderen?</value>
+  </data>
+  <data name="GenerateEmbeddings" xml:space="preserve">
+    <value>Passages indexeren</value>
+  </data>
+  <data name="Stopped" xml:space="preserve">
+    <value>Gestopt. Opgeslagen items blijven beschikbaar.</value>
+  </data>
+  <data name="DocumentFailure" xml:space="preserve">
+    <value>Controleer het document of model en probeer het opnieuw.</value>
+  </data>
+  <data name="SearchInMemory" xml:space="preserve">
+    <value>Zoeken in geheugen</value>
+  </data>
+  <data name="LegacyEncoding" xml:space="preserve">
+    <value>Sommige bestanden zijn geen UTF-8. Onleesbare TXT- en CSV-bestanden opnieuw lezen met Windows-1250?</value>
+  </data>
 </root>

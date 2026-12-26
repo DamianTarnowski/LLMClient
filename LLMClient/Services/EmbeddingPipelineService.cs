@@ -4,12 +4,12 @@ namespace LLMClient.Services
 {
     public interface IEmbeddingPipelineService
     {
-        Task<EmbeddingPipelineResult> GenerateEmbeddingsForAllMessagesAsync(IProgress<EmbeddingPipelineProgress>? progress = null);
+        Task<EmbeddingPipelineResult> GenerateEmbeddingsForAllMessagesAsync(IProgress<EmbeddingPipelineProgress>? progress = null, CancellationToken ct = default);
         Task<EmbeddingPipelineResult> UpdateEmbeddingsToLatestVersionAsync(IProgress<EmbeddingPipelineProgress>? progress = null);
         Task<EmbeddingStats> GetEmbeddingStatsAsync();
     }
 
-    public class EmbeddingPipelineProgress
+    public sealed record EmbeddingPipelineProgress
     {
         public int TotalMessages { get; set; }
         public int ProcessedMessages { get; set; }
@@ -59,7 +59,7 @@ namespace LLMClient.Services
             _logger = logger;
         }
 
-        public async Task<EmbeddingPipelineResult> GenerateEmbeddingsForAllMessagesAsync(IProgress<EmbeddingPipelineProgress>? progress = null)
+        public async Task<EmbeddingPipelineResult> GenerateEmbeddingsForAllMessagesAsync(IProgress<EmbeddingPipelineProgress>? progress = null, CancellationToken ct = default)
         {
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();
             var result = new EmbeddingPipelineResult();
@@ -77,8 +77,9 @@ namespace LLMClient.Services
                 }
 
                 // Pobierz wszystkie wiadomości bez embeddingów
-                var messagesNeedingEmbeddings = await _databaseService.GetMessagesNeedingEmbeddingsAsync();
-                var totalMessages = messagesNeedingEmbeddings.Count;
+                var version = _embeddingService.ModelVersion;
+                var status = await _databaseService.History.ReadStatusAsync(version);
+                var totalMessages = status.Pending;
 
                 if (totalMessages == 0)
                 {
@@ -94,29 +95,18 @@ namespace LLMClient.Services
                     TotalMessages = totalMessages
                 };
 
-                // Przetwarzaj wiadomości w batch'ach
-                for (int i = 0; i < messagesNeedingEmbeddings.Count; i += BatchSize)
+                // Page by row ID. A successful write removes that row from
+                // the pending set, so OFFSET would skip work on the next page.
+                await foreach (var batch in _databaseService.History.PendingPagesAsync(version, status.LastId, BatchSize, ct))
                 {
-                    var batch = messagesNeedingEmbeddings.Skip(i).Take(BatchSize).ToList();
-                    
                     foreach (var message in batch)
                     {
+                    ct.ThrowIfCancellationRequested();
+                    if (_embeddingService.ModelVersion != version) break;
                         try
                         {
-                            progressData.CurrentMessage = $"Message ID: {message.Id}";
-                            progressData.ProcessedMessages++;
-                            progressData.ElapsedTime = stopwatch.Elapsed;
-                            
-                            if (progressData.ProcessedMessages > 1)
-                            {
-                                var avgTimePerMessage = progressData.ElapsedTime.TotalMilliseconds / progressData.ProcessedMessages;
-                                var remainingMessages = progressData.TotalMessages - progressData.ProcessedMessages;
-                                progressData.EstimatedTimeRemaining = TimeSpan.FromMilliseconds(avgTimePerMessage * remainingMessages);
-                            }
 
-                            progress?.Report(progressData);
-
-                            var success = await _databaseService.GenerateAndSaveEmbeddingAsync(message);
+                        var success = await _databaseService.GenerateAndSaveEmbeddingAsync(message, ct);
                             
                             if (success)
                             {
@@ -132,24 +122,33 @@ namespace LLMClient.Services
                                 _logger.LogWarning($"Failed to generate embedding for message {message.Id}");
                             }
                         }
+                    catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
                         catch (Exception ex)
                         {
                             progressData.FailedEmbeddings++;
                             result.FailedEmbeddings++;
-                            result.Warnings.Add($"Error processing message {message.Id}: {ex.Message}");
+                            result.Warnings.Add($"Message {message.Id} could not be indexed ({ex.GetType().Name}).");
                             _logger.LogError(ex, $"Error processing message {message.Id}");
                         }
+                        progressData.CurrentMessage = $"ID {message.Id}";
+                        progressData.ProcessedMessages++;
+                        progressData.TotalMessages = Math.Max(progressData.TotalMessages, progressData.ProcessedMessages);
+                        progressData.ElapsedTime = stopwatch.Elapsed;
+                        var remaining = progressData.TotalMessages - progressData.ProcessedMessages;
+                        progressData.EstimatedTimeRemaining = TimeSpan.FromMilliseconds(
+                            progressData.ElapsedTime.TotalMilliseconds / progressData.ProcessedMessages * remaining);
+                        progress?.Report(progressData with { });
                     }
-
-                    // Krótka pauza między batch'ami żeby nie obciążać systemu
-                    await Task.Delay(100);
+                    if (_embeddingService.ModelVersion != version) break;
                 }
 
-                result.TotalProcessed = totalMessages;
-                result.Success = result.FailedEmbeddings < totalMessages; // Sukces jeśli przynajmniej niektóre się powiodły
-                
-                _logger.LogInformation($"Embedding pipeline completed: {result.SuccessfulEmbeddings}/{totalMessages} successful");
+                result.TotalProcessed = progressData.ProcessedMessages;
+                result.Success = result.FailedEmbeddings == 0 && _embeddingService.ModelVersion == version &&
+                    (await _databaseService.History.ReadStatusAsync(version)).Pending == 0;
+                _logger.LogInformation("Indexing completed. Stored {Stored} of {Processed} messages",
+                    result.SuccessfulEmbeddings, result.TotalProcessed);
             }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch (Exception ex)
             {
                 result.ErrorMessage = $"Pipeline failed: {ex.Message}";
@@ -179,14 +178,11 @@ namespace LLMClient.Services
                     CurrentModelVersion = _embeddingService.ModelVersion
                 };
 
-                var embeddingStats = await _databaseService.GetEmbeddingStatsAsync();
-                stats.TotalMessages = embeddingStats.total;
-                stats.MessagesWithEmbeddings = embeddingStats.withEmbeddings;
-                stats.MessagesWithoutEmbeddings = stats.TotalMessages - stats.MessagesWithEmbeddings;
-
-                // Sprawdź ile wiadomości ma przestarzałe embeddingi
-                var messagesNeedingUpdate = await _databaseService.GetMessagesNeedingEmbeddingsAsync();
-                stats.MessagesWithOutdatedEmbeddings = messagesNeedingUpdate.Count - stats.MessagesWithoutEmbeddings;
+                var counts = await _databaseService.History.ReadStatusAsync(stats.CurrentModelVersion);
+                stats.TotalMessages = counts.Total;
+                stats.MessagesWithEmbeddings = counts.Current;
+                stats.MessagesWithoutEmbeddings = counts.Missing;
+                stats.MessagesWithOutdatedEmbeddings = counts.Outdated;
 
                 return stats;
             }

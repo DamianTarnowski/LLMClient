@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="LLMClient.Views.TokenLabPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:LLMClient.Helpers"
+             Title="{helpers:Translate TokenLabTitle}"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light=#F6F7FC, Dark=#101522}">
+    <ContentPage.Resources>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+            <Setter Property="Stroke" Value="{AppThemeBinding Light=#DFE3F0, Dark=#343E56}" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#1B2435}" />
+            <Setter Property="Padding" Value="18" />
+        </Style>
+        <Style x:Key="Note" TargetType="Label">
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#4C5872, Dark=#C1CADF}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="LineHeight" Value="1.25" />
+        </Style>
+        <Style x:Key="Title" TargetType="Label">
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#202845, Dark=#F4F6FE}" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+        <Style x:Key="Number" TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontSize" Value="25" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+        <Grid Padding="12,8" ColumnDefinitions="48,*,Auto" ColumnSpacing="10">
+            <Button BackgroundColor="Transparent" Clicked="GoBack" Padding="0" MinimumHeightRequest="48"
+                    AutomationId="LabBack" SemanticProperties.Description="{helpers:Translate GoBack}">
+                <Button.ImageSource>
+                    <FontImageSource FontFamily="MaterialSymbols" Glyph="&#xe5c4;" Size="23"
+                                     Color="{AppThemeBinding Light=#283351, Dark=#EFF2FF}" />
+                </Button.ImageSource>
+            </Button>
+            <Label Grid.Column="1" Text="{helpers:Translate TokenLabTitle}" Style="{StaticResource Title}"
+                   SemanticProperties.HeadingLevel="Level1" VerticalOptions="Center" />
+            <Border Grid.Column="2" Padding="10,5" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                    BackgroundColor="#D8F3E9" VerticalOptions="Center" Margin="0,0,6,0">
+                <Label Text="{helpers:Translate TokenOffline}" TextColor="#075C4D" FontAttributes="Bold" FontSize="12" />
+            </Border>
+        </Grid>
+        <ScrollView x:Name="PageScroll" Grid.Row="1">
+            <VerticalStackLayout Padding="18,8,18,28" MaximumWidthRequest="760" Spacing="16">
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="{helpers:Translate TokenInput}" Style="{StaticResource Note}" FontAttributes="Bold" />
+                        <Editor x:Name="SourceText" AutomationId="TokenInput" AutoSize="TextChanges"
+                                Placeholder="{helpers:Translate TokenInput}" TextChanged="SourceChanged"
+                                SemanticProperties.Description="{helpers:Translate TokenInput}"
+                                IsTextPredictionEnabled="False" IsSpellCheckEnabled="False"
+                                MinimumHeightRequest="64" MaximumHeightRequest="154" MaxLength="320"
+                                BackgroundColor="Transparent" FontSize="19"
+                                TextColor="{AppThemeBinding Light=#202845, Dark=#F4F6FE}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <Button Text="{helpers:Translate TokenExample}" BackgroundColor="{AppThemeBinding Light=#EDEBFF, Dark=#303858}"
+                                    TextColor="{AppThemeBinding Light=#3D309F, Dark=#EFECFF}"
+                                    FontSize="14" Padding="8,10" CornerRadius="14" MinimumHeightRequest="48"
+                                    LineBreakMode="WordWrap" Clicked="UseExample" x:Name="Example" AutomationId="Example" />
+                            <Button Grid.Column="1" Text="{helpers:Translate TokenSplit}" BackgroundColor="#5144CC"
+                                    TextColor="White" FontSize="14" Padding="8,10" CornerRadius="14" MinimumHeightRequest="48"
+                                    LineBreakMode="WordWrap" Clicked="Analyze" x:Name="Submit" AutomationId="Analyze" />
+                        </Grid>
+                        <ActivityIndicator x:Name="Working" IsVisible="False" Color="{AppThemeBinding Light=#5144CC, Dark=#B8B4FF}" />
+                        <Label x:Name="Error" AutomationId="LabError" IsVisible="False" Style="{StaticResource Note}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout x:Name="Results" Spacing="15" IsVisible="False">
+                    <Border BackgroundColor="#232451" StrokeThickness="0" Padding="18,15" StrokeShape="RoundRectangle 20">
+                        <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="1">
+                            <Label Grid.Column="0" x:Name="TokenCount" AutomationId="TokenTotal" Style="{StaticResource Number}" />
+                            <Label Grid.Column="1" x:Name="CharacterCount" Style="{StaticResource Number}" />
+                            <Label Grid.Column="2" x:Name="ByteCount" Style="{StaticResource Number}" />
+                            <Label Grid.Row="1" Text="{helpers:Translate TokenTotal}" TextColor="#DEDBFF" FontSize="12" />
+                            <Label Grid.Row="1" Grid.Column="1" Text="{helpers:Translate TokenCharacters}" TextColor="#DEDBFF" FontSize="12" />
+                            <Label Grid.Row="1" Grid.Column="2" Text="{helpers:Translate TokenBytes}" TextColor="#DEDBFF" FontSize="12" />
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="{helpers:Translate TokenPick}" Style="{StaticResource Title}"
+                                   SemanticProperties.HeadingLevel="Level2" />
+                            <FlexLayout x:Name="Pieces" Wrap="Wrap" AlignItems="Start" AlignContent="Start"
+                                        Direction="Row" JustifyContent="Start" />
+                            <Button x:Name="More" Text="{helpers:Translate TokenMore}" IsVisible="False"
+                                    MinimumHeightRequest="48" Clicked="ShowMore" FontSize="14" />
+                            <Border Padding="14" StrokeThickness="0" StrokeShape="RoundRectangle 15"
+                                    BackgroundColor="{AppThemeBinding Light=#F1F3FA, Dark=#2A3550}">
+                                <VerticalStackLayout Spacing="8">
+                                    <Label x:Name="PartDetail" AutomationId="TokenDetail" Style="{StaticResource Note}" FontAttributes="Bold" />
+                                    <Label x:Name="Highlighted" FontSize="17" LineHeight="1.3"
+                                           TextColor="{AppThemeBinding Light=#192138, Dark=#F4F6FE}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Label x:Name="Match" Style="{StaticResource Note}" />
+                            <Label x:Name="Decoded" IsVisible="False" Style="{StaticResource Note}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+                <Label Text="{helpers:Translate TokenFootnote}" Style="{StaticResource Note}" Margin="3,0" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

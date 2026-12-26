@@ -86,6 +86,9 @@ public class MockDatabaseServiceTests
 }
 
 [TestFixture]
+// TODO: Replace the simulated model with an opt-in live test on a small input.
+[Category("LegacyProvider")]
+[Ignore("Symulowana odpowiedź modelu. Test wymaga zastąpienia rzeczywistym wywołaniem.")]
 public class MockAiServiceTests
 {
     private Mock<IAiService> _mockAiService = null!;

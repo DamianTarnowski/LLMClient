@@ -256,6 +256,7 @@ namespace LLMClient.Services
             {
                 return await _innerService.GenerateResponseAsync(prompt, cancellationToken);
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
             catch (Exception ex)
             {
                 HandleFailure($"GenerateResponse failed: {ex.Message}");
@@ -274,6 +275,7 @@ namespace LLMClient.Services
             {
                 return await _innerService.GenerateResponseAsync(conversationHistory, newMessage, cancellationToken);
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
             catch (Exception ex)
             {
                 HandleFailure($"GenerateResponse with history failed: {ex.Message}");
@@ -294,6 +296,7 @@ namespace LLMClient.Services
             {
                 stream = _innerService.GenerateStreamingResponseAsync(prompt, cancellationToken);
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
             catch (Exception ex)
             {
                 HandleFailure($"GenerateStreamingResponse failed: {ex.Message}");

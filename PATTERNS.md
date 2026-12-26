@@ -1,7 +1,6 @@
 # Design Patterns and Best Practices in LLMClient
 
-This document describes modern programming patterns and best practices used in the LLMClient project.
-The project uses .NET 10, MAUI, and C# 12.
+These examples describe an earlier MAUI implementation. The current [project](LLMClient/LLMClient.csproj) targets .NET 11. Start with the [architecture](ARCHITECTURE.md) and [executable checks](docs/CHECKS.md) for the current model types, storage and search paths.
 
 ---
 
@@ -150,7 +149,7 @@ public sealed record RagChunkCandidate(...);
 Immutable dictionaries optimized for fast read access.
 
 ```csharp
-// Models/AiModel.cs
+// LLMClient.Core/Models/AiModel.cs
 using System.Collections.Frozen;
 
 public static class ApiProviders
@@ -732,7 +731,7 @@ catch (Exception ex) when (attempts < maxRetries)
 
 ## Summary
 
-LLMClient project demonstrates the use of latest C# 12 and .NET 10 features:
+These examples illustrate patterns from the earlier implementation.
 
 | Category | Patterns |
 |----------|----------|
@@ -750,7 +749,7 @@ LLMClient project demonstrates the use of latest C# 12 and .NET 10 features:
 1. **`Services/IngestionService.cs`** - Channel<T>, producer/consumer, record, exception filters
 2. **`Services/AiService.cs`** - IAsyncEnumerable streaming, CancellationToken
 3. **`Models/RagTrace.cs`** - Record types, init properties, sealed, collection expressions
-4. **`Models/AiModel.cs`** - FrozenDictionary, record ApiProviderInfo
+4. **[`AiModel.cs`](LLMClient.Core/Models/AiModel.cs)** - FrozenDictionary, record ApiProviderInfo
 5. **`Services/IIngestionService.cs`** - Primary constructors, required properties
 6. **`Behaviors/EditorKeyboardBehavior.cs`** - MAUI Behaviors, BindableProperty
 7. **`ViewModels/MainPageViewModel.cs`** - MVVM, WeakReferenceMessenger, ICommand
@@ -766,7 +765,7 @@ LLMClient project demonstrates the use of latest C# 12 and .NET 10 features:
 
 ## Podsumowanie
 
-Projekt LLMClient demonstruje wykorzystanie najnowszych funkcji C# 12 i .NET 10:
+Przykłady przedstawiają wzorce z wcześniejszej wersji aplikacji.
 
 | Kategoria | Wzorce |
 |-----------|--------|
@@ -818,7 +817,7 @@ Projekt LLMClient demonstruje wykorzystanie najnowszych funkcji C# 12 i .NET 10:
 1. **`Services/IngestionService.cs`** - Channel<T>, producer/consumer, record, exception filters
 2. **`Services/AiService.cs`** - IAsyncEnumerable streaming, CancellationToken
 3. **`Models/RagTrace.cs`** - Record types, init properties, sealed, collection expressions
-4. **`Models/AiModel.cs`** - FrozenDictionary, record ApiProviderInfo
+4. **[`AiModel.cs`](LLMClient.Core/Models/AiModel.cs)** - FrozenDictionary, record ApiProviderInfo
 5. **`Services/IIngestionService.cs`** - Primary constructors, required properties
 6. **`Behaviors/EditorKeyboardBehavior.cs`** - MAUI Behaviors, BindableProperty
 7. **`ViewModels/MainPageViewModel.cs`** - MVVM, WeakReferenceMessenger, ICommand

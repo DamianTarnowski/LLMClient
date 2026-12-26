@@ -1,27 +1,28 @@
-using LLMClient.Models;
+using LLMClient.Core.Persistence;
 using System.Text.RegularExpressions;
 
 namespace LLMClient.Services
 {
     public interface IMemoryExtractionService
     {
-        Task ExtractAndSaveMemoryFromConversationAsync(List<Message> recentMessages);
+        Task ExtractAndSaveMemoryFromConversationAsync(List<Message> recentMessages, CancellationToken ct = default);
     }
 
     public class MemoryExtractionService : IMemoryExtractionService
     {
-        private readonly IMemoryService _memoryService;
+        private readonly MemoryJournal _journal;
         private readonly IAiService _aiService;
 
-        public MemoryExtractionService(IMemoryService memoryService, IAiService aiService)
+        public MemoryExtractionService(MemoryJournal journal, IAiService aiService)
         {
-            _memoryService = memoryService;
+            _journal = journal;
             _aiService = aiService;
         }
 
-        public async Task ExtractAndSaveMemoryFromConversationAsync(List<Message> recentMessages)
+        public async Task ExtractAndSaveMemoryFromConversationAsync(List<Message> recentMessages, CancellationToken ct = default)
         {
-            if (!recentMessages.Any() || !_aiService.IsConfigured)
+            if (ct.IsCancellationRequested || recentMessages.Count == 0 || !_aiService.IsConfigured ||
+                !(await _journal.ReadPolicyAsync()).AnalyzeReplies)
                 return;
 
             // Gdy aktywny jest model lokalny – całkowicie pomijamy zapisy do pamięci
@@ -53,7 +54,7 @@ namespace LLMClient.Services
                 // Lokalne modele (np. Phi-4-mini) często generują szum i psują pamięć
                 if (_aiService is AiService realAi && !realAi.IsUsingLocalModel)
                 {
-                    await ExtractComplexMemoryAsync(userMessages);
+                    if (!ct.IsCancellationRequested) await ExtractComplexMemoryAsync(userMessages, ct);
                 }
                 else
                 {
@@ -62,7 +63,7 @@ namespace LLMClient.Services
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[MemoryExtractionService] Error extracting memory: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"[MemoryExtractionService] Error extracting memory: {ex.GetType().Name}");
             }
         }
 
@@ -90,7 +91,6 @@ namespace LLMClient.Services
                             if (value.Length > 2 && value.Length < 100) // Rozsądne ograniczenia
                             {
                                 await SaveMemoryAsync(pattern.Value, value, "osobiste", $"wydobyte_automatycznie,{pattern.Value}");
-                                System.Diagnostics.Debug.WriteLine($"[MemoryExtractionService] Simple extraction: {pattern.Value} = {value}");
                             }
                         }
                     }
@@ -98,7 +98,7 @@ namespace LLMClient.Services
             }
         }
 
-        private async Task ExtractComplexMemoryAsync(List<Message> userMessages)
+        private async Task ExtractComplexMemoryAsync(List<Message> userMessages, CancellationToken ct)
         {
             var conversationText = string.Join("\n", userMessages.Select(m => $"Użytkownik: {m.Content}"));
             
@@ -120,12 +120,15 @@ Lista informacji (klucz=wartość):";
 
             try
             {
-                var response = await _aiService.GetResponseAsync(extractionPrompt, new List<Message>());
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                timeout.CancelAfter(TimeSpan.FromSeconds(30));
+                var response = await _aiService.GetResponseAsync(extractionPrompt, [], timeout.Token);
+                ct.ThrowIfCancellationRequested();
                 await ParseAndSaveExtractedMemory(response);
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[MemoryExtractionService] AI extraction failed: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"[MemoryExtractionService] AI extraction failed: {ex.GetType().Name}");
             }
         }
 
@@ -147,7 +150,7 @@ Lista informacji (klucz=wartość):";
                     var parts = trimmed.Split('=', 2);
                     if (parts.Length == 2)
                     {
-                        var key = parts[0].Trim().ToLower();
+                        var key = parts[0].Trim().ToLowerInvariant();
                         var value = parts[1].Trim();
 
                         // Filtry jakości: dopuszczalne klucze i format
@@ -158,33 +161,14 @@ Lista informacji (klucz=wartość):";
                         if (keyOk && valueOk)
                         {
                             await SaveMemoryAsync(key, value, "osobiste", "wydobyte_przez_ai");
-                            System.Diagnostics.Debug.WriteLine($"[MemoryExtractionService] AI extraction: {key} = {value}");
                         }
                     }
                 }
             }
         }
 
-        private async Task SaveMemoryAsync(string key, string value, string category, string tags)
-        {
-            try
-            {
-                // Sprawdź czy już istnieje - jeśli tak, nie nadpisuj (może być lepsza informacja)
-                var existing = await _memoryService.GetMemoryByKeyAsync(key);
-                if (existing == null)
-                {
-                    await _memoryService.UpsertMemoryAsync(key, value, category, tags, false);
-                    System.Diagnostics.Debug.WriteLine($"[MemoryExtractionService] Saved new memory: {key} = {value}");
-                }
-                else
-                {
-                    System.Diagnostics.Debug.WriteLine($"[MemoryExtractionService] Memory already exists, skipping: {key}");
-                }
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[MemoryExtractionService] Failed to save memory {key}: {ex.Message}");
-            }
-        }
+        private Task<MemoryReply> SaveMemoryAsync(string key, string value, string category, string tags) =>
+            _journal.SubmitAsync(new AddNote(new MemoryFields(key, value, category, tags, false)),
+                fromConversation: true);
     }
 }

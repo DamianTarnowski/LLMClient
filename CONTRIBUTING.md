@@ -1,49 +1,19 @@
-# Jak Współtworzyć Synapse AI
+# Współpraca przy LLMClient
 
-Cieszymy się, że interesuje Cię rozwój Synapse AI! Każda pomoc jest mile widziana. Aby proces był płynny i efektywny dla wszystkich, prosimy o przestrzeganie poniższych wytycznych.
+[Opis projektu](README.pl.md) · [Testy](docs/CHECKS.md) · [Kodeks postępowania](CODE_OF_CONDUCT.md)
 
-## Kodeks Postępowania
+## Zgłoszenie problemu
 
-Ten projekt i wszyscy jego uczestnicy podlegają naszemu [Kodeksowi Postępowania](CODE_OF_CONDUCT.md). Biorąc udział, zobowiązujesz się do przestrzegania jego zasad.
+Przejrzyj [otwarte zgłoszenia](https://github.com/DamianTarnowski/LLMClient/issues). W nowym zgłoszeniu opisz zachowanie po kolei, oczekiwany wynik i to, co udało się zaobserwować. Dodaj wersję systemu, architekturę urządzenia i wersję aplikacji. Jeśli problem dotyczy wyszukiwania, przydadzą się tryb, wersja modelu i krótki neutralny przykład.
 
-## Jak Możesz Pomóc?
+Do odtworzenia błędu użyj tekstów testowych. Usuń z opisu prywatne rozmowy, dane użytkowników, klucze i adresy prywatnych usług. Bazy z telefonu i raporty awarii mogą zawierać dane osobiste.
 
-- **Zgłaszanie Błędów:** Jeśli znajdziesz błąd, sprawdź, czy nie został on już zgłoszony w sekcji [Issues](https://github.com/TWOJ_USERNAME/SynapseAI/issues). Jeśli nie, utwórz nowe zgłoszenie, dołączając szczegółowy opis, kroki do odtworzenia błędu i informacje o swoim środowisku (system operacyjny, wersja aplikacji).
+## Praca ze zmianami
 
-- **Propozycje Nowych Funkcji:** Masz pomysł na nową funkcję lub ulepszenie? Otwórz nowe zgłoszenie w sekcji [Issues](https://github.com/TWOJ_USERNAME/SynapseAI/issues), abyśmy mogli je przedyskutować. Opisz jasno, jaki problem rozwiązuje Twoja propozycja i jak miałaby działać.
+1. Utwórz osobną gałąź w swojej kopii projektu.
+2. Przy zmianach w logice danych dodaj test w [LLMClient.Tests](LLMClient.Tests). Uruchom odpowiednie [testy przenośne](docs/CHECKS.md).
+3. Zmiany w bibliotekach natywnych sprawdź za pomocą [próby tokenizera](TokenizerRust/README.md#desktop-check) i kontroli [pakietu Androida](docs/ANDROID.md#check-the-package).
+4. Dodając tekst do ekranu, użyj zasobów `Strings*.resx` i wykonaj `python3 tools/check-locales.py`. Przy zmianach widoku sprawdź jasny i ciemny motyw oraz wąski ekran.
+5. W opisie zmian podaj problem, sposób sprawdzenia i ograniczenia prób. Wymień platformy, na których udało się uruchomić kod.
 
-- **Pull Requests:** Chętnie przyjmujemy Pull Requests! Jeśli chcesz dodać nową funkcję lub naprawić błąd, postępuj zgodnie z poniższą procedurą.
-
-## Proces Przesyłania Zmian (Pull Request)
-
-1.  **Sforkuj repozytorium:** Stwórz własną kopię projektu na swoim koncie GitHub.
-
-2.  **Stwórz nową gałąź (branch):**
-    ```bash
-    git checkout -b twoja-nazwa-funkcji-lub-poprawki
-    ```
-    Używaj opisowych nazw gałęzi, np. `feature/add-chat-export` lub `fix/crash-on-android`.
-
-3.  **Wprowadź zmiany:** Pisz czysty i czytelny kod, zgodny ze stylem istniejącego projektu. Dodawaj komentarze tylko tam, gdzie jest to absolutnie konieczne do zrozumienia skomplikowanej logiki.
-
-4.  **Upewnij się, że projekt się buduje:** Przed wysłaniem zmian, upewnij się, że projekt kompiluje się bez błędów na docelowych platformach.
-
-5.  **Commituj zmiany:** Używaj jasnych i opisowych komunikatów commitów. Dobrą praktyką jest stosowanie konwencji [Conventional Commits](https://www.conventionalcommits.org/).
-    ```bash
-    git commit -m "feat: Dodano eksport konwersacji do formatu Markdown"
-    ```
-
-6.  **Wypchnij zmiany na swoje sforkowane repozytorium:**
-    ```bash
-    git push origin twoja-nazwa-funkcji-lub-poprawki
-    ```
-
-7.  **Otwórz Pull Request:** Przejdź do oryginalnego repozytorium Synapse AI i utwórz nowy Pull Request. W opisie wyjaśnij, co Twoje zmiany wprowadzają i dlaczego są potrzebne. Jeśli Twój PR rozwiązuje istniejące zgłoszenie (issue), dodaj w opisie `Closes #123`.
-
-## Standardy Kodowania
-
-- **C# / .NET:** Trzymaj się standardowych konwencji nazewnictwa i formatowania .NET. Używaj `async/await` dla operacji I/O. Staraj się pisać kod asynchroniczny tam, gdzie to możliwe, aby nie blokować wątku UI.
-- **XAML:** Utrzymuj czystą i czytelną strukturę. Unikaj definiowania kolorów i stylów bezpośrednio w kontrolkach – używaj zasobów (`ResourceDictionary`).
-- **Rust:** Postępuj zgodnie z oficjalnymi wytycznymi formatowania (`cargo fmt`).
-
-Dziękujemy za Twój wkład w rozwój Synapse AI!
+Kod C# korzysta z .NET 11 i asynchronicznego dostępu do danych. Wspólne style MAUI znajdziesz w [słowniku zasobów](LLMClient/Resources/Styles/Styles.xaml). Kod Rust formatuj narzędziem `cargo fmt`. W repozytorium pozostaw kod, dokumentację i małe materiały demonstracyjne. Pliki modeli i wyniki budowania powstają lokalnie.

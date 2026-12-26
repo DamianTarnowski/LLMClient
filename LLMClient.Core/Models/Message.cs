@@ -1,6 +1,5 @@
 using SQLite;
 using System.ComponentModel;
-using SQLiteNetExtensions.Attributes;
 
 namespace LLMClient.Core.Models
 {
@@ -17,7 +16,22 @@ namespace LLMClient.Core.Models
         private byte[]? _embedding;
         private string? _embeddingVersion;
 
-        [ForeignKey(typeof(Conversation))] 
+        [Ignore]
+        public bool IsAwaitingText => Writing && string.IsNullOrEmpty(Content);
+        [Ignore]
+        public bool Writing
+        {
+            get;
+            set
+            {
+                if (field == value) return;
+                var waiting = IsAwaitingText;
+                field = value;
+                if (waiting != IsAwaitingText) OnPropertyChanged(nameof(IsAwaitingText));
+                OnPropertyChanged();
+            }
+        }
+
         public int ConversationId { get; set; }
 
         public string Content
@@ -25,7 +39,9 @@ namespace LLMClient.Core.Models
             get => _content;
             set
             {
+                var waiting = IsAwaitingText;
                 _content = value;
+                if (waiting != IsAwaitingText) OnPropertyChanged(nameof(IsAwaitingText));
                 OnPropertyChanged();
             }
         }
@@ -85,7 +101,10 @@ namespace LLMClient.Core.Models
         /// Czy wiadomość zawiera obrazek
         /// </summary>
         [Ignore]
-        public bool HasImage => !string.IsNullOrEmpty(ImagePath) || !string.IsNullOrEmpty(ImageBase64);
+        public bool HasImage => HasStoredImage || !string.IsNullOrEmpty(ImagePath) || !string.IsNullOrEmpty(ImageBase64);
+
+        [Ignore]
+        public bool HasStoredImage { get; internal set; }
 
         /// <summary>
         /// Embedding wektorowy wiadomości (384 float32 dla all-MiniLM-L6-v2)

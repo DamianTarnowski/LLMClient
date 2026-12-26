@@ -195,12 +195,12 @@ namespace LLMClient.Services
             
             if (totalRam < 3)
             {
-                return Task.FromResult((false, "Urządzenie ma mniej niż 3 GB RAM. MediaPipe może nie działać."));
+                return Task.FromResult<(bool, string?)>((false, "Urządzenie ma mniej niż 3 GB RAM. MediaPipe może nie działać."));
             }
             
             if (totalRam < 4)
             {
-                return Task.FromResult((true, "Urządzenie ma mniej niż 4 GB RAM. Zalecany mniejszy model (Gemma 3 1B)."));
+                return Task.FromResult<(bool, string?)>((true, "Urządzenie ma mniej niż 4 GB RAM. Zalecany mniejszy model (Gemma 3 1B)."));
             }
             
             return Task.FromResult<(bool, string?)>((true, null));

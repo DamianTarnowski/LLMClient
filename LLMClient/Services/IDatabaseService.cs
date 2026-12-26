@@ -1,3 +1,4 @@
+using LLMClient.Core.Persistence;
 using LLMClient.Models;
 using LLMClient.ViewModels;
 
@@ -7,7 +8,7 @@ public interface IDatabaseService
 {
     // AiModel operations
     Task<List<AiModel>> GetModelsAsync();
-    Task SaveModelAsync(AiModel model);
+    Task<ModelSaveResult> SaveModelAsync(AiModel model);
     Task DeleteModelAsync(AiModel model);
     
     // Conversation operations
@@ -47,14 +48,17 @@ public interface IDatabaseService
     Task<bool> SaveModelSettingsAsync(ModelSettings settings);
     
     // RAG Document operations
-    Task SaveRagDocumentAsync(RagDocument document);
-    Task<List<RagDocument>> GetRagDocumentsAsync();
+    Task<RagDocument> ImportRagDocumentAsync(string fileName, string content);
+    Task<List<RagDocument>> GetRagDocumentsAsync(bool includeContent = true);
     Task DeleteRagDocumentAsync(int documentId);
-    Task SaveRagChunksAsync(int documentId, List<string> chunks);
+    Task<int> CountPendingRagChunksAsync();
     Task<List<RagChunk>> GetAllRagChunksAsync();
+    IAsyncEnumerable<IReadOnlyList<RagChunk>> ReadRagPagesAsync(string? version, bool pendingOnly = false,
+        CancellationToken ct = default);
+    Task ClearRagEmbeddingsAsync();
     Task<List<RagChunk>> GetRagChunksWithKeywordFilterAsync(string[] keywords, int limit = 100);
     Task<List<RagChunk>> GetRagChunksByDocumentAsync(int documentId);
-    Task UpdateRagChunkEmbeddingAsync(RagChunk chunk);
+    Task<bool> UpdateRagChunkEmbeddingAsync(RagChunk chunk);
     
     // Optimized search operations
     Task<List<DatabaseService.MessageWithConversationTitle>> GetMessagesWithEmbeddingsFilteredAsync(string[]? keywords = null, int limit = 200);

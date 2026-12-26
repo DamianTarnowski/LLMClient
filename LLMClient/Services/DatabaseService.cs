@@ -1,20 +1,22 @@
 using SQLite;
+using LLMClient.Core.Persistence;
 using LLMClient.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using SQLiteNetExtensionsAsync.Extensions;
 using System.Collections.ObjectModel;
 using System.Security.Cryptography;
 using System.Text;
 
 namespace LLMClient.Services
 {
-    public class DatabaseService : IDatabaseService
+    public class DatabaseService : IDatabaseService, IAsyncDisposable
     {
-        private SQLiteAsyncConnection? _database;
+        private readonly LocalDatabase _store;
+        private readonly ModelCatalog _models;
+        public ConversationArchive History { get; }
+        public MemoryJournal MemoryChanges { get; }
         private readonly ISecureApiKeyService _secureApiKeyService;
         private readonly IEmbeddingService? _embeddingService;
-        private bool _migrationCompleted = false;
         private const string DB_ENCRYPTION_KEY_NAME = "llmclient_db_key";
         private const string APPLICATION_ID_KEY_NAME = "llmclient_app_id";
         private const string DB_CUSTOM_KEY_NAME = "llmclient_db_custom_key";
@@ -25,148 +27,36 @@ namespace LLMClient.Services
         {
             _secureApiKeyService = secureApiKeyService;
             _embeddingService = embeddingService;
-            System.Diagnostics.Debug.WriteLine("DatabaseService: Constructor completed - lazy initialization will be used");
+            var folder = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData,
+                Environment.SpecialFolderOption.Create);
+            if (string.IsNullOrWhiteSpace(folder)) folder = FileSystem.Current.AppDataDirectory;
+            var path = Path.Combine(folder, "llmclient.db3");
+            _store = new LocalDatabase(path, ResolveKeyAsync, CreateSchema);
+            _models = new ModelCatalog(_store);
+            History = new ConversationArchive(_store);
+            MemoryChanges = new MemoryJournal(_store);
         }
 
-        private async Task EnsureDatabaseInitializedAsync()
+        public ValueTask DisposeAsync() => _store.DisposeAsync();
+
+        private static void CreateSchema(SQLiteConnection db)
         {
-            if (_migrationCompleted) return;
-
-            var dbPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "llmclient.db3");
-            
-            try
-            {
-                System.Diagnostics.Debug.WriteLine($"DatabaseService: Initializing database at {dbPath}");
-                System.Diagnostics.Debug.WriteLine($"DatabaseService: Database file exists: {File.Exists(dbPath)}");
-                
-                // Pobierz lub wygeneruj klucz szyfrowania
-                var encryptionKey = await GetOrGenerateEncryptionKeyAsync();
-                System.Diagnostics.Debug.WriteLine("DatabaseService: Encryption key obtained");
-                
-                // Pobierz lub wygeneruj unikalny identyfikator aplikacji
-                var applicationId = await GetOrGenerateApplicationIdAsync();
-                System.Diagnostics.Debug.WriteLine($"DatabaseService: Application ID obtained: {applicationId?.Substring(0, Math.Min(8, applicationId?.Length ?? 0))}...");
-                
-                // Utwórz zaszyfrowane połączenie z bazą danych
-                var connectionString = new SQLiteConnectionString(dbPath, true, key: encryptionKey);
-                _database = new SQLiteAsyncConnection(connectionString);
-                System.Diagnostics.Debug.WriteLine("DatabaseService: Database connection established");
-                
-                await _database.CreateTableAsync<AiModel>();
-                System.Diagnostics.Debug.WriteLine("DatabaseService: AiModel table created/verified");
-                
-                await _database.CreateTableAsync<LLMClient.Models.Conversation>();
-                System.Diagnostics.Debug.WriteLine("DatabaseService: Conversation table created/verified");
-                
-                await _database.CreateTableAsync<LLMClient.Models.Message>();
-                System.Diagnostics.Debug.WriteLine("DatabaseService: Message table created/verified");
-                
-                await _database.CreateTableAsync<LLMClient.Models.Memory>();
-                System.Diagnostics.Debug.WriteLine("DatabaseService: Memory table created/verified");
-                await _database.CreateTableAsync<LLMClient.ViewModels.ModelSettings>();
-                System.Diagnostics.Debug.WriteLine("DatabaseService: ModelSettings table created/verified");
-                
-                await _database.CreateTableAsync<LLMClient.Models.RagDocument>();
-                System.Diagnostics.Debug.WriteLine("DatabaseService: RagDocument table created/verified");
-                
-                await _database.CreateTableAsync<LLMClient.Models.RagChunk>();
-                System.Diagnostics.Debug.WriteLine("DatabaseService: RagChunk table created/verified");
-                
-                _migrationCompleted = true;
-                System.Diagnostics.Debug.WriteLine("DatabaseService: Initialization completed successfully");
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"DatabaseService: CRITICAL ERROR during initialization: {ex.Message}");
-                System.Diagnostics.Debug.WriteLine($"DatabaseService: Stack trace: {ex.StackTrace}");
-                
-                // Jeśli baza danych jest uszkodzona, spróbuj ją usunąć i utworzyć ponownie
-                if (ex.Message.Contains("file is not a database") || ex.Message.Contains("database disk image is malformed"))
-                {
-                    System.Diagnostics.Debug.WriteLine("DatabaseService: Database appears corrupted, attempting to recreate...");
-                    try
-                    {
-                        // Zamknij istniejące połączenie jeśli istnieje
-                        _database?.CloseAsync()?.Wait();
-                        _database = null;
-                        
-                        // Usuń uszkodzoną bazę danych
-                        if (File.Exists(dbPath))
-                        {
-                            File.Delete(dbPath);
-                            System.Diagnostics.Debug.WriteLine($"DatabaseService: Corrupted database deleted: {dbPath}");
-                        }
-                        
-                        // Opóźnienie żeby upewnić się że plik jest zwolniony
-                        await Task.Delay(100);
-                        
-                        // Sprawdź czy plik rzeczywiście został usunięty
-                        if (File.Exists(dbPath))
-                        {
-                            System.Diagnostics.Debug.WriteLine("DatabaseService: Failed to delete corrupted database file");
-                            throw new Exception("Cannot delete corrupted database file");
-                        }
-                        
-                        // Spróbuj ponownie utworzyć bazę danych z nowym kluczem
-                        var newEncryptionKey = await GetOrGenerateEncryptionKeyAsync();
-                        var connectionString = new SQLiteConnectionString(dbPath, true, key: newEncryptionKey);
-                        _database = new SQLiteAsyncConnection(connectionString);
-                        
-                        await _database.CreateTableAsync<AiModel>();
-                        await _database.CreateTableAsync<LLMClient.Models.Conversation>();
-                        await _database.CreateTableAsync<LLMClient.Models.Message>();
-                        await _database.CreateTableAsync<LLMClient.Models.Memory>();
-                        await _database.CreateTableAsync<LLMClient.ViewModels.ModelSettings>();
-                        
-                        _migrationCompleted = true;
-                        System.Diagnostics.Debug.WriteLine("DatabaseService: Database successfully recreated after corruption");
-                        return;
-                    }
-                    catch (Exception recreateEx)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"DatabaseService: Failed to recreate database: {recreateEx.Message}");
-                        System.Diagnostics.Debug.WriteLine($"DatabaseService: Recreation error stack trace: {recreateEx.StackTrace}");
-                        
-                        // Jako ostatnia deska ratunku, spróbuj bez szyfrowania
-                        try
-                        {
-                            System.Diagnostics.Debug.WriteLine("DatabaseService: Attempting to create unencrypted database as fallback...");
-                            _database?.CloseAsync()?.Wait();
-                            _database = null;
-                            
-                            if (File.Exists(dbPath))
-                                File.Delete(dbPath);
-                            
-                            await Task.Delay(100);
-                            
-                            var unencryptedConnectionString = new SQLiteConnectionString(dbPath, false);
-                            _database = new SQLiteAsyncConnection(unencryptedConnectionString);
-                            
-                            await _database.CreateTableAsync<AiModel>();
-                            await _database.CreateTableAsync<LLMClient.Models.Conversation>();
-                            await _database.CreateTableAsync<LLMClient.Models.Message>();
-                            await _database.CreateTableAsync<LLMClient.Models.Memory>();
-                            await _database.CreateTableAsync<LLMClient.ViewModels.ModelSettings>();
-                            
-                            _migrationCompleted = true;
-                            System.Diagnostics.Debug.WriteLine("DatabaseService: Unencrypted fallback database created successfully");
-                            return;
-                        }
-                        catch (Exception fallbackEx)
-                        {
-                            System.Diagnostics.Debug.WriteLine($"DatabaseService: Fallback unencrypted database also failed: {fallbackEx.Message}");
-                        }
-                    }
-                }
-                
-                throw; 
-            }
+            db.CreateTable<AiModel>();
+            ConversationArchive.Migrate(db);
+            MemoryJournal.Migrate(db);
+            db.CreateTable<LLMClient.ViewModels.ModelSettings>();
+            db.CreateTable<RagDocument>();
+            db.CreateTable<RagChunk>();
         }
 
-        /// <summary>
-        /// Pobiera istniejący klucz szyfrowania z SecureStorage lub generuje nowy jeśli nie istnieje
-        /// </summary>
-        private async Task<string> GetOrGenerateEncryptionKeyAsync()
+        private async Task<string?> ResolveKeyAsync(bool canCreate)
+        {
+            var key = await GetOrGenerateEncryptionKeyAsync(canCreate);
+            if (!string.IsNullOrEmpty(key)) await GetOrGenerateApplicationIdAsync();
+            return key;
+        }
+
+        private async Task<string?> GetOrGenerateEncryptionKeyAsync(bool canCreate)
         {
             try
             {
@@ -180,7 +70,8 @@ namespace LLMClient.Services
                 if (!string.IsNullOrEmpty(existingKey))
                     return existingKey;
 
-                // Generate new auto-key
+                if (!canCreate) return null;
+
                 var newKey = GenerateEncryptionKey();
                 await SecureStorage.SetAsync(DB_ENCRYPTION_KEY_NAME, newKey);
                 return newKey;
@@ -253,7 +144,9 @@ namespace LLMClient.Services
             try
             {
                 // Próba wykonania prostego zapytania na zaszyfrowanej bazie
-                await _database.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM sqlite_master");
+                using var lease = await _store.AcquireAsync();
+                var database = lease.Connection;
+                await database.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM sqlite_master");
                 return true;
             }
             catch
@@ -295,7 +188,8 @@ namespace LLMClient.Services
             try
             {
                 var isEncrypted = await IsDatabaseEncryptedAsync();
-                var keyExists = !string.IsNullOrEmpty(await SecureStorage.GetAsync(DB_ENCRYPTION_KEY_NAME));
+                var keyExists = !string.IsNullOrEmpty(await SecureStorage.GetAsync(DB_CUSTOM_KEY_NAME)) ||
+                    !string.IsNullOrEmpty(await SecureStorage.GetAsync(DB_ENCRYPTION_KEY_NAME));
                 
                 if (isEncrypted && keyExists)
                 {
@@ -389,7 +283,8 @@ namespace LLMClient.Services
             try
             {
                 // 1. Zapewnij, że baza jest zainicjalizowana (potrzebujemy starego klucza)
-                await EnsureDatabaseInitializedAsync();
+                using var lease = await _store.AcquireAsync();
+                var database = lease.Connection;
                 
                 // 2. Wygeneruj nowy klucz z nowego hasła
                 var salt = new byte[16];
@@ -399,7 +294,7 @@ namespace LLMClient.Services
 
                 // 3. Wykonaj REKEY na otwartej bazie danych
                 // W SQLCipher PRAGMA rekey zmienia klucz szyfrujący aktualnie otwartej bazy
-                await _database!.ExecuteAsync($"PRAGMA rekey = '{newKey}'");
+                await database.ExecuteAsync($"PRAGMA rekey = '{newKey}'");
 
                 // 4. Jeśli rekey się udał, zaktualizuj SecureStorage
                 await SecureStorage.SetAsync(DB_CUSTOM_KEY_NAME, newKey);
@@ -418,95 +313,27 @@ namespace LLMClient.Services
         }
 
         // Metody dla AiModel
-        public async Task<List<AiModel>> GetModelsAsync()
+        public Task<List<AiModel>> GetModelsAsync() =>
+            _models.ReadAsync(_secureApiKeyService.GetApiKeyAsync);
+
+        public Task<ModelSaveResult> SaveModelAsync(AiModel model)
         {
-            await EnsureDatabaseInitializedAsync();
-            var models = await _database.GetAllWithChildrenAsync<AiModel>();
-            
-            // Migrate API keys from SQLite to SecureStorage (one-time operation)
-            // Check if any model still has API key in database (not yet migrated)
-            var modelsWithDbApiKeys = models.Where(m => !string.IsNullOrWhiteSpace(m.ApiKey)).ToList();
-            if (modelsWithDbApiKeys.Any())
-            {
-                await MigrateApiKeysAsync(modelsWithDbApiKeys);
-            }
-            
-            // Load API keys from SecureStorage for UI binding
-            foreach (var model in models)
-            {
-                model.ApiKey = await _secureApiKeyService.GetApiKeyAsync(model.Id) ?? string.Empty;
-            }
-            
-            return models;
+            var setting = model.ApiKey;
+            return _models.SaveAsync(model, model.RequiresApiKey && !string.IsNullOrWhiteSpace(setting)
+                ? id => _secureApiKeyService.SetApiKeyAsync(id, setting)
+                : null, _secureApiKeyService.DeleteApiKeyAsync);
         }
 
-        public async Task SaveModelAsync(AiModel model)
-        {
-            await EnsureDatabaseInitializedAsync();
-            // Save API key to SecureStorage
-            if (!string.IsNullOrWhiteSpace(model.ApiKey))
-            {
-                await _secureApiKeyService.SetApiKeyAsync(model.Id, model.ApiKey);
-            }
-            
-            // Clear API key before saving to database
-            var originalApiKey = model.ApiKey;
-            model.ApiKey = string.Empty;
-            
-            try
-            {
-                await _database.InsertOrReplaceWithChildrenAsync(model);
-            }
-            finally
-            {
-                // Restore API key for UI binding
-                model.ApiKey = originalApiKey;
-            }
-        }
+        public Task DeleteModelAsync(AiModel model) =>
+            _models.DeleteAsync(model, _secureApiKeyService.DeleteApiKeyAsync);
 
-        public async Task DeleteModelAsync(AiModel model)
-        {
-            await EnsureDatabaseInitializedAsync();
-            await _secureApiKeyService.DeleteApiKeyAsync(model.Id);
-            await _database.DeleteAsync(model);
-        }
-
-        private async Task MigrateApiKeysAsync(List<AiModel> models)
-        {
-            try
-            {
-                // Check if any model has API key stored in SQLite (old format)
-                var modelsWithApiKeys = models.Where(m => !string.IsNullOrWhiteSpace(m.ApiKey)).ToList();
-                
-                if (modelsWithApiKeys.Any())
-                {
-                    System.Diagnostics.Debug.WriteLine($"Migrating {modelsWithApiKeys.Count} API keys to SecureStorage");
-                    
-                    foreach (var model in modelsWithApiKeys)
-                    {
-                        await _secureApiKeyService.SetApiKeyAsync(model.Id, model.ApiKey);
-                        
-                        // Clear API key from SQLite
-                        model.ApiKey = string.Empty;
-                        await _database.UpdateAsync(model);
-                    }
-                    
-                    System.Diagnostics.Debug.WriteLine("API key migration completed");
-                }
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Error during API key migration: {ex.Message}");
-            }
-        }
-
-        // Metody dla Conversation - ZOPTYMALIZOWANE (batch load zamiast N+1, bez ciężkich kolumn)
         public async Task<List<Conversation>> GetConversationsAsync()
         {
-            await EnsureDatabaseInitializedAsync();
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
             
             // Pobierz wszystkie konwersacje
-            var conversations = await _database!.Table<Conversation>().ToListAsync();
+            var conversations = await database.Table<Conversation>().ToListAsync();
             
             // Pobierz wiadomości BEZ ImageBase64 i Embedding (oszczędność pamięci i czasu startu)
             // Te kolumny są ładowane lazy gdy potrzebne (np. przy semantic search)
@@ -515,7 +342,7 @@ namespace LLMClient.Services
                 FROM Message 
                 ORDER BY Timestamp, Id
             ";
-            var allMessages = await _database.QueryAsync<Message>(query);
+            var allMessages = await database.QueryAsync<Message>(query);
             
             // Grupuj wiadomości po ConversationId dla O(1) lookup
             var messagesByConversation = allMessages
@@ -537,8 +364,9 @@ namespace LLMClient.Services
         /// </summary>
         public async Task<string?> GetMessageImageBase64Async(int messageId)
         {
-            await EnsureDatabaseInitializedAsync();
-            var result = await _database!.QueryAsync<Message>(
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            var result = await database.QueryAsync<Message>(
                 "SELECT ImageBase64 FROM Message WHERE Id = ?", messageId);
             return result.FirstOrDefault()?.ImageBase64;
         }
@@ -548,47 +376,47 @@ namespace LLMClient.Services
         /// </summary>
         public async Task<byte[]?> GetMessageEmbeddingAsync(int messageId)
         {
-            await EnsureDatabaseInitializedAsync();
-            var result = await _database!.QueryAsync<Message>(
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            var result = await database.QueryAsync<Message>(
                 "SELECT Embedding FROM Message WHERE Id = ?", messageId);
             return result.FirstOrDefault()?.Embedding;
         }
 
         public async Task<int> SaveConversationAsync(Conversation conversation)
         {
-            await EnsureDatabaseInitializedAsync();
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
             if (conversation.Id != 0)
             {
-                await _database.UpdateAsync(conversation);
+                await database.UpdateAsync(conversation);
                 return conversation.Id;
             }
             else
             {
-                await _database.InsertAsync(conversation);
+                await database.InsertAsync(conversation);
                 return conversation.Id; // SQLite automatycznie ustawia ID
             }
         }
 
         public async Task DeleteConversationAsync(int conversationId)
         {
-            await EnsureDatabaseInitializedAsync();
-            // Usu� wszystkie wiadomo�ci z konwersacji
-            await _database.Table<Message>()
-                .Where(m => m.ConversationId == conversationId)
-                .DeleteAsync();
-
-            // Usu� konwersacj�
-            await _database.DeleteAsync<Conversation>(conversationId);
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            await database.RunInTransactionAsync(db =>
+            {
+                db.Table<Message>().Delete(message => message.ConversationId == conversationId);
+                db.Delete<Conversation>(conversationId);
+            });
         }
 
-        // Przeci��enie dla obiektu Conversation
         public Task DeleteConversationAsync(Conversation conversation) => DeleteConversationAsync(conversation.Id);
 
-        // Metody dla Message - POPRAWIONE
         public async Task<List<Message>> GetMessagesAsync(int conversationId, int limit = 50, int offset = 0)
         {
-            await EnsureDatabaseInitializedAsync();
-            return await _database!.Table<Message>()
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            return await database.Table<Message>()
                 .Where(m => m.ConversationId == conversationId)
                 .OrderBy(m => m.Timestamp)
                 .ThenBy(m => m.Id)
@@ -599,30 +427,37 @@ namespace LLMClient.Services
 
         public async Task<int> SaveMessageAsync(Message message)
         {
-            await EnsureDatabaseInitializedAsync();
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
             if (message.Id != 0)
             {
-                await _database.UpdateAsync(message);
+                await database.UpdateAsync(message);
                 return message.Id;
             }
             else
             {
-                await _database.InsertAsync(message);
+                await database.InsertAsync(message);
                 return message.Id; // SQLite automatycznie ustawia ID
             }
         }
 
-        public Task DeleteMessageAsync(Message message) => _database.DeleteAsync(message);
+        public async Task DeleteMessageAsync(Message message)
+        {
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            await database.DeleteAsync(message);
+        }
 
         // Dodatkowa metoda do pobierania konkretnej konwersacji
         public async Task<Conversation?> GetConversationAsync(int id)
         {
-            await EnsureDatabaseInitializedAsync();
-            var conversation = await _database.FindAsync<Conversation>(id);
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            var conversation = await database.FindAsync<Conversation>(id);
 
             if (conversation != null)
             {
-                var messages = await _database.Table<Message>()
+                var messages = await database.Table<Message>()
                     .Where(m => m.ConversationId == conversation.Id)
                     .OrderBy(m => m.Timestamp)
                     .ThenBy(m => m.Id)
@@ -635,27 +470,35 @@ namespace LLMClient.Services
         }
 
         // ===== EMBEDDING METHODS =====
-        // TODO: Uncomment when IEmbeddingService interface is properly resolved
 
         /// <summary>
         /// Generuje i zapisuje embedding dla wiadomości
         /// </summary>
-        public async Task<bool> GenerateAndSaveEmbeddingAsync(Message message)
+        public Task<bool> GenerateAndSaveEmbeddingAsync(Message message) => GenerateAndSaveEmbeddingAsync(message, default);
+
+        public async Task<bool> GenerateAndSaveEmbeddingAsync(Message message, CancellationToken ct)
         {
             if (_embeddingService == null || !_embeddingService.IsInitialized || string.IsNullOrWhiteSpace(message.Content))
                 return false;
 
             try
             {
-                var embedding = await _embeddingService.GenerateEmbeddingAsync(message.Content, false);
-                if (embedding == null) return false;
+                var source = message.Content;
+                var version = _embeddingService.ModelVersion;
+                var embedding = await _embeddingService.GenerateEmbeddingAsync(source, false, ct);
+                ct.ThrowIfCancellationRequested();
+                if (embedding is null || _embeddingService.ModelVersion != version) return false;
 
-                message.Embedding = _embeddingService.FloatArrayToBytes(embedding);
-                message.EmbeddingVersion = _embeddingService.ModelVersion;
-
-                await SaveMessageAsync(message);
+                var data = _embeddingService.FloatArrayToBytes(embedding);
+                if (!await History.WriteEmbeddingAsync(message.Id, source, data, version)) return false;
+                if (message.Content == source)
+                {
+                    message.Embedding = data;
+                    message.EmbeddingVersion = version;
+                }
                 return true;
             }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Błąd generowania embeddingu: {ex.Message}");
@@ -666,19 +509,9 @@ namespace LLMClient.Services
         /// <summary>
         /// Znajduje wiadomości bez embeddingów lub z przestarzałą wersją
         /// </summary>
-        public async Task<List<Message>> GetMessagesNeedingEmbeddingsAsync()
-        {
-            await EnsureDatabaseInitializedAsync();
-            
-            if (_embeddingService == null) return new List<Message>();
-            
-            var currentVersion = _embeddingService.ModelVersion;
-            
-            return await _database.Table<Message>()
-                .Where(m => m.Embedding == null || m.EmbeddingVersion != currentVersion)
-                .Where(m => !string.IsNullOrEmpty(m.Content))
-                .ToListAsync();
-        }
+        public Task<List<Message>> GetMessagesNeedingEmbeddingsAsync() =>
+            _embeddingService is null ? Task.FromResult<List<Message>>([]) :
+                History.ReadPendingAsync(_embeddingService.ModelVersion);
 
         /// <summary>
         /// Wyszukiwanie semantyczne w konkretnej konwersacji
@@ -689,38 +522,10 @@ namespace LLMClient.Services
             float minSimilarity = 0.3f, 
             int maxResults = 10)
         {
-            await EnsureDatabaseInitializedAsync();
-            
-            if (_embeddingService == null) return new List<(Message, float)>();
-            
-            var messages = await _database.Table<Message>()
-                .Where(m => m.ConversationId == conversationId && m.Embedding != null)
-                .ToListAsync();
-
-            var results = new List<(Message message, float similarity)>();
-
-            foreach (var message in messages)
-            {
-                if (message.Embedding == null) continue;
-                
-                var messageEmbedding = _embeddingService.BytesToFloatArray(message.Embedding);
-                if (messageEmbedding == null || queryEmbedding == null || messageEmbedding.Length == 0 || queryEmbedding.Length == 0 || messageEmbedding.Length != queryEmbedding.Length)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[DatabaseService] Ostrzeżenie: Nieprawidłowy embedding (messageId={message.Id}, queryEmbedding null={queryEmbedding==null}, messageEmbedding null={messageEmbedding==null}, messageEmbedding.Length={messageEmbedding?.Length}, queryEmbedding.Length={queryEmbedding?.Length})");
-                    continue;
-                }
-                var similarity = _embeddingService.CalculateSimilarity(queryEmbedding, messageEmbedding);
-                
-                if (similarity >= minSimilarity)
-                {
-                    results.Add((message, similarity));
-                }
-            }
-
-            return results
-                .OrderByDescending(r => r.similarity)
-                .Take(maxResults)
-                .ToList();
+            if (_embeddingService is null || queryEmbedding.Length == 0) return [];
+            var query = new VectorQuery(_embeddingService.ModelVersion, queryEmbedding);
+            var results = await History.SearchVectorsAsync(query, minSimilarity, maxResults, conversationId);
+            return results.ConvertAll(r => (r.message, r.similarity));
         }
 
         // Klasa pomocnicza do mapowania wyników SQL
@@ -738,145 +543,22 @@ namespace LLMClient.Services
             int maxResults = 20,
             string[]? keywordPrefilter = null)
         {
-            await EnsureDatabaseInitializedAsync();
-            
-            if (_embeddingService == null) return new List<(Message, float, string)>();
-            
-            // OPTYMALIZACJA: Użyj pre-filtrowania keyword jeśli dostępne
-            List<MessageWithConversationTitle> messagesWithConversations;
-            
-            if (keywordPrefilter != null && keywordPrefilter.Length > 0)
-            {
-                messagesWithConversations = await GetMessagesWithEmbeddingsFilteredAsync(keywordPrefilter, limit: 500);
-                System.Diagnostics.Debug.WriteLine($"[DatabaseService] SemanticSearch pre-filtered to {messagesWithConversations.Count} candidates");
-            }
-            else
-            {
-                var query = @"
-                    SELECT m.Id, m.Content, m.IsUser, m.Timestamp, m.ConversationId, m.Embedding, m.EmbeddingVersion, m.ImagePath, c.Title as ConversationTitle 
-                    FROM Message m 
-                    INNER JOIN Conversation c ON m.ConversationId = c.Id 
-                    WHERE m.Embedding IS NOT NULL
-                    ORDER BY m.Timestamp DESC
-                    LIMIT 500
-                ";
-                messagesWithConversations = await _database!.QueryAsync<MessageWithConversationTitle>(query);
-            }
-            var results = new List<(Message message, float similarity, string conversationTitle)>();
-            int scanned = 0;
-            int invalid = 0;
-
-            foreach (var row in messagesWithConversations)
-            {
-                var message = (Message)row;
-                var conversationTitle = row.ConversationTitle ?? "Bez tytułu";
-                
-                if (message.Embedding == null) continue;
-                
-                var messageEmbedding = _embeddingService.BytesToFloatArray(message.Embedding);
-                if (messageEmbedding == null || queryEmbedding == null || messageEmbedding.Length == 0 || queryEmbedding.Length == 0 || messageEmbedding.Length != queryEmbedding.Length)
-                {
-                    invalid++;
-                    System.Diagnostics.Debug.WriteLine($"[DatabaseService] Ostrzeżenie: Nieprawidłowy embedding (messageId={message.Id}, msgLen={messageEmbedding?.Length}, queryLen={queryEmbedding?.Length})");
-                    continue;
-                }
-                scanned++;
-                var similarity = _embeddingService.CalculateSimilarity(queryEmbedding, messageEmbedding);
-                
-                if (similarity >= minSimilarity)
-                {
-                    results.Add((message, similarity, conversationTitle));
-                }
-            }
-
-                if (results.Count == 0)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[DatabaseService] SemanticSearch scanned={scanned}, invalidDim={invalid}, passedThreshold=0");
-                }
-                else
-                {
-                    var maxSim = results.Max(r => r.similarity);
-                    System.Diagnostics.Debug.WriteLine($"[DatabaseService] SemanticSearch scanned={scanned}, invalidDim={invalid}, passedThreshold={results.Count}, maxSim={maxSim:F3}");
-                }
-
-            return results
-                .OrderByDescending(r => r.similarity)
-                .Take(maxResults)
-                .ToList();
+            if (_embeddingService is null || queryEmbedding.Length == 0) return [];
+            var query = new VectorQuery(_embeddingService.ModelVersion, queryEmbedding);
+            return await History.SearchVectorsAsync(query, minSimilarity, maxResults, keywords: keywordPrefilter);
         }
 
-        /// <summary>
-        /// Wyszukiwanie tekstowe we wszystkich konwersacjach (case-insensitive LIKE)
-        /// </summary>
-        public async Task<List<(Message message, float matchScore, string conversationTitle)>> TextSearchAcrossConversationsAsync(
-            string searchQuery,
-            int maxResults = 20)
-        {
-            await EnsureDatabaseInitializedAsync();
-            
-            if (string.IsNullOrWhiteSpace(searchQuery))
-                return new List<(Message, float, string)>();
-
-            var escapedQuery = searchQuery.Replace("'", "''");
-            
-            var query = $@"
-                SELECT m.Id, m.Content, m.IsUser, m.Timestamp, m.ConversationId, m.Embedding, m.EmbeddingVersion, m.ImagePath, m.ImageBase64, c.Title as ConversationTitle 
-                FROM Message m 
-                INNER JOIN Conversation c ON m.ConversationId = c.Id 
-                WHERE m.Content LIKE '%{escapedQuery}%' COLLATE NOCASE
-                ORDER BY m.Timestamp DESC
-                LIMIT {maxResults * 2}
-            ";
-            
-            var messagesWithConversations = await _database.QueryAsync<MessageWithConversationTitle>(query);
-            var results = new List<(Message message, float matchScore, string conversationTitle)>();
-
-            foreach (var row in messagesWithConversations)
-            {
-                var message = (Message)row;
-                var conversationTitle = row.ConversationTitle ?? "Bez tytułu";
-                
-                var content = message.Content?.ToLowerInvariant() ?? "";
-                var queryLower = searchQuery.ToLowerInvariant();
-                
-                int occurrences = 0;
-                int index = 0;
-                while ((index = content.IndexOf(queryLower, index, StringComparison.Ordinal)) != -1)
-                {
-                    occurrences++;
-                    index += queryLower.Length;
-                }
-                
-                float matchScore = Math.Min(1f, occurrences * 0.3f + 0.4f);
-                
-                if (content.Contains($" {queryLower} ") || content.StartsWith($"{queryLower} ") || content.EndsWith($" {queryLower}"))
-                    matchScore = Math.Min(1f, matchScore + 0.2f);
-                
-                results.Add((message, matchScore, conversationTitle));
-            }
-
-            System.Diagnostics.Debug.WriteLine($"[DatabaseService] TextSearch query='{searchQuery}', found={results.Count}");
-
-            return results
-                .OrderByDescending(r => r.matchScore)
-                .ThenByDescending(r => r.message.Timestamp)
-                .Take(maxResults)
-                .ToList();
-        }
+        /// <summary>Local literal search, independent of the embedding model.</summary>
+        public Task<List<(Message message, float matchScore, string conversationTitle)>> TextSearchAcrossConversationsAsync(
+            string searchQuery, int maxResults = 20) => History.SearchTextAsync(searchQuery, maxResults);
 
         /// <summary>
         /// Zlicza wiadomości z embeddingami
         /// </summary>
         public async Task<(int withEmbeddings, int total)> GetEmbeddingStatsAsync()
         {
-            await EnsureDatabaseInitializedAsync();
-            
-            var total = await _database.Table<Message>().CountAsync();
-            var withEmbeddings = await _database.Table<Message>()
-                .Where(m => m.Embedding != null)
-                .CountAsync();
-
-            return (withEmbeddings, total);
+            var status = await History.ReadStatusAsync(_embeddingService?.ModelVersion ?? "");
+            return (status.Current, status.Total);
         }
 
         /// <summary>
@@ -884,9 +566,10 @@ namespace LLMClient.Services
         /// </summary>
         public async Task<int> ClearAllEmbeddingsAsync()
         {
-            await EnsureDatabaseInitializedAsync();
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
             
-            return await _database.ExecuteAsync(@"
+            return await database.ExecuteAsync(@"
                 UPDATE Message 
                 SET Embedding = NULL, EmbeddingVersion = NULL 
                 WHERE Embedding IS NOT NULL
@@ -900,17 +583,17 @@ namespace LLMClient.Services
         {
             if (_embeddingService == null || !_embeddingService.IsInitialized) return 0;
             
-            var messagesNeedingUpdate = await GetMessagesNeedingEmbeddingsAsync();
+            var version = _embeddingService.ModelVersion;
+            var status = await History.ReadStatusAsync(version);
             var updateCount = 0;
-            
-            foreach (var message in messagesNeedingUpdate)
+            await foreach (var page in History.PendingPagesAsync(version, status.LastId))
             {
-                if (await GenerateAndSaveEmbeddingAsync(message))
+                foreach (var message in page)
                 {
-                    updateCount++;
+                    if (_embeddingService.ModelVersion != version) return updateCount;
+                    if (await GenerateAndSaveEmbeddingAsync(message)) updateCount++;
                 }
             }
-            
             return updateCount;
         }
 
@@ -918,10 +601,10 @@ namespace LLMClient.Services
         public async Task<List<Memory>> GetAllMemoriesAsync()
         {
             System.Diagnostics.Debug.WriteLine("[DatabaseService] GetAllMemoriesAsync called");
-            await EnsureDatabaseInitializedAsync();
-            System.Diagnostics.Debug.WriteLine($"[DatabaseService] Database initialized, connection: {_database != null}");
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
             
-            var memories = await _database!.Table<Memory>()
+            var memories = await database.Table<Memory>()
                 .OrderByDescending(m => m.UpdatedAt)
                 .ToListAsync();
             System.Diagnostics.Debug.WriteLine($"[DatabaseService] Retrieved {memories.Count} memories from database");
@@ -932,17 +615,19 @@ namespace LLMClient.Services
 
         public async Task<Memory?> GetMemoryByKeyAsync(string key)
         {
-            await EnsureDatabaseInitializedAsync();
-            return await _database!.Table<Memory>()
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            return await database.Table<Memory>()
                 .Where(m => m.Key == key)
                 .FirstOrDefaultAsync();
         }
 
         public async Task<List<Memory>> SearchMemoriesAsync(string searchTerm)
         {
-            await EnsureDatabaseInitializedAsync();
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
             var lowerSearchTerm = searchTerm.ToLower();
-            return await _database!.Table<Memory>()
+            return await database.Table<Memory>()
                 .Where(m => m.Key.ToLower().Contains(lowerSearchTerm) || 
                            m.Value.ToLower().Contains(lowerSearchTerm) ||
                            m.Category.ToLower().Contains(lowerSearchTerm) ||
@@ -953,8 +638,9 @@ namespace LLMClient.Services
 
         public async Task<List<Memory>> GetMemoriesByCategoryAsync(string category)
         {
-            await EnsureDatabaseInitializedAsync();
-            return await _database!.Table<Memory>()
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            return await database.Table<Memory>()
                 .Where(m => m.Category == category)
                 .OrderByDescending(m => m.UpdatedAt)
                 .ToListAsync();
@@ -962,70 +648,53 @@ namespace LLMClient.Services
 
         public async Task<int> AddMemoryAsync(Memory memory)
         {
-            System.Diagnostics.Debug.WriteLine($"[DatabaseService] AddMemoryAsync called for key: {memory.Key}");
-            await EnsureDatabaseInitializedAsync();
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
             memory.CreatedAt = DateTime.Now;
             memory.UpdatedAt = DateTime.Now;
             
-            var result = await _database!.InsertAsync(memory);
-            System.Diagnostics.Debug.WriteLine($"[DatabaseService] Memory inserted with result: {result}, memory ID now: {memory.Id}");
+            var result = await database.InsertAsync(memory);
             return result;
         }
 
         public async Task<int> UpdateMemoryAsync(Memory memory)
         {
-            await EnsureDatabaseInitializedAsync();
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
             memory.UpdatedAt = DateTime.Now;
-            return await _database!.UpdateAsync(memory);
+            return await database.UpdateAsync(memory);
         }
 
         public async Task<int> DeleteMemoryAsync(int memoryId)
         {
-            await EnsureDatabaseInitializedAsync();
-            return await _database!.DeleteAsync<Memory>(memoryId);
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            return await database.DeleteAsync<Memory>(memoryId);
         }
 
         public async Task<int> UpsertMemoryAsync(string key, string value, string category = "", string tags = "", bool isImportant = false)
         {
-            System.Diagnostics.Debug.WriteLine($"[DatabaseService] UpsertMemoryAsync called - Key: {key}, Value: {value}");
-            await EnsureDatabaseInitializedAsync();
-            System.Diagnostics.Debug.WriteLine($"[DatabaseService] Database initialized for upsert");
-            
-            var existingMemory = await GetMemoryByKeyAsync(key);
-            System.Diagnostics.Debug.WriteLine($"[DatabaseService] Existing memory found: {existingMemory != null}");
-            
-            int result;
-            if (existingMemory != null)
+            using var lease = await _store.AcquireAsync();
+            var changed = 0;
+            await lease.Connection.RunInTransactionAsync(db =>
             {
-                existingMemory.Value = value;
-                existingMemory.Category = category;
-                existingMemory.Tags = tags;
-                existingMemory.IsImportant = isImportant;
-                System.Diagnostics.Debug.WriteLine($"[DatabaseService] Updating existing memory ID: {existingMemory.Id}");
-                result = await UpdateMemoryAsync(existingMemory);
-            }
-            else
-            {
-                var newMemory = new Memory
-                {
-                    Key = key,
-                    Value = value,
-                    Category = category,
-                    Tags = tags,
-                    IsImportant = isImportant
-                };
-                System.Diagnostics.Debug.WriteLine($"[DatabaseService] Creating new memory");
-                result = await AddMemoryAsync(newMemory);
-            }
-            
-            System.Diagnostics.Debug.WriteLine($"[DatabaseService] UpsertMemoryAsync completed with result: {result}");
-            return result;
+                var old = db.Table<Memory>().FirstOrDefault(row => row.Key == key);
+                var item = old ?? new Memory { Key = key, CreatedAt = DateTime.Now };
+                item.Value = value;
+                item.Category = category;
+                item.Tags = tags;
+                item.IsImportant = isImportant;
+                item.UpdatedAt = DateTime.Now;
+                changed = old is null ? db.Insert(item) : db.Update(item);
+            });
+            return changed;
         }
 
         public async Task<List<string>> GetMemoryCategoriesAsync()
         {
-            await EnsureDatabaseInitializedAsync();
-            var memories = await _database.Table<Memory>().ToListAsync();
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            var memories = await database.Table<Memory>().ToListAsync();
             return memories.Where(m => !string.IsNullOrEmpty(m.Category))
                           .Select(m => m.Category)
                           .Distinct()
@@ -1035,8 +704,9 @@ namespace LLMClient.Services
 
         public async Task<List<string>> GetMemoryTagsAsync()
         {
-            await EnsureDatabaseInitializedAsync();
-            var memories = await _database.Table<Memory>().ToListAsync();
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            var memories = await database.Table<Memory>().ToListAsync();
             var allTags = new List<string>();
             
             foreach (var memory in memories.Where(m => !string.IsNullOrEmpty(m.Tags)))
@@ -1053,51 +723,30 @@ namespace LLMClient.Services
         // Model Settings methods
         public async Task<LLMClient.ViewModels.ModelSettings?> GetModelSettingsAsync()
         {
-            try
-            {
-                await EnsureDatabaseInitializedAsync();
-                var settings = await _database.Table<LLMClient.ViewModels.ModelSettings>().FirstOrDefaultAsync();
-                System.Diagnostics.Debug.WriteLine($"[DatabaseService] Retrieved model settings: {settings?.SystemPrompt?.Substring(0, Math.Min(50, settings?.SystemPrompt?.Length ?? 0))}...");
-                return settings;
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[DatabaseService] Error getting model settings: {ex.Message}");
-                return null;
-            }
+            using var lease = await _store.AcquireAsync();
+            return await lease.Connection.Table<LLMClient.ViewModels.ModelSettings>()
+                .OrderByDescending(item => item.UpdatedAt).ThenByDescending(item => item.Id).FirstOrDefaultAsync();
         }
         
         public async Task<bool> SaveModelSettingsAsync(LLMClient.ViewModels.ModelSettings settings)
         {
             try
             {
-                await EnsureDatabaseInitializedAsync();
-                
-                // Check if settings already exist
-                var existingSettings = await _database.Table<LLMClient.ViewModels.ModelSettings>().FirstOrDefaultAsync();
-                
-                if (existingSettings != null)
+                using var lease = await _store.AcquireAsync();
+                var changed = 0;
+                await lease.Connection.RunInTransactionAsync(db =>
                 {
-                    // Update existing settings
-                    existingSettings.SystemPrompt = settings.SystemPrompt;
-                    existingSettings.Temperature = settings.Temperature;
-                    existingSettings.MaxLength = settings.MaxLength;
-                    existingSettings.RepetitionPenalty = settings.RepetitionPenalty;
-                    existingSettings.TopP = settings.TopP;
-                    existingSettings.UpdatedAt = DateTime.UtcNow;
-                    
-                    var result = await _database.UpdateAsync(existingSettings);
-                    System.Diagnostics.Debug.WriteLine($"[DatabaseService] Updated model settings, result: {result}");
-                    return result > 0;
-                }
-                else
-                {
-                    // Insert new settings
+                    var existing = db.Table<LLMClient.ViewModels.ModelSettings>()
+                        .OrderByDescending(item => item.UpdatedAt).ThenByDescending(item => item.Id).FirstOrDefault();
                     settings.UpdatedAt = DateTime.UtcNow;
-                    var result = await _database.InsertAsync(settings);
-                    System.Diagnostics.Debug.WriteLine($"[DatabaseService] Inserted new model settings, result: {result}");
-                    return result > 0;
-                }
+                    if (existing is null) changed = db.Insert(settings);
+                    else
+                    {
+                        settings.Id = existing.Id;
+                        changed = db.Update(settings);
+                    }
+                });
+                return changed == 1;
             }
             catch (Exception ex)
             {
@@ -1108,45 +757,74 @@ namespace LLMClient.Services
 
         // ==================== RAG Document Methods ====================
 
-        public async Task SaveRagDocumentAsync(RagDocument document)
+        public async Task<RagDocument> ImportRagDocumentAsync(string fileName, string content)
         {
-            await EnsureDatabaseInitializedAsync();
-            await _database!.InsertAsync(document);
-            System.Diagnostics.Debug.WriteLine($"[DatabaseService] Saved RAG document: {document.FileName}, Id={document.Id}");
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            return await DocumentLibrary.ImportAsync(database, fileName, content);
         }
 
-        public async Task<List<RagDocument>> GetRagDocumentsAsync()
+        public async Task<List<RagDocument>> GetRagDocumentsAsync(bool includeContent = true)
         {
-            await EnsureDatabaseInitializedAsync();
-            return await _database!.Table<RagDocument>().ToListAsync();
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            return await DocumentLibrary.ReadAsync(database, includeContent, _embeddingService?.ModelVersion);
+        }
+
+        public async Task<int> CountPendingRagChunksAsync()
+        {
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            return await DocumentLibrary.CountPendingAsync(database, _embeddingService?.ModelVersion);
         }
 
         public async Task DeleteRagDocumentAsync(int documentId)
         {
-            await EnsureDatabaseInitializedAsync();
-            await _database!.Table<RagChunk>().DeleteAsync(c => c.DocumentId == documentId);
-            await _database!.DeleteAsync<RagDocument>(documentId);
-            System.Diagnostics.Debug.WriteLine($"[DatabaseService] Deleted RAG document and chunks: DocumentId={documentId}");
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            await DocumentLibrary.DeleteAsync(database, documentId);
         }
 
-        public async Task SaveRagChunksAsync(int documentId, List<string> chunks)
+        public async IAsyncEnumerable<IReadOnlyList<RagChunk>> ReadRagPagesAsync(string? version,
+            bool pendingOnly = false, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
         {
-            await EnsureDatabaseInitializedAsync();
-            var ragChunks = chunks.Select((content, index) => new RagChunk
+            long cursor = -1;
+            int last;
+            using (var access = await _store.AcquireAsync(ct))
+                last = await access.Connection.ExecuteScalarAsync<int>("SELECT coalesce(max(Id), -1) FROM RagChunk");
+            while (cursor < last)
             {
-                DocumentId = documentId,
-                ChunkIndex = index,
-                Content = content
-            }).ToList();
+                List<RagChunk> rows;
+                using (var access = await _store.AcquireAsync(ct))
+                    rows = await access.Connection.QueryAsync<RagChunk>("""
+                        SELECT Id, DocumentId, Content, ChunkIndex, Section, SourceStart, SourceEnd,
+                               EmbeddingVersion, EncoderVersion,
+                               CASE WHEN EncoderVersion = ? THEN Embedding END AS Embedding
+                          FROM RagChunk WHERE Id > ? AND Id <= ?
+                           AND (? = 0 OR Embedding IS NULL OR length(Embedding) = 0 OR
+                                EncoderVersion IS NULL OR EncoderVersion IS NOT ?)
+                         ORDER BY Id LIMIT 64
+                        """, version, cursor, last, pendingOnly, version);
+                if (rows.Count == 0) yield break;
+                cursor = rows[^1].Id;
+                yield return rows;
+            }
+        }
 
-            await _database!.InsertAllAsync(ragChunks);
-            System.Diagnostics.Debug.WriteLine($"[DatabaseService] Saved {ragChunks.Count} RAG chunks for DocumentId={documentId}");
+        public async Task ClearRagEmbeddingsAsync()
+        {
+            using var access = await _store.AcquireAsync();
+            await access.Connection.ExecuteAsync("""
+                UPDATE RagChunk SET Embedding = NULL, EmbeddingVersion = 0, EncoderVersion = NULL
+                 WHERE Embedding IS NOT NULL OR EncoderVersion IS NOT NULL
+                """);
         }
 
         public async Task<List<RagChunk>> GetAllRagChunksAsync()
         {
-            await EnsureDatabaseInitializedAsync();
-            return await _database!.Table<RagChunk>().ToListAsync();
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            return await database.Table<RagChunk>().ToListAsync();
         }
         
         /// <summary>
@@ -1154,12 +832,13 @@ namespace LLMClient.Services
         /// </summary>
         public async Task<List<RagChunk>> GetRagChunksWithKeywordFilterAsync(string[] keywords, int limit = 100)
         {
-            await EnsureDatabaseInitializedAsync();
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
             
             if (keywords == null || keywords.Length == 0)
             {
                 // Fallback: pobierz tylko chunki z embeddingami, z limitem
-                return await _database!.QueryAsync<RagChunk>(
+                return await database.QueryAsync<RagChunk>(
                     "SELECT * FROM RagChunk WHERE Embedding IS NOT NULL LIMIT ?", limit);
             }
             
@@ -1176,7 +855,7 @@ namespace LLMClient.Services
                 LIMIT {limit}
             ";
             
-            return await _database!.QueryAsync<RagChunk>(query);
+            return await database.QueryAsync<RagChunk>(query);
         }
         
         /// <summary>
@@ -1186,7 +865,8 @@ namespace LLMClient.Services
             string[]? keywords = null, 
             int limit = 200)
         {
-            await EnsureDatabaseInitializedAsync();
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
             
             string query;
             if (keywords == null || keywords.Length == 0)
@@ -1219,19 +899,21 @@ namespace LLMClient.Services
                 ";
             }
             
-            return await _database!.QueryAsync<MessageWithConversationTitle>(query);
+            return await database.QueryAsync<MessageWithConversationTitle>(query);
         }
 
         public async Task<List<RagChunk>> GetRagChunksByDocumentAsync(int documentId)
         {
-            await EnsureDatabaseInitializedAsync();
-            return await _database!.Table<RagChunk>().Where(c => c.DocumentId == documentId).ToListAsync();
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            return await database.Table<RagChunk>().Where(c => c.DocumentId == documentId).ToListAsync();
         }
 
-        public async Task UpdateRagChunkEmbeddingAsync(RagChunk chunk)
+        public async Task<bool> UpdateRagChunkEmbeddingAsync(RagChunk chunk)
         {
-            await EnsureDatabaseInitializedAsync();
-            await _database!.UpdateAsync(chunk);
+            using var lease = await _store.AcquireAsync();
+            var database = lease.Connection;
+            return await DocumentLibrary.WriteVectorAsync(database, chunk);
         }
     }
 }

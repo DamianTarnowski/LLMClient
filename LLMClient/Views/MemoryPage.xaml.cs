@@ -1,21 +1,14 @@
 using LLMClient.ViewModels;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace LLMClient.Views;
 
 public partial class MemoryPage : ContentPage
 {
     private MemoryPageViewModel? _viewModel;
-    private bool _initialized;
+    public MemoryPage() => InitializeComponent();
 
-    public MemoryPage()
+    public MemoryPage(MemoryPageViewModel viewModel) : this()
     {
-        InitializeComponent();
-    }
-    
-    public MemoryPage(MemoryPageViewModel viewModel)
-    {
-        InitializeComponent();
         _viewModel = viewModel;
         BindingContext = viewModel;
     }
@@ -23,27 +16,60 @@ public partial class MemoryPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-
-        if (_viewModel == null)
+        if (_viewModel is null)
         {
-            var services = Application.Current?.Handler?.MauiContext?.Services;
-            _viewModel = services?.GetService<MemoryPageViewModel>();
-            if (_viewModel != null)
-            {
-                BindingContext = _viewModel;
-            }
+            _viewModel = Handler?.MauiContext?.Services.GetService<MemoryPageViewModel>();
+            BindingContext = _viewModel;
         }
+        if (_viewModel is not null) await _viewModel.InitializeAsync();
+    }
 
-        if (_viewModel == null)
+    private void Edit(object? sender, EventArgs e)
+    {
+        if (sender is Button { BindingContext: Memory note }) _viewModel?.Edit(note);
+    }
+
+    private async void Remove(object? sender, EventArgs e)
+    {
+        if (_viewModel is not null && sender is Button { BindingContext: Memory note })
+            await _viewModel.DeleteAsync(note);
+    }
+
+    private async void Apply(object? sender, EventArgs e)
+    {
+        if (_viewModel is not null && sender is Button { BindingContext: ReviewItem change })
+            await _viewModel.ResolveAsync(change, false);
+    }
+
+    private async void Dismiss(object? sender, EventArgs e)
+    {
+        if (_viewModel is not null && sender is Button { BindingContext: ReviewItem change })
+            await _viewModel.ResolveAsync(change, true);
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        GoBack(this, EventArgs.Empty);
+        return true;
+    }
+
+    private async void GoBack(object? sender, EventArgs e)
+    {
+        if (_viewModel is { Busy: true }) return;
+        if (_viewModel is { EditorVisible: true } editor)
+        {
+            editor.CancelCommand.Execute(null);
             return;
-
-        if (_initialized)
+        }
+        if (_viewModel is { ShowAutomation: true } changes)
+        {
+            changes.ShowChangesCommand.Execute(null);
             return;
-
-        _initialized = true;
-
-        System.Diagnostics.Debug.WriteLine("[MemoryPage] OnAppearing called - initializing ViewModel");
-        await _viewModel.InitializeAsync();
-        System.Diagnostics.Debug.WriteLine("[MemoryPage] OnAppearing completed");
+        }
+        try { await Shell.Current.GoToAsync("//MainPage"); }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Memory navigation failed ({ex.GetType().Name}).");
+        }
     }
 }

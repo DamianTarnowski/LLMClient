@@ -1,299 +1,157 @@
-#if WINDOWS || ANDROID
-using System.ComponentModel;
-using System.Windows.Input;
-using Microsoft.Extensions.DependencyInjection;
+using LLMClient.Messaging;
+using LLMClient.Models;
 using LLMClient.Services;
+using LLMClient.ViewModels;
+using CommunityToolkit.Mvvm.Messaging;
 
 namespace LLMClient.Views;
 
+public sealed record GgufChoice(string Id, string Name, string Size, string Publisher, bool Selected, bool Installed)
+{
+    public bool ShowInstalled => Installed && !Selected;
+}
+
 public partial class GgufModelManagerPage : ContentPage
 {
-    private LlamaSharpLocalModelService? _llamaService;
-    private bool _isDownloading = false;
+    private bool _leaving;
+    private bool _updating = false;
+    private ILocalizationService? _language;
+#if WINDOWS || ANDROID
+    private LlamaSharpLocalModelService? _service;
+    private LocalModelStatusViewModel? _status;
+#endif
 
-    public GgufModelManagerPage()
+    public GgufModelManagerPage() => InitializeComponent();
+
+#if WINDOWS || ANDROID
+    public GgufModelManagerPage(LlamaSharpLocalModelService service, LocalModelStatusViewModel status,
+        ILocalizationService language) : this()
     {
-        InitializeComponent();
+        _service = service;
+        _status = status;
+        _language = language;
     }
+#endif
 
-    public GgufModelManagerPage(LlamaSharpLocalModelService llamaService)
-    {
-        InitializeComponent();
-        _llamaService = llamaService;
-    }
-
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-
-        if (_llamaService == null)
-        {
-            try
-            {
-                _llamaService = TryResolveLlamaService();
-            }
-            catch
-            {
-                _llamaService = null;
-            }
-        }
-
-        if (_llamaService == null)
-        {
-            CurrentModelLabel.Text = "Błąd inicjalizacji";
-            ModelStatusLabel.Text = "Brak serwisu LLamaSharp (DI).";
-            LoadModelButton.IsEnabled = false;
-            return;
-        }
-
-        _llamaService.StateChanged -= OnStateChanged;
-        _llamaService.DownloadProgress -= OnDownloadProgress;
-        _llamaService.StateChanged += OnStateChanged;
-        _llamaService.DownloadProgress += OnDownloadProgress;
-
-        _ = LoadModelsAsync();
-    }
-
-    private async Task LoadModelsAsync()
-    {
+        _leaving = false;
         try
         {
-            if (_llamaService == null)
-            {
-                return;
-            }
-            var downloadedModels = await _llamaService.GetDownloadedModelsAsync();
-            var models = _llamaService.GetAvailableModels();
-            var selectedModel = _llamaService.SelectedModel;
-            
-            var viewModels = models.Select(m => new GgufModelViewModel
-            {
-                Id = m.Id,
-                DisplayName = m.DisplayName,
-                Description = m.Description,
-                SizeInMB = m.SizeInMB,
-                IsRecommended = m.IsRecommended,
-                IsDownloaded = downloadedModels.GetValueOrDefault(m.Id, false),
-                IsSelected = m.Id == selectedModel.Id,
-                ActionCommand = new Command(async () => await OnModelActionAsync(m.Id))
-            }).ToList();
-            
-            foreach (var vm in viewModels)
-            {
-                vm.UpdateButtonState();
-            }
-            
-            await MainThread.InvokeOnMainThreadAsync(() =>
-            {
-                ModelsCollectionView.ItemsSource = viewModels;
-                CurrentModelLabel.Text = selectedModel.DisplayName;
-                ModelStatusLabel.Text = _llamaService.IsLoaded ? "Załadowany" : 
-                                        downloadedModels.GetValueOrDefault(selectedModel.Id, false) ? "Pobrany" : "Nie pobrany";
-                LoadModelButton.IsEnabled = !_llamaService.IsLoaded && downloadedModels.GetValueOrDefault(selectedModel.Id, false);
-            });
+            var services = Handler?.MauiContext?.Services ?? Application.Current?.Handler?.MauiContext?.Services ??
+                IPlatformApplication.Current?.Services;
+            _language ??= services?.GetRequiredService<ILocalizationService>();
+            Feedback.IsVisible = false;
+#if WINDOWS || ANDROID
+            _service ??= services?.GetRequiredService<LlamaSharpLocalModelService>();
+            _status ??= services?.GetRequiredService<LocalModelStatusViewModel>();
+            ActiveStatus.BindingContext = _status;
+            if (_service is null) { ShowFailure(); return; }
+            _service.StateChanged -= OnState;
+            _service.StateChanged += OnState;
+            await RefreshAsync();
+#else
+            ShowFailure();
+            await Task.CompletedTask;
+#endif
         }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"[GgufModelManager] Error loading models: {ex.Message}");
-        }
-    }
-
-    private async Task OnModelActionAsync(string modelId)
-    {
-        if (_isDownloading) return;
-
-        if (_llamaService == null)
-        {
-            return;
-        }
-        
-        try
-        {
-            var downloadedModels = await _llamaService.GetDownloadedModelsAsync();
-            var isDownloaded = downloadedModels.GetValueOrDefault(modelId, false);
-            
-            if (isDownloaded)
-            {
-                // Select this model
-                await _llamaService.SelectModelAsync(modelId);
-                await LoadModelsAsync();
-            }
-            else
-            {
-                // Download this model
-                await _llamaService.SelectModelAsync(modelId);
-                _isDownloading = true;
-                
-                await MainThread.InvokeOnMainThreadAsync(() =>
-                {
-                    ProgressSection.IsVisible = true;
-                    DownloadProgressBar.Progress = 0;
-                    ProgressLabel.Text = "0%";
-                });
-                
-                var success = await _llamaService.DownloadModelAsync(new Progress<double>(p =>
-                {
-                    MainThread.BeginInvokeOnMainThread(() =>
-                    {
-                        DownloadProgressBar.Progress = p / 100.0;
-                        ProgressLabel.Text = $"{p:F1}%";
-                    });
-                }));
-                
-                _isDownloading = false;
-                
-                await MainThread.InvokeOnMainThreadAsync(() =>
-                {
-                    ProgressSection.IsVisible = false;
-                });
-                
-                if (success)
-                {
-                    await DisplayAlert("Sukces", "Model pobrany pomyślnie!", "OK");
-                }
-                else
-                {
-                    await DisplayAlert("Błąd", "Nie udało się pobrać modelu.", "OK");
-                }
-                
-                await LoadModelsAsync();
-            }
-        }
-        catch (Exception ex)
-        {
-            _isDownloading = false;
-            await MainThread.InvokeOnMainThreadAsync(() =>
-            {
-                ProgressSection.IsVisible = false;
-            });
-            await DisplayAlert("Błąd", $"Wystąpił błąd: {ex.Message}", "OK");
-        }
-    }
-
-    private void OnStateChanged(LocalModelState state)
-    {
-        MainThread.BeginInvokeOnMainThread(async () =>
-        {
-            await LoadModelsAsync();
-        });
-    }
-
-    private void OnDownloadProgress(double progress)
-    {
-        MainThread.BeginInvokeOnMainThread(() =>
-        {
-            DownloadProgressBar.Progress = progress / 100.0;
-            ProgressLabel.Text = $"{progress:F1}%";
-        });
-    }
-
-    private async void OnLoadModelClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            if (_llamaService == null)
-            {
-                await DisplayAlert("Błąd", "Brak serwisu LLamaSharp.", "OK");
-                return;
-            }
-            LoadModelButton.IsEnabled = false;
-            LoadModelButton.Text = "Ładowanie...";
-            
-            var success = await _llamaService.LoadModelAsync();
-            
-            if (success)
-            {
-                await DisplayAlert("Sukces", "Model załadowany i gotowy do użycia!", "OK");
-            }
-            else
-            {
-                await DisplayAlert("Błąd", "Nie udało się załadować modelu.", "OK");
-            }
-            
-            await LoadModelsAsync();
-        }
-        catch (Exception ex)
-        {
-            await DisplayAlert("Błąd", $"Wystąpił błąd: {ex.Message}", "OK");
-        }
-        finally
-        {
-            LoadModelButton.Text = "Załaduj Wybrany Model";
-        }
-    }
-
-    private async void OnBackClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            if (Shell.Current != null)
-                await Shell.Current.GoToAsync("..");
-            else if (Navigation != null)
-                await Navigation.PopAsync();
-        }
-        catch { }
+        catch (Exception ex) { ShowFailure(ex); }
     }
 
     protected override void OnDisappearing()
     {
-        base.OnDisappearing();
-        if (_llamaService != null)
-        {
-            _llamaService.StateChanged -= OnStateChanged;
-            _llamaService.DownloadProgress -= OnDownloadProgress;
-        }
-    }
-
-    private static LlamaSharpLocalModelService? TryResolveLlamaService()
-    {
-        var services = Application.Current?.Handler?.MauiContext?.Services;
-        if (services == null)
-            return null;
-
-        return services.GetService<LlamaSharpLocalModelService>();
-    }
-}
-
-public class GgufModelViewModel : INotifyPropertyChanged
-{
-    public string Id { get; set; } = "";
-    public string DisplayName { get; set; } = "";
-    public string Description { get; set; } = "";
-    public long SizeInMB { get; set; }
-    public bool IsRecommended { get; set; }
-    public bool IsDownloaded { get; set; }
-    public bool IsSelected { get; set; }
-    public ICommand ActionCommand { get; set; } = null!;
-    
-    public string ButtonText { get; private set; } = "Pobierz";
-    public Color ButtonColor { get; private set; } = Colors.Green;
-    
-    public void UpdateButtonState()
-    {
-        if (IsSelected && IsDownloaded)
-        {
-            ButtonText = "Wybrany";
-            ButtonColor = Color.FromArgb("#6366F1"); // Primary
-        }
-        else if (IsDownloaded)
-        {
-            ButtonText = "Wybierz";
-            ButtonColor = Color.FromArgb("#10B981"); // Secondary
-        }
-        else
-        {
-            ButtonText = "Pobierz";
-            ButtonColor = Color.FromArgb("#F59E0B"); // Warning/Orange
-        }
-        
-        OnPropertyChanged(nameof(ButtonText));
-        OnPropertyChanged(nameof(ButtonColor));
-    }
-    
-    public event PropertyChangedEventHandler? PropertyChanged;
-    protected void OnPropertyChanged([System.Runtime.CompilerServices.CallerMemberName] string? name = null)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-    }
-}
+#if WINDOWS || ANDROID
+        if (_service is not null) _service.StateChanged -= OnState;
 #endif
+        base.OnDisappearing();
+    }
+
+    private void ShowFailure(Exception? error = null)
+    {
+        if (error is not null)
+            System.Diagnostics.Debug.WriteLine($"Model manager unavailable ({error.GetType().Name}).");
+        Feedback.Text = _language?["LocalModelError"] ?? "GGUF";
+        Feedback.IsVisible = true;
+    }
+
+#if WINDOWS || ANDROID
+    private void OnState(LocalModelState state) => MainThread.BeginInvokeOnMainThread(async () =>
+    {
+        if (!_updating && !_leaving) await RefreshAsync();
+    });
+
+    private async Task RefreshAsync()
+    {
+        if (_service is not { } service) return;
+        try
+        {
+            var files = await service.GetDownloadedModelsAsync();
+            var active = EngineSettings.LoadSelectedEngine() == EngineType.LLamaSharp;
+            ActiveStatus.IsVisible = active;
+            var busy = service.State is LocalModelState.Loading or LocalModelState.Downloading;
+            DeleteSelected.IsVisible = active && !busy && !service.IsLoaded && files.GetValueOrDefault(service.SelectedModel.Id);
+            ModelRows.ItemsSource = service.GetAvailableModels()
+                .Select(model => new GgufChoice(model.Id, model.DisplayName, model.SizeText,
+                    model.HuggingFaceRepo.Split('/')[0], active && model.Id == service.SelectedModel.Id,
+                    files.GetValueOrDefault(model.Id)))
+                .OrderByDescending(row => row.Selected).ThenByDescending(row => row.Installed)
+                .ToList();
+            if (_status is not null && active) await _status.RefreshModelInfoAsync();
+        }
+        catch (Exception ex) { ShowFailure(ex); }
+    }
+#endif
+
+    private async void Choose(object? sender, EventArgs e)
+    {
+#if WINDOWS || ANDROID
+        if (_updating || sender is not Button { BindingContext: GgufChoice row } ||
+            _service is not { } service || row.Selected) return;
+        _updating = true;
+        Feedback.IsVisible = false;
+        try
+        {
+            if (!await service.SelectModelAsync(row.Id)) { ShowFailure(); return; }
+            if (EngineSettings.LoadSelectedEngine() != EngineType.LLamaSharp)
+                EngineSettings.SaveSelectedEngine(EngineType.LLamaSharp);
+            WeakReferenceMessenger.Default.Send(new GgufModelSelectedMessage(row.Id));
+            await RefreshAsync();
+            if (!_leaving && Shell.Current is { } shell) await shell.GoToAsync("..");
+        }
+        catch (Exception ex) { ShowFailure(ex); }
+        finally { _updating = false; }
+#else
+        await Task.CompletedTask;
+#endif
+    }
+
+    private async void Remove(object? sender, EventArgs e)
+    {
+#if WINDOWS || ANDROID
+        if (_updating || _service is not { } service || _language is null) return;
+        _updating = true;
+        Feedback.IsVisible = false;
+        try
+        {
+            var model = service.SelectedModel;
+            if (!await DisplayAlertAsync(_language["DeleteModel"], model.DisplayName,
+                _language["Delete"], _language["Cancel"])) return;
+            if (service.SelectedModel.Id != model.Id || !await service.DeleteModelAsync()) ShowFailure();
+            await RefreshAsync();
+        }
+        catch (Exception ex) { ShowFailure(ex); }
+        finally { _updating = false; }
+#else
+        await Task.CompletedTask;
+#endif
+    }
+
+    private async void GoBack(object? sender, EventArgs e)
+    {
+        if (_leaving || _updating || Shell.Current is not { } shell) return;
+        _leaving = true;
+        try { await shell.GoToAsync(".."); }
+        catch (Exception ex) { _leaving = false; ShowFailure(ex); }
+    }
+}

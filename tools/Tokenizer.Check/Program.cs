@@ -13,9 +13,10 @@ if (!File.Exists(library) || !File.Exists(model))
 }
 
 var module = NativeLibrary.Load(library);
-if (!NativeLibrary.TryGetExport(module, "tokenizer_free_string", out _))
+if (!NativeLibrary.TryGetExport(module, "tokenizer_free_string", out _) ||
+    !NativeLibrary.TryGetExport(module, "tokenizer_inspect_named", out _))
 {
-    Console.Error.WriteLine("This copy of tokenizer_rust predates the string release function. Rebuild the native library.");
+    Console.Error.WriteLine("Rebuild tokenizer_rust to include string release and token inspection.");
     return 2;
 }
 NativeLibrary.SetDllImportResolver(typeof(TokenizerNative).Assembly,
@@ -38,8 +39,53 @@ try
         Check(first.AsSpan(0, length).SequenceEqual(second.AsSpan(0, count)), "The two encoders disagree.");
         Check(await TokenizerNative.DecodeAsync(first, length) == text, "Default UTF-8 round trip changed the text.");
         Check(await TokenizerNative.DecodeNamedAsync(instance, second, count) == text, "Named UTF-8 round trip changed the text.");
+        if (await TokenizerNative.InspectAsync(instance, text) is not InspectedText result)
+            throw new InvalidOperationException("The inspection API is not available.");
+        Check(!result.Truncated && result.Decoded == text, "The preview lost source content.");
+        Check(result.Parts.Select(p => p.Id).SequenceEqual(first[..length]), "The preview IDs are inconsistent.");
         Console.WriteLine($"{length} tokens   {text}   [{string.Join(", ", first[..length])}]");
     }
+
+    foreach (var sample in new[] { "🌿 Łódź i Gdańsk", "  Ala    ma kota.  ", "z\u0307ółć", "東京 • river" })
+    {
+        if (await TokenizerNative.InspectAsync(instance, sample) is not InspectedText result)
+            throw new InvalidOperationException("The inspection API did not accept valid Unicode.");
+        var ids = result.Parts.Select(p => p.Id).ToArray();
+        Check(await TokenizerNative.DecodeNamedAsync(instance, ids, ids.Length) == result.Decoded,
+            "The separately decoded sequence did not match the preview.");
+        Check(result.Parts.All(p => p.Start >= 0 && p.Start <= p.End && p.End <= sample.Length),
+            "An offset points outside the original text.");
+        foreach (var part in result.Parts)
+            _ = new System.Text.UTF8Encoding(false, true).GetByteCount(sample[part.Start..part.End]);
+        if (sample.StartsWith("🌿", StringComparison.Ordinal))
+            Check(result.Parts.Any(p => !p.IsSpecial && p.End == sample.Length),
+                "A character outside the BMP shifted later UTF-16 offsets.");
+    }
+
+    foreach (var cluster in new[] { "🌿", "e\u0301", "🇵🇱", "👩‍🔬" })
+    {
+        var sample = cluster + "a";
+        var characters = new SourceCharacters(sample);
+        Check(characters.Count == 2, "A single character was counted more than once.");
+        Check(characters.Cover(new TokenPart(1, cluster, 0, cluster.Length, false))
+            == new CharacterSelection(1, 1, 0, cluster.Length), "First character shifted.");
+        Check(characters.Cover(new TokenPart(2, "a", cluster.Length, sample.Length, false))
+            == new CharacterSelection(2, 2, cluster.Length, sample.Length), "Trailing letter shifted.");
+        Check(characters.Cover(new TokenPart(3, "", 0, 0, true)) is null, "A special token has a selection.");
+        if (await TokenizerNative.InspectAsync(instance, sample) is not InspectedText result)
+            throw new InvalidOperationException("The inspection API did not accept a combined character.");
+        foreach (var part in result.Parts.Where(p => !p.IsSpecial && p.Start != p.End))
+        {
+            var selection = characters.Cover(part);
+            Check(selection is { First: >= 1, Last: <= 2 } span &&
+                span.Start <= part.Start && span.End >= part.End, "The preview cut through a character.");
+        }
+    }
+
+    Check(await TokenizerNative.InspectAsync(instance, "a\0b") is InspectionRejected, "NUL input accepted.");
+    Check(await TokenizerNative.InspectAsync(instance, "\uD800") is InspectionRejected, "Unpaired surrogate accepted.");
+    Check(await TokenizerNative.InspectAsync("unknown", samples[0]) is InspectionRejected, "Unknown instance accepted.");
+    Console.WriteLine("Inspection verified eleven inputs, grapheme ranges, source offsets and decoder agreement.");
 
     int[] scratch = new int[16];
     Check(await TokenizerNative.EncodeNamedAsync(instance, "a\0b", scratch, scratch.Length) == -1,
@@ -53,6 +99,7 @@ try
 }
 finally
 {
+    if (TokenizerNative.GetTokenizerCount() != 0) TokenizerNative.tokenizer_cleanup_named(instance);
     TokenizerNative.Cleanup();
 }
 

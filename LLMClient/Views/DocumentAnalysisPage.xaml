@@ -195,9 +195,9 @@
             </Border>
 
                 <!-- Key Points -->
-                <Frame IsVisible="{Binding KeyPoints.Count, Converter={StaticResource ZeroToInverseBoolConverter}}"
+                <Border IsVisible="{Binding KeyPoints.Count, Converter={StaticResource ZeroToInverseBoolConverter}}"
                        Padding="12"
-                       CornerRadius="8"
+                       StrokeShape="RoundRectangle 8"
                        BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray900}}">
                     <VerticalStackLayout>
                         <Label Text="{helpers:Translate KeyPoints}"
@@ -216,12 +216,12 @@
                             </CollectionView.ItemTemplate>
                         </CollectionView>
                     </VerticalStackLayout>
-                </Frame>
+                </Border>
 
                 <!-- Detected Intents -->
-                <Frame IsVisible="{Binding Intents.Count, Converter={StaticResource ZeroToInverseBoolConverter}}"
+                <Border IsVisible="{Binding Intents.Count, Converter={StaticResource ZeroToInverseBoolConverter}}"
                        Padding="12"
-                       CornerRadius="8"
+                       StrokeShape="RoundRectangle 8"
                        BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray900}}">
                     <VerticalStackLayout>
                         <Label Text="{helpers:Translate DetectedIntents}"
@@ -232,7 +232,7 @@
                         <CollectionView ItemsSource="{Binding Intents}" SelectionMode="None">
                             <CollectionView.ItemTemplate>
                                 <DataTemplate x:DataType="models:DetectedIntent">
-                                    <Frame Margin="0,4" Padding="10" CornerRadius="6"
+                                    <Border Margin="0,4" Padding="10" StrokeShape="RoundRectangle 6"
                                            BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray800}}">
                                         <Grid ColumnDefinitions="*,Auto">
                                             <VerticalStackLayout>
@@ -251,19 +251,19 @@
                                                    VerticalOptions="Center"
                                                    TextColor="{StaticResource Primary}"/>
                                         </Grid>
-                                    </Frame>
+                                    </Border>
                                 </DataTemplate>
                             </CollectionView.ItemTemplate>
                         </CollectionView>
                     </VerticalStackLayout>
-                </Frame>
+                </Border>
 
                 <!-- Red Flags -->
-                <Frame IsVisible="{Binding RedFlags.Count, Converter={StaticResource ZeroToInverseBoolConverter}}"
+                <Border IsVisible="{Binding RedFlags.Count, Converter={StaticResource ZeroToInverseBoolConverter}}"
                        Padding="12"
-                       CornerRadius="8"
+                       StrokeShape="RoundRectangle 8"
                        BackgroundColor="{AppThemeBinding Light=#FEF2F2, Dark=#450A0A}"
-                       BorderColor="{StaticResource Danger}">
+                       Stroke="{StaticResource Danger}">
                     <VerticalStackLayout>
                         <Label Text="{helpers:Translate RedFlags}"
                                FontSize="16"
@@ -273,7 +273,7 @@
                         <CollectionView ItemsSource="{Binding RedFlags}" SelectionMode="None">
                             <CollectionView.ItemTemplate>
                                 <DataTemplate x:DataType="models:RedFlag">
-                                    <Frame Margin="0,4" Padding="10" CornerRadius="6"
+                                    <Border Margin="0,4" Padding="10" StrokeShape="RoundRectangle 6"
                                            BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray900}}">
                                         <VerticalStackLayout Spacing="4">
                                             <HorizontalStackLayout Spacing="8">
@@ -295,17 +295,17 @@
                                                    TextColor="{StaticResource Primary}"
                                                    IsVisible="{Binding Recommendation, Converter={StaticResource IsNotNullOrEmptyConverter}}"/>
                                         </VerticalStackLayout>
-                                    </Frame>
+                                    </Border>
                                 </DataTemplate>
                             </CollectionView.ItemTemplate>
                         </CollectionView>
                     </VerticalStackLayout>
-                </Frame>
+                </Border>
 
                 <!-- Compliance Checklist -->
-                <Frame IsVisible="{Binding ComplianceItems.Count, Converter={StaticResource ZeroToInverseBoolConverter}}"
+                <Border IsVisible="{Binding ComplianceItems.Count, Converter={StaticResource ZeroToInverseBoolConverter}}"
                        Padding="12"
-                       CornerRadius="8"
+                       StrokeShape="RoundRectangle 8"
                        BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray900}}">
                     <VerticalStackLayout>
                         <Label Text="{helpers:Translate Checklist}"
@@ -334,14 +334,14 @@
                             </CollectionView.ItemTemplate>
                         </CollectionView>
                     </VerticalStackLayout>
-                </Frame>
+                </Border>
 
                 <!-- Suggested Response -->
-                <Frame IsVisible="{Binding AnalysisResult.SuggestedResponse, Converter={StaticResource IsNotNullOrEmptyConverter}}"
+                <Border IsVisible="{Binding AnalysisResult.SuggestedResponse, Converter={StaticResource IsNotNullOrEmptyConverter}}"
                        Padding="12"
-                       CornerRadius="8"
+                       StrokeShape="RoundRectangle 8"
                        BackgroundColor="{AppThemeBinding Light=#F0FDF4, Dark=#052E16}"
-                       BorderColor="{StaticResource Success}">
+                       Stroke="{StaticResource Success}">
                     <VerticalStackLayout>
                         <Label Text="{helpers:Translate SuggestedResponse}"
                                FontSize="16"
@@ -352,7 +352,7 @@
                                FontSize="14"
                                TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource Gray200}}"/>
                     </VerticalStackLayout>
-                </Frame>
+                </Border>
 
             <!-- Status bar -->
             <Border StrokeShape="RoundRectangle 12"

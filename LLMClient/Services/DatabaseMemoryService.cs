@@ -53,9 +53,7 @@ namespace LLMClient.Services
 
         public async Task<int> UpsertMemoryAsync(string key, string value, string category = "", string tags = "", bool isImportant = false)
         {
-            System.Diagnostics.Debug.WriteLine($"[DatabaseMemoryService] UpsertMemoryAsync called - Key: {key}, Value: {value}, Category: {category}");
             var result = await _databaseService.UpsertMemoryAsync(key, value, category, tags, isImportant);
-            System.Diagnostics.Debug.WriteLine($"[DatabaseMemoryService] UpsertMemoryAsync result: {result}");
             return result;
         }
 

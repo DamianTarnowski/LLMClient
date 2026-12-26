@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging;
-using System.Net.NetworkInformation;
+using Microsoft.Maui.Networking;
 
 namespace LLMClient.Services
 {
@@ -9,7 +9,6 @@ namespace LLMClient.Services
         public bool IsWifi { get; set; }
         public bool IsMetered { get; set; }
         public string? ConnectionType { get; set; }
-        public int SignalStrength { get; set; } // 0-100%
         public DateTime LastChecked { get; set; } = DateTime.UtcNow;
     }
 
@@ -27,6 +26,8 @@ namespace LLMClient.Services
         private NetworkStatus _currentNetworkStatus = new();
         private bool _wasConnectedBefore = true;
         private DateTime? _lastDisconnectTime;
+        private readonly Lock _resumeGuard = new();
+        private volatile bool _disposed;
         private CancellationTokenSource? _autoResumeToken;
         
         private const int NETWORK_CHECK_INTERVAL_SECONDS = 30;
@@ -48,44 +49,28 @@ namespace LLMClient.Services
             _localModelService = localModelService;
             _localization = localization;
 
-            // Monitor network changes
-            NetworkChange.NetworkAvailabilityChanged += OnNetworkAvailabilityChanged;
-            NetworkChange.NetworkAddressChanged += OnNetworkAddressChanged;
-
-            // Periodic network health check
-            _networkCheckTimer = new Timer(CheckNetworkHealth, null, 
+            Connectivity.Current.ConnectivityChanged += OnConnectivityChanged;
+            _networkCheckTimer = new Timer(CheckNetworkHealth, null,
                 TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(NETWORK_CHECK_INTERVAL_SECONDS));
-
-            // Initial network check
-            Task.Run(UpdateNetworkStatusAsync);
+            UpdateNetworkStatus();
         }
 
-        private async void OnNetworkAvailabilityChanged(object? sender, NetworkAvailabilityEventArgs e)
+        private async void OnConnectivityChanged(object? sender, ConnectivityChangedEventArgs args)
         {
-            _logger.LogInformation($"Network availability changed: {e.IsAvailable}");
-            await UpdateNetworkStatusAsync();
-            
-            if (e.IsAvailable && !_wasConnectedBefore)
-            {
+            if (_disposed) return;
+            UpdateNetworkStatus();
+            if (_currentNetworkStatus.IsConnected && !_wasConnectedBefore)
                 await HandleNetworkReconnected();
-            }
-            else if (!e.IsAvailable && _wasConnectedBefore)
-            {
-                await HandleNetworkDisconnected();
-            }
-        }
-
-        private async void OnNetworkAddressChanged(object? sender, EventArgs e)
-        {
-            _logger.LogDebug("Network address changed");
-            await UpdateNetworkStatusAsync();
+            else if (!_currentNetworkStatus.IsConnected && _wasConnectedBefore)
+                HandleNetworkDisconnected();
         }
 
         private async void CheckNetworkHealth(object? state)
         {
             try
             {
-                await UpdateNetworkStatusAsync();
+                if (_disposed) return;
+                UpdateNetworkStatus();
                 
                 // Auto-resume logic
                 if (_currentNetworkStatus.IsConnected && 
@@ -105,12 +90,12 @@ namespace LLMClient.Services
             }
         }
 
-        private async Task UpdateNetworkStatusAsync()
+        private void UpdateNetworkStatus()
         {
             try
             {
                 var oldStatus = _currentNetworkStatus;
-                _currentNetworkStatus = await GetCurrentNetworkStatusAsync();
+                _currentNetworkStatus = ReadNetworkStatus();
                 
                 if (HasNetworkStatusChanged(oldStatus, _currentNetworkStatus))
                 {
@@ -119,15 +104,6 @@ namespace LLMClient.Services
                         
                     NetworkStatusChanged?.Invoke(_currentNetworkStatus);
                     
-                    // Send user-friendly message
-                    if (_currentNetworkStatus.IsConnected && !oldStatus.IsConnected)
-                    {
-                        await SendNetworkMessage("NetworkReconnected", "Połączenie sieciowe zostało przywrócone");
-                    }
-                    else if (!_currentNetworkStatus.IsConnected && oldStatus.IsConnected)
-                    {
-                        await SendNetworkMessage("NetworkDisconnected", "Utracono połączenie sieciowe");
-                    }
                 }
             }
             catch (Exception ex)
@@ -136,115 +112,37 @@ namespace LLMClient.Services
             }
         }
 
-        private async Task<NetworkStatus> GetCurrentNetworkStatusAsync()
+        private NetworkStatus ReadNetworkStatus()
         {
             var status = new NetworkStatus();
-            
             try
             {
-                // Check basic connectivity
-                status.IsConnected = NetworkInterface.GetIsNetworkAvailable();
-                
-                if (status.IsConnected)
-                {
-                    // Get network interface details
-                    var interfaces = NetworkInterface.GetAllNetworkInterfaces()
-                        .Where(ni => ni.OperationalStatus == OperationalStatus.Up && 
-                                   ni.NetworkInterfaceType != NetworkInterfaceType.Loopback)
-                        .ToList();
-                    
-                    if (interfaces.Any())
-                    {
-                        var primaryInterface = interfaces.FirstOrDefault();
-                        if (primaryInterface != null)
-                        {
-                            status.ConnectionType = primaryInterface.NetworkInterfaceType.ToString();
-                            status.IsWifi = primaryInterface.NetworkInterfaceType == NetworkInterfaceType.Wireless80211;
-                            
-                            // Try to determine if connection is metered (simplified)
-                            status.IsMetered = await IsConnectionMeteredAsync();
-                            
-                            // Estimate signal strength (simplified - would need platform-specific code)
-                            status.SignalStrength = EstimateSignalStrength(primaryInterface);
-                        }
-                    }
-                    
-                    // Test actual internet connectivity
-                    if (status.IsConnected)
-                    {
-                        status.IsConnected = await TestInternetConnectivityAsync();
-                    }
-                }
+                var access = Connectivity.Current;
+                var profiles = access.ConnectionProfiles.ToArray();
+                status.IsConnected = access.NetworkAccess == NetworkAccess.Internet;
+                status.IsWifi = profiles.Contains(ConnectionProfile.WiFi);
+                status.ConnectionType = string.Join(", ", profiles);
+                status.IsMetered = profiles.Contains(ConnectionProfile.Cellular) && !status.IsWifi;
+#if ANDROID
+                if (Android.App.Application.Context.GetSystemService(Android.Content.Context.ConnectivityService)
+                    is Android.Net.ConnectivityManager manager)
+                    status.IsMetered = manager.IsActiveNetworkMetered;
+#endif
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Error getting detailed network status");
-                status.IsConnected = NetworkInterface.GetIsNetworkAvailable();
+                _logger.LogWarning(ex, "Unable to read the current network state");
             }
-            
             return status;
         }
 
-        private async Task<bool> TestInternetConnectivityAsync()
-        {
-            try
-            {
-                using var client = new HttpClient();
-                client.Timeout = TimeSpan.FromSeconds(5);
-                
-                // Test connectivity to HuggingFace (where model is downloaded from)
-                var response = await client.GetAsync("https://huggingface.co", 
-                    HttpCompletionOption.ResponseHeadersRead);
-                return response.IsSuccessStatusCode;
-            }
-            catch
-            {
-                return false;
-            }
-        }
+        private static bool HasNetworkStatusChanged(NetworkStatus old, NetworkStatus current) =>
+            old.IsConnected != current.IsConnected ||
+            old.IsWifi != current.IsWifi ||
+            old.IsMetered != current.IsMetered ||
+            old.ConnectionType != current.ConnectionType;
 
-        private async Task<bool> IsConnectionMeteredAsync()
-        {
-            try
-            {
-                // Platform-specific logic would go here
-                // For now, assume WiFi is not metered, cellular is metered
-                return !_currentNetworkStatus.IsWifi;
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        private int EstimateSignalStrength(NetworkInterface networkInterface)
-        {
-            try
-            {
-                // Simplified signal strength estimation
-                // Real implementation would use platform-specific APIs
-                var stats = networkInterface.GetIPv4Statistics();
-                if (stats.BytesReceived > 0 && stats.BytesSent > 0)
-                {
-                    return 85; // Good connection
-                }
-                return 60; // Moderate connection
-            }
-            catch
-            {
-                return 50; // Unknown
-            }
-        }
-
-        private bool HasNetworkStatusChanged(NetworkStatus old, NetworkStatus current)
-        {
-            return old.IsConnected != current.IsConnected ||
-                   old.IsWifi != current.IsWifi ||
-                   old.ConnectionType != current.ConnectionType ||
-                   Math.Abs(old.SignalStrength - current.SignalStrength) > 20;
-        }
-
-        private async Task HandleNetworkDisconnected()
+        private void HandleNetworkDisconnected()
         {
             try
             {
@@ -252,7 +150,7 @@ namespace LLMClient.Services
                 _lastDisconnectTime = DateTime.UtcNow;
                 
                 _logger.LogWarning("Network disconnected");
-                await SendNetworkMessage("NetworkLost", "Utracono połączenie internetowe. Pobieranie zostanie wznowione po przywróceniu połączenia.");
+                SendNetworkMessage("NetworkLost", "Utracono połączenie internetowe. Pobieranie zostanie wznowione po przywróceniu połączenia.");
             }
             catch (Exception ex)
             {
@@ -274,9 +172,9 @@ namespace LLMClient.Services
                 // Grace period before attempting auto-resume
                 await Task.Delay(TimeSpan.FromSeconds(RECONNECT_GRACE_PERIOD_SECONDS));
                 
-                if (_currentNetworkStatus.IsConnected)
+                if (!_disposed && _currentNetworkStatus.IsConnected)
                 {
-                    await SendNetworkMessage("NetworkRestored", "Połączenie internetowe przywrócone. Sprawdzanie przerwanych pobierań...");
+                    SendNetworkMessage("NetworkRestored", "Połączenie internetowe przywrócone. Sprawdzanie przerwanych pobierań...");
                     await AttemptAutoResumeAsync();
                 }
             }
@@ -288,73 +186,42 @@ namespace LLMClient.Services
 
         private async Task AttemptAutoResumeAsync()
         {
+            CancellationTokenSource attempt;
+            lock (_resumeGuard)
+            {
+                if (_disposed || _autoResumeToken is not null || _autoResumeAttempts >= MAX_AUTO_RESUME_ATTEMPTS)
+                    return;
+                _autoResumeToken = attempt = new CancellationTokenSource();
+            }
+
             try
             {
-                if (_autoResumeToken != null)
-                {
-                    _logger.LogDebug("Auto-resume already in progress");
-                    return;
-                }
-
-                _autoResumeToken = new CancellationTokenSource();
-                _autoResumeAttempts++;
-                
-                _logger.LogInformation($"Attempting auto-resume #{_autoResumeAttempts}");
-                
-                // Check if there's an incomplete download
                 var session = _downloadManager.GetCurrentSession();
-                if (!session.IsCompleted && session.FileProgress.Any())
-                {
-                    var canResume = await _downloadManager.AutoResumeDownloadAsync();
-                    if (canResume)
-                    {
-                        await SendNetworkMessage("DownloadResuming", "Automatycznie wznawianie przerwanych pobierań...");
-                        
-                        // Trigger actual download resume in the model service
-                        // This would typically be handled by the UI or a coordinator service
-                        _ = Task.Run(async () =>
-                        {
-                            try
-                            {
-                                // Small delay to let UI update
-                                await Task.Delay(1000, _autoResumeToken.Token);
-                                
-                                if (!_autoResumeToken.Token.IsCancellationRequested)
-                                {
-                                    // This would trigger the actual download resume
-                                    // The implementation depends on how your download UI is structured
-                                    await SendNetworkMessage("DownloadResumed", "Pobieranie zostało automatycznie wznowione");
-                                }
-                            }
-                            catch (OperationCanceledException)
-                            {
-                                // Expected when cancelled
-                            }
-                            catch (Exception ex)
-                            {
-                                _logger.LogError(ex, "Error in download resume task");
-                                await SendNetworkMessage("AutoResumeError", "Nie udało się automatycznie wznowić pobierania");
-                            }
-                        });
-                    }
-                    else
-                    {
-                        await SendNetworkMessage("AutoResumeFailed", "Nie można automatycznie wznowić pobierania. Spróbuj ręcznie.");
-                    }
-                }
-                
-                _autoResumeToken?.Dispose();
-                _autoResumeToken = null;
+                if (session.IsCompleted || !session.FileProgress.Any()) return;
+
+                Interlocked.Increment(ref _autoResumeAttempts);
+                var queued = await _downloadManager.AutoResumeDownloadAsync();
+                if (attempt.IsCancellationRequested) return;
+                if (queued)
+                    SendNetworkMessage("DownloadResuming", "Zlecono wznowienie pobierania.");
+                else
+                    SendNetworkMessage("AutoResumeFailed", "Nie udało się wznowić pobierania. Spróbuj ręcznie.");
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error in auto-resume attempt");
-                _autoResumeToken?.Dispose();
-                _autoResumeToken = null;
+                _logger.LogError(ex, "Automatic download resume failed");
+            }
+            finally
+            {
+                lock (_resumeGuard)
+                {
+                    _autoResumeToken = null;
+                    attempt.Dispose();
+                }
             }
         }
 
-        private async Task SendNetworkMessage(string messageKey, string fallbackMessage)
+        private void SendNetworkMessage(string messageKey, string fallbackMessage)
         {
             try
             {
@@ -388,14 +255,14 @@ namespace LLMClient.Services
 
         public void CancelAutoResume()
         {
-            _autoResumeToken?.Cancel();
-            _autoResumeAttempts = 0;
+            lock (_resumeGuard) _autoResumeToken?.Cancel();
+            Interlocked.Exchange(ref _autoResumeAttempts, 0);
             _logger.LogInformation("Auto-resume cancelled by user");
         }
 
         public void ResetAutoResumeCounter()
         {
-            _autoResumeAttempts = 0;
+            Interlocked.Exchange(ref _autoResumeAttempts, 0);
             _logger.LogInformation("Auto-resume counter reset");
         }
 
@@ -403,12 +270,14 @@ namespace LLMClient.Services
         {
             try
             {
-                NetworkChange.NetworkAvailabilityChanged -= OnNetworkAvailabilityChanged;
-                NetworkChange.NetworkAddressChanged -= OnNetworkAddressChanged;
-                
-                _networkCheckTimer?.Dispose();
-                _autoResumeToken?.Cancel();
-                _autoResumeToken?.Dispose();
+                lock (_resumeGuard)
+                {
+                    if (_disposed) return;
+                    _disposed = true;
+                    _autoResumeToken?.Cancel();
+                }
+                Connectivity.Current.ConnectivityChanged -= OnConnectivityChanged;
+                _networkCheckTimer.Dispose();
             }
             catch (Exception ex)
             {

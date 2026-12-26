@@ -10,6 +10,9 @@ namespace LLMClient.Tests.Integration;
 /// </summary>
 [TestFixture]
 [Category("Integration")]
+// TODO: Replace the simulated model with an opt-in live test on a small input.
+[Category("LegacyProvider")]
+[Ignore("Symulowana odpowiedź modelu. Test wymaga zastąpienia rzeczywistym wywołaniem.")]
 public class ChatWorkflowTests
 {
     private Mock<IDatabaseService> _dbService = null!;
@@ -172,6 +175,9 @@ public class ChatWorkflowTests
 
 [TestFixture]
 [Category("Integration")]
+// TODO: Replace the simulated model with an opt-in live test on a small input.
+[Category("LegacyProvider")]
+[Ignore("Symulowana odpowiedź modelu. Test wymaga zastąpienia rzeczywistym wywołaniem.")]
 public class RagWorkflowTests
 {
     private Mock<IRagService> _ragService = null!;

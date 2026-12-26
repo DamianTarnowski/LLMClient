@@ -189,6 +189,53 @@ public static class TokenizerNative
             }
         });
 
+    [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+    private static extern IntPtr tokenizer_inspect_named(
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string name,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string text);
+
+    public static Task<TokenInspection> InspectAsync(string name, string text, CancellationToken ct = default) =>
+        Task.Run<TokenInspection>(() =>
+        {
+            if (!IsCString(name) || !IsCString(text) || text.Length > 4096)
+                return new InspectionRejected("TokenInputUnsupported");
+            try
+            {
+                _ = new System.Text.UTF8Encoding(false, true).GetByteCount(text);
+                var json = ReadDecodedString(tokenizer_inspect_named(name, text));
+                if (json is null) return new InspectionRejected("TokenizerUnavailable");
+
+                ct.ThrowIfCancellationRequested();
+                using var report = System.Text.Json.JsonDocument.Parse(json);
+                var root = report.RootElement;
+                List<TokenPart> pieces = [];
+                foreach (var item in root.GetProperty("tokens").EnumerateArray())
+                {
+                    var start = item.GetProperty("start").GetInt32();
+                    var end = item.GetProperty("end").GetInt32();
+                    if (start < 0 || start > end || end > text.Length ||
+                        (start < text.Length && char.IsLowSurrogate(text[start])) ||
+                        (end < text.Length && char.IsLowSurrogate(text[end])))
+                        return new InspectionRejected("TokenInputUnsupported");
+                    pieces.Add(new TokenPart(item.GetProperty("id").GetInt32(),
+                        item.GetProperty("piece").GetString() ?? string.Empty, start, end,
+                        item.GetProperty("special").GetBoolean()));
+                }
+                return new InspectedText(pieces, root.GetProperty("decoded").GetString() ?? string.Empty,
+                    root.GetProperty("truncated").GetBoolean());
+            }
+            catch (System.Text.EncoderFallbackException)
+            {
+                return new InspectionRejected("TokenInputUnsupported");
+            }
+            catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or
+                                       BadImageFormatException or System.Text.Json.JsonException or
+                                       KeyNotFoundException or InvalidOperationException or FormatException)
+            {
+                return new InspectionRejected("TokenizerUnavailable");
+            }
+        }, ct);
+
     /// <summary>
     /// Zwraca liczbę załadowanych tokenizerów
     /// </summary>
@@ -198,3 +245,37 @@ public static class TokenizerNative
         catch { return 0; }
     }
 }
+
+public sealed record TokenPart(int Id, string Piece, int Start, int End, bool IsSpecial);
+public sealed record InspectedText(IReadOnlyList<TokenPart> Parts, string Decoded, bool Truncated);
+public sealed record InspectionRejected(string Resource);
+public union TokenInspection(InspectedText, InspectionRejected);
+
+/// <summary>
+/// The native contract addresses UTF-16 code units. A person sees a grapheme
+/// as one character even when its scalars land in different tokens.
+/// </summary>
+public sealed class SourceCharacters(string text)
+{
+    private readonly int[] _starts = System.Globalization.StringInfo.ParseCombiningCharacters(text);
+    public int Count => _starts.Length;
+
+    public CharacterSelection? Cover(TokenPart part)
+    {
+        if (part.IsSpecial || part.Start < 0 || part.Start >= part.End || part.End > text.Length)
+            return null;
+
+        var first = IndexOf(part.Start);
+        var last = IndexOf(part.End - 1);
+        var end = last + 1 == Count ? text.Length : _starts[last + 1];
+        return new CharacterSelection(first + 1, last + 1, _starts[first], end);
+    }
+
+    private int IndexOf(int offset)
+    {
+        var index = Array.BinarySearch(_starts, offset);
+        return index >= 0 ? index : ~index - 1;
+    }
+}
+
+public readonly record struct CharacterSelection(int First, int Last, int Start, int End);

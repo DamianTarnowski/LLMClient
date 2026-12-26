@@ -1,9 +1,12 @@
 # Plan Ulepszenia Mechanizmu Pamięci LLM
 
+Plan z 2025 roku zachowuje pierwotne założenia. Aktualne tryby zapisu, cofanie i rejestr działań opisuje [przewodnik po pamięci](MEMORY.md).
+
+
 > Data utworzenia: 2025-01-04
 > Status: W trakcie planowania
 
-## Obecny stan
+## Stan w chwili tworzenia planu
 
 ### Co mamy:
 - `Memory` model - Key-Value + Category + Tags + IsImportant

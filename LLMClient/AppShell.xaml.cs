@@ -7,6 +7,7 @@ namespace LLMClient
         public AppShell()
         {
             InitializeComponent();
+            Routing.RegisterRoute(nameof(TokenLabPage), typeof(TokenLabPage));
             Routing.RegisterRoute(nameof(ModelConfigurationPage), typeof(ModelConfigurationPage));
             
             // MLC disabled - using only ONNX and LLamaSharp (GGUF)

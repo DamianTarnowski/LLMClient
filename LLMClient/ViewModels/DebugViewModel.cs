@@ -56,13 +56,8 @@ public class DebugViewModel : INotifyPropertyChanged
             var model = (_embeddingService as MultiModelEmbeddingService)?.CurrentModel;
             if (model == null) return "Model nieznany";
             
-            var recommended = MultiModelEmbeddingService.GetRecommendedModelForDevice();
-            var isRecommended = model.Id == recommended.Id ? "✅ (rekomendowany)" : "⚠️ (nie rekomendowany dla tego urządzenia)";
-            
-            return $"Model: {model.DisplayName} {isRecommended}\n" +
-                   $"Jakość: {model.QualityScore}% | Szybkość: {model.SpeedScore}%\n" +
-                   $"Wymiary: {model.Dimensions} | Rozmiar: ~{model.SizeInMB}MB | Min RAM: {model.MinRAMGB}GB\n" +
-                   $"Initialized: {_embeddingService.IsInitialized}";
+                return $"{model.DisplayName}\n{model.Dimensions} × float32 · {model.SizeInMB} MB\n" +
+                    $"{_embeddingService.ModelVersion}\nONNX · {_embeddingService.IsInitialized}";
         }
     }
 
@@ -239,17 +234,12 @@ public class DebugViewModel : INotifyPropertyChanged
     {
         try
         {
-            var conversations = await _databaseService.GetConversationsAsync();
-            var messages = 0;
-            foreach (var conv in conversations)
-            {
-                messages += conv.Messages?.Count ?? 0;
-            }
+            var (conversations, messages) = await _databaseService.History.CountAsync();
 
-            var docs = _ragService != null ? await _ragService.GetDocumentsAsync() : new List<RagDocument>();
+            var docs = _ragService != null ? await _ragService.GetDocumentsAsync(includeContent: false) : new List<RagDocument>();
             var pendingChunks = _ragService != null ? await _ragService.GetPendingChunksCountAsync() : 0;
 
-            DatabaseStats = $"Konwersacje: {conversations.Count}\n" +
+            DatabaseStats = $"Konwersacje: {conversations}\n" +
                            $"Wiadomości: {messages}\n" +
                            $"Dokumenty RAG: {docs.Count}\n" +
                            $"Chunki bez embeddingów: {pendingChunks}";
@@ -265,7 +255,7 @@ public class DebugViewModel : INotifyPropertyChanged
         var page = Application.Current?.Windows.FirstOrDefault()?.Page;
         if (page == null) return;
 
-        var confirm = await page.DisplayAlert(
+        var confirm = await page.DisplayAlertAsync(
             "⚠️ Potwierdź",
             "Czy na pewno chcesz wyczyścić wszystkie embeddingi RAG? Będą musiały zostać wygenerowane ponownie.",
             "Tak, wyczyść", "Anuluj");
@@ -277,13 +267,13 @@ public class DebugViewModel : INotifyPropertyChanged
             if (_ragService != null)
             {
                 await _ragService.ClearAllEmbeddingsAsync();
-                await page.DisplayAlert("✅ Sukces", "Embeddingi zostały wyczyszczone.", "OK");
+                await page.DisplayAlertAsync("✅ Sukces", "Embeddingi zostały wyczyszczone.", "OK");
                 await RefreshStatsAsync();
             }
         }
         catch (Exception ex)
         {
-            await page.DisplayAlert("❌ Błąd", ex.Message, "OK");
+            await page.DisplayAlertAsync("❌ Błąd", ex.Message, "OK");
         }
     }
 

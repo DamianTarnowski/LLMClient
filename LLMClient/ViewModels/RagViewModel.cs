@@ -1,234 +1,301 @@
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
-using System.Windows.Input;
-using LLMClient.Models;
+using CommunityToolkit.Mvvm.ComponentModel;
 using LLMClient.Services;
 
 namespace LLMClient.ViewModels;
 
-public class RagViewModel : INotifyPropertyChanged
+public sealed record DocumentHit(string Name, string Fragment, string Text, string Score);
+
+public sealed class RagViewModel : ObservableObject
 {
-    private readonly IRagService _ragService;
-    private readonly IIngestionService _ingestionService;
-    private readonly IEmbeddingService? _embeddingService;
+    private readonly IRagService _library;
+    private readonly MultiModelEmbeddingService _encoder;
+    private readonly ILocalizationService _language;
+    private CancellationTokenSource? _work;
+    private int _revision;
+    private bool _repair;
+    private string? _version;
 
-    private bool _isLoading;
-    private bool _isProcessing;
-    private string _statusMessage = string.Empty;
-    private int _pendingEmbeddings;
-    private double _ingestionProgress;
-
-    public ObservableCollection<RagDocument> Documents { get; } = [];
-
-    public bool IsLoading
+    public RagViewModel(IRagService library, MultiModelEmbeddingService encoder, ILocalizationService language)
     {
-        get => _isLoading;
-        set { _isLoading = value; OnPropertyChanged(); }
+        _library = library;
+        _encoder = encoder;
+        _language = language;
+        ImportCommand = new Command(async () => await RunAsync(ImportAsync));
+        IndexCommand = new Command(async () => await RunAsync(IndexAsync));
+        SearchCommand = new Command(async () => await RunAsync(SearchAsync));
+        PasteCommand = new Command(() => { Editing = true; Status = ""; Changed(); });
+        SaveCommand = new Command(async () => await RunAsync(SaveAsync));
+        CancelCommand = new Command(CancelEdit);
+        ClearCommand = new Command(() => { Query = ""; ResetResults(); });
+        StopCommand = new Command(() => _work?.Cancel());
     }
 
-    public bool IsProcessing
+    public Command ImportCommand { get; }
+    public Command IndexCommand { get; }
+    public Command SearchCommand { get; }
+    public Command PasteCommand { get; }
+    public Command SaveCommand { get; }
+    public Command CancelCommand { get; }
+    public Command ClearCommand { get; }
+    public Command StopCommand { get; }
+
+    public bool Editing { get; private set; }
+    public bool Browsing => !Editing;
+    public bool Busy => _work is not null;
+    public bool Idle => !Busy;
+    public bool CanCancel { get; private set; }
+    public string Status { get; private set; } = "";
+    public bool HasStatus => Status.Length > 0;
+    public string Name { get; set; } = "";
+    public string Body { get; set; } = "";
+    public IReadOnlyList<RagDocument> Documents { get; private set; } = [];
+    public IReadOnlyList<DocumentHit> Hits { get; private set; } = [];
+    public bool HasDocuments => Documents.Count != 0;
+    public bool Empty => !HasDocuments;
+    public bool HasHits => Hits.Count != 0;
+    public string SearchSummary { get; private set; } = "";
+    public bool HasSearch => SearchSummary.Length != 0;
+    private bool Missing => Documents.Any(d => d.IndexedChunkCount < d.ChunkCount);
+    public bool CanIndex => HasDocuments && (Missing || !_encoder.IsInitialized);
+    public string IndexLabel => _language[Missing ? "GenerateEmbeddings" : "LoadModel"];
+    public string Encoder => _encoder.CurrentModel.FileSummary;
+    public string Coverage => $"{_language["VectorCoverage"]}   {Documents.Sum(d => d.IndexedChunkCount)} / {Documents.Sum(d => d.ChunkCount)}";
+
+    public string Query
     {
-        get => _isProcessing;
-        set { _isProcessing = value; OnPropertyChanged(); OnPropertyChanged(nameof(CanProcess)); }
-    }
-
-    public string StatusMessage
-    {
-        get => _statusMessage;
-        set { _statusMessage = value; OnPropertyChanged(); }
-    }
-
-    public int PendingEmbeddings
-    {
-        get => _pendingEmbeddings;
-        set { _pendingEmbeddings = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasPendingEmbeddings)); }
-    }
-
-    public bool HasPendingEmbeddings => PendingEmbeddings > 0;
-
-    public double IngestionProgress
-    {
-        get => _ingestionProgress;
-        set { _ingestionProgress = value; OnPropertyChanged(); }
-    }
-
-    public bool CanProcess => !IsProcessing && Documents.Count > 0;
-
-    public ICommand LoadDocumentsCommand { get; }
-    public ICommand AddDocumentCommand { get; }
-    public ICommand DeleteDocumentCommand { get; }
-    public ICommand GenerateEmbeddingsCommand { get; }
-
-    public RagViewModel(IRagService ragService, IIngestionService ingestionService, IEmbeddingService? embeddingService)
-    {
-        _ragService = ragService;
-        _ingestionService = ingestionService;
-        _embeddingService = embeddingService;
-
-        LoadDocumentsCommand = new Command(async () => await LoadDocumentsAsync());
-        AddDocumentCommand = new Command(async () => await AddDocumentAsync());
-        DeleteDocumentCommand = new Command<RagDocument>(async (doc) => await DeleteDocumentAsync(doc));
-        GenerateEmbeddingsCommand = new Command(async () => await GenerateEmbeddingsAsync(), () => CanProcess);
-
-        _ingestionService.ProgressChanged += OnIngestionProgress;
-        _ingestionService.ItemCompleted += OnIngestionCompleted;
-        _ingestionService.ErrorOccurred += OnIngestionError;
-
-        // Initial load
-        Task.Run(LoadDocumentsAsync);
-    }
-
-    private async Task LoadDocumentsAsync()
-    {
-        try
+        get;
+        set
         {
-            IsLoading = true;
-            StatusMessage = "Ładowanie dokumentów...";
-
-            var docs = await _ragService.GetDocumentsAsync();
-            
-            MainThread.BeginInvokeOnMainThread(() =>
-            {
-                Documents.Clear();
-                foreach (var doc in docs)
-                {
-                    Documents.Add(doc);
-                }
-            });
-
-            PendingEmbeddings = await _ragService.GetPendingChunksCountAsync();
-            StatusMessage = $"Załadowano {docs.Count} dokumentów";
+            if (SetProperty(ref field, value ?? "")) ResetResults();
         }
-        catch (Exception ex)
-        {
-            StatusMessage = $"Błąd: {ex.Message}";
-            System.Diagnostics.Debug.WriteLine($"[RagViewModel] LoadDocumentsAsync error: {ex}");
-        }
-        finally
-        {
-            IsLoading = false;
-        }
+    } = "";
+
+    public Task OpenAsync() => Editing ? Task.CompletedTask : RunAsync(async _ => await ReloadAsync(preserve: true));
+
+    private async Task ReloadAsync(bool preserve = false)
+    {
+        var documents = await _library.GetDocumentsAsync(includeContent: false);
+        var sameIndex = _version == _encoder.ModelVersion;
+        if (!sameIndex) _repair = false;
+        if (!preserve || !sameIndex ||
+            !Documents.Select(d => (d.Id, d.VectorCoverage)).SequenceEqual(documents.Select(d => (d.Id, d.VectorCoverage))))
+            ResetResults();
+        _version = _encoder.ModelVersion;
+        Documents = documents;
     }
 
-    private async Task AddDocumentAsync()
+    private void ResetResults()
     {
-        try
-        {
-            var customFileTypes = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
-            {
-                { DevicePlatform.WinUI, new[] { ".pdf", ".docx", ".txt", ".md" } },
-                { DevicePlatform.Android, new[] { "application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "text/plain", "text/markdown" } },
-                { DevicePlatform.iOS, new[] { "public.pdf", "org.openxmlformats.wordprocessingml.document", "public.plain-text", "net.daringfireball.markdown" } },
-                { DevicePlatform.MacCatalyst, new[] { "public.pdf", "org.openxmlformats.wordprocessingml.document", "public.plain-text" } }
-            });
-
-            var options = new PickOptions
-            {
-                PickerTitle = "Wybierz dokumenty do dodania",
-                FileTypes = customFileTypes
-            };
-
-            var results = await FilePicker.Default.PickMultipleAsync(options);
-            if (results == null || !results.Any()) return;
-
-            StatusMessage = $"Dodawanie {results.Count()} dokumentów...";
-
-            foreach (var file in results)
-            {
-                await _ingestionService.EnqueueFileAsync(file.FullPath);
-            }
-        }
-        catch (Exception ex)
-        {
-            StatusMessage = $"Błąd wyboru pliku: {ex.Message}";
-            System.Diagnostics.Debug.WriteLine($"[RagViewModel] AddDocumentAsync error: {ex}");
-        }
+        Hits = [];
+        SearchSummary = "";
+        OnPropertyChanged(nameof(SearchSummary));
+        OnPropertyChanged(nameof(Hits));
+        OnPropertyChanged(nameof(HasHits));
+        OnPropertyChanged(nameof(HasSearch));
     }
 
-    private async Task DeleteDocumentAsync(RagDocument? document)
+    public void CancelEdit()
     {
-        if (document == null) return;
-
-        try
-        {
-            var confirm = await Application.Current!.MainPage!.DisplayAlert(
-                "Usuń dokument",
-                $"Czy na pewno chcesz usunąć dokument '{document.FileName}'?",
-                "Usuń", "Anuluj");
-
-            if (!confirm) return;
-
-            StatusMessage = $"Usuwanie {document.FileName}...";
-            await _ragService.DeleteDocumentAsync(document.Id);
-
-            MainThread.BeginInvokeOnMainThread(() => Documents.Remove(document));
-            StatusMessage = $"Usunięto {document.FileName}";
-        }
-        catch (Exception ex)
-        {
-            StatusMessage = $"Błąd usuwania: {ex.Message}";
-            System.Diagnostics.Debug.WriteLine($"[RagViewModel] DeleteDocumentAsync error: {ex}");
-        }
+        if (Busy) return;
+        Editing = false;
+        Name = Body = Status = "";
+        Changed();
     }
 
-    private async Task GenerateEmbeddingsAsync()
+    private async Task SaveAsync(CancellationToken ct)
     {
-        if (_embeddingService == null || !_embeddingService.IsInitialized)
+        if (string.IsNullOrWhiteSpace(Name) || string.IsNullOrWhiteSpace(Body))
         {
-            StatusMessage = "Model embeddingów nie jest załadowany";
+            Status = string.Format(_language["FieldRequired"], _language[string.IsNullOrWhiteSpace(Name) ? "DocumentTitle" : "DocumentBody"]);
             return;
         }
+        ct.ThrowIfCancellationRequested();
+        await _library.AddDocumentFromContentAsync(Name.Trim(), Body);
+        Editing = false;
+        Name = Body = "";
+        await ReloadAsync();
+        Status = _language["DocumentSaved"];
+    }
 
+    private async Task ImportAsync(CancellationToken ct)
+    {
+        var types = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
+        {
+            { DevicePlatform.WinUI, [".pdf", ".docx", ".txt", ".md", ".csv", ".markdown", ".json", ".xml", ".htm", ".html"] },
+            { DevicePlatform.Android, ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "text/plain", "text/markdown", "text/csv", "application/json", "application/xml", "text/xml", "text/html"] },
+            { DevicePlatform.iOS, ["com.adobe.pdf", "org.openxmlformats.wordprocessingml.document", "public.plain-text",
+                "net.daringfireball.markdown", "public.json", "public.xml", "public.html", "public.comma-separated-values-text"] },
+            { DevicePlatform.MacCatalyst, ["com.adobe.pdf", "org.openxmlformats.wordprocessingml.document",
+                "public.plain-text", "net.daringfireball.markdown", "public.json", "public.xml", "public.html", "public.comma-separated-values-text"] }
+        });
+        var files = (await FilePicker.Default.PickMultipleAsync(
+            new PickOptions { PickerTitle = _language["AddDocuments"], FileTypes = types }))?.ToArray() ?? [];
+        if (files.Length == 0) return;
+        var completed = 0;
+        var failed = new List<string>();
+        bool? useWindows1250 = null;
+        CanCancel = true;
         try
         {
-            IsProcessing = true;
-            var progress = new Progress<string>(msg => StatusMessage = msg);
-            
-            await _ragService.GenerateEmbeddingsAsync(progress);
-            
-            PendingEmbeddings = await _ragService.GetPendingChunksCountAsync();
-            StatusMessage = "Embeddingi wygenerowane";
+            foreach (var file in files)
+            {
+                ct.ThrowIfCancellationRequested();
+                Status = $"{completed + failed.Count + 1} / {files.Length}   {file.FileName}";
+                Changed();
+                try
+                {
+                    try
+                    {
+                        await using var input = await file.OpenReadAsync();
+                        await _library.ImportStreamAsync(file.FileName, input, ct);
+                    }
+                    catch (System.Text.DecoderFallbackException) when (
+                        Path.GetExtension(file.FileName).ToLowerInvariant() is ".txt" or ".csv")
+                    {
+                        useWindows1250 ??= Shell.Current is { } page && await page.DisplayAlertAsync(
+                            "Windows-1250", _language["LegacyEncoding"], _language["Yes"], _language["No"]);
+                        if (!useWindows1250.Value) throw;
+                        await using var retry = await file.OpenReadAsync();
+                        var content = await DocumentText.ReadAsync(file.FileName, retry, ct, windows1250: true);
+                        ct.ThrowIfCancellationRequested();
+                        await _library.AddDocumentFromContentAsync(Path.GetFileName(file.FileName), content);
+                    }
+                    completed++;
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+                {
+                    failed.Add(file.FileName);
+                    System.Diagnostics.Debug.WriteLine($"Document could not be read ({ex.GetType().Name}).");
+                }
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        CanCancel = false;
+        await ReloadAsync(preserve: true);
+        Status = $"{_language["Added"]}   {completed} / {files.Length}";
+        if (failed.Count > 0) Status += $"\n{_language["ReadFailed"]}   {string.Join(", ", failed.Take(3))}";
+        if (ct.IsCancellationRequested) Status = _language["Stopped"] + "\n" + Status;
+    }
+
+    private async Task SearchAsync(CancellationToken ct)
+    {
+        var query = Query.Trim();
+        if (query.Length == 0)
+        {
+            ResetResults();
+            return;
+        }
+        CanCancel = true;
+        Status = _language["Searching"];
+        Changed();
+        var mode = Documents.Any(d => d.IndexedChunkCount > 0) && _encoder.IsInitialized
+            ? RetrievalMode.Hybrid : RetrievalMode.Keyword;
+        var result = await _library.GetRelevantContextWithTraceAsync(query, topK: 5, mode: mode, ct: ct);
+        Status = "";
+        ct.ThrowIfCancellationRequested();
+        if (!Query.Trim().Equals(query, StringComparison.Ordinal)) return;
+        var label = _language[result.Trace?.RetrievalMode == RetrievalMode.Hybrid ? "HybridMode" : "TextMode"];
+        Hits = result.Chunks.ConvertAll(c => new DocumentHit(
+            c.DocumentName, $"{_language["Passage"]} {c.ChunkIndex + 1}", c.Content,
+            $"{_language["MatchScore"]} {c.Score:F3}"));
+        SearchSummary = Hits.Count == 0 ? _language["NoPassages"] :
+            $"{label} · {_language["SearchResults"]} {Hits.Count}";
+    }
+
+    private async Task IndexAsync(CancellationToken ct)
+    {
+        if (!CanIndex) return;
+        CanCancel = true;
+        if (!_encoder.IsInitialized)
+        {
+            Status = _language["LoadingModel"];
+            Changed();
+            void Prepare(double fraction) => MainThread.BeginInvokeOnMainThread(() =>
+            {
+                if (_work?.Token != ct || ct.IsCancellationRequested || _encoder.IsInitialized) return;
+                Status = $"{_language["PreparingModel"]} {fraction:P0}";
+                OnPropertyChanged(nameof(Status));
+            });
+            _encoder.DownloadProgress += Prepare;
+            try
+            {
+                if (!_repair && await _encoder.IsModelDownloadedAsync())
+                {
+                    if (!await _encoder.OpenInstalledAsync(ct))
+                    {
+                        Status = _language["LocalModelError"];
+                        _repair = !await _encoder.IsModelDownloadedAsync();
+                        return;
+                    }
+                }
+                else
+                {
+                    if (Shell.Current is not { } page || !await page.DisplayAlertAsync(
+                        _language["DownloadModel"], Encoder, _language["Download"], _language["Cancel"]))
+                    {
+                        Status = "";
+                        return;
+                    }
+                    await _encoder.InitializeAsync(ct);
+                    _repair = false;
+                }
+            }
+            finally { _encoder.DownloadProgress -= Prepare; }
+        }
+        if (!Missing)
+        {
+            Status = _language["LocalRunning"];
+            ResetResults();
+            return;
+        }
+        Status = _language["GenerateEmbeddings"];
+        Changed();
+        var revision = _revision;
+        var progress = new Progress<string>(message =>
+        {
+            if (_revision != revision || !Busy) return;
+            Status = $"{_language["GenerateEmbeddings"]}   {message}";
+            OnPropertyChanged(nameof(Status));
+        });
+        try { await _library.GenerateEmbeddingsAsync(progress, ct); }
+        finally { await ReloadAsync(); }
+        Status = Missing ? _language["IndexIncomplete"] : Coverage;
+    }
+
+    public Task DeleteAsync(RagDocument document) => RunAsync(async _ =>
+    {
+        if (Shell.Current is not { } shell || !await shell.DisplayAlertAsync(
+            _language["DeleteDocument"], document.FileName, _language["Delete"], _language["Cancel"])) return;
+        await _library.DeleteDocumentAsync(document.Id);
+        await ReloadAsync();
+    });
+
+    private async Task RunAsync(Func<CancellationToken, Task> action)
+    {
+        if (Busy) return;
+        using var request = new CancellationTokenSource();
+        _work = request;
+        Status = "";
+        _revision++;
+        Changed();
+        try { await action(request.Token); }
+        catch (OperationCanceledException) when (request.IsCancellationRequested)
+        {
+            Status = _language["Stopped"];
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Błąd generowania: {ex.Message}";
-            System.Diagnostics.Debug.WriteLine($"[RagViewModel] GenerateEmbeddingsAsync error: {ex}");
+            System.Diagnostics.Debug.WriteLine($"Document operation failed ({ex.GetType().Name}).");
+            Status = _language["DocumentFailure"];
         }
         finally
         {
-            IsProcessing = false;
+            CanCancel = false;
+            _work = null;
+            Changed();
         }
     }
 
-    private void OnIngestionProgress(object? sender, IngestionProgressEventArgs e)
-    {
-        MainThread.BeginInvokeOnMainThread(() =>
-        {
-            IngestionProgress = e.ProgressPercent;
-            StatusMessage = $"{e.FileName}: {e.Status}";
-        });
-    }
-
-    private void OnIngestionCompleted(object? sender, IngestionCompletedEventArgs e)
-    {
-        MainThread.BeginInvokeOnMainThread(async () =>
-        {
-            StatusMessage = $"Dodano {e.FileName} ({e.ChunkCount} chunków, {e.Duration.TotalSeconds:F1}s)";
-            await LoadDocumentsAsync();
-        });
-    }
-
-    private void OnIngestionError(object? sender, IngestionErrorEventArgs e)
-    {
-        MainThread.BeginInvokeOnMainThread(() =>
-        {
-            var retry = e.WillRetry ? " (ponowna próba...)" : "";
-            StatusMessage = $"Błąd {e.FileName}: {e.ErrorMessage}{retry}";
-        });
-    }
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-    protected void OnPropertyChanged([CallerMemberName] string? name = null)
-        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    private void Changed() => OnPropertyChanged(string.Empty);
 }

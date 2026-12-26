@@ -1,312 +1,251 @@
-using LLMClient.Models;
-using LLMClient.Services;
-using CommunityToolkit.Mvvm.Messaging;
-using LLMClient.Messaging;
-
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
-using System.Xml.Linq;
-using Microsoft.Maui.Storage;
+using CommunityToolkit.Mvvm.Messaging;
+using LLMClient.Core.Models;
+using LLMClient.Core.Persistence;
+using LLMClient.Messaging;
+using LLMClient.Services;
 
-namespace LLMClient.ViewModels
+namespace LLMClient.ViewModels;
+
+public sealed class ModelConfigurationViewModel : INotifyPropertyChanged
 {
-    public class ModelConfigurationViewModel : INotifyPropertyChanged
+    private readonly DatabaseService _database;
+    private readonly ILocalModelService _local;
+    private readonly ILocalizationService _language;
+    private ModelDraft? _draft;
+    private bool _ready;
+    private bool _working;
+
+    public ModelConfigurationViewModel(DatabaseService database, ILocalModelService local,
+        ILocalizationService language)
     {
-        private readonly IAiService _aiService;
-        private readonly DatabaseService _databaseService;
-        private ObservableCollection<AiModel> _models = new();
-        private AiModel? _selectedModelForEdit;
-        private bool _streamingEnabled = true;
-        private string _statusMessage = string.Empty;
-        private string _statusColor = "White";
-        private bool _isLightTheme;
-
-        public ObservableCollection<AiModel> Models
+        _database = database;
+        _local = local;
+        _language = language;
+        AddNewModelCommand = new Command(() =>
         {
-            get => _models;
-            set
-            {
-                _models = value;
-                OnPropertyChanged();
-            }
-        }
+            if (CanEdit) Edit(new ModelDraft());
+        });
+        SaveModelCommand = new Command(async () => await RunAsync(SaveAsync));
+        DeleteModelCommand = new Command(async () => await RunAsync(DeleteAsync));
+        TestModelCommand = new Command(async () => await RunAsync(TestAsync));
+    }
 
-        public AiModel? SelectedModelForEdit
+    public event PropertyChangedEventHandler? PropertyChanged;
+    public ICommand AddNewModelCommand { get; }
+    public ICommand SaveModelCommand { get; }
+    public ICommand DeleteModelCommand { get; }
+    public ICommand TestModelCommand { get; }
+    public ObservableCollection<AiModel> Models { get; private set; } = [];
+    public AiModel? SelectedModelForEdit => _draft?.Form;
+    public bool IsEditing => _draft is not null;
+    public bool HasModels => Models.Count != 0;
+    public bool Empty => _ready && !HasModels;
+    public bool Working => _working;
+    public bool CanEdit => _ready && !_working;
+    public bool RetryAvailable => !_ready && !_working;
+    public bool Stored => SelectedModelForEdit?.IsPersisted == true;
+    public bool CanTest => SelectedModelForEdit?.RequiresApiKey == true;
+    public string SettingHint => _language[_draft?.CanKeepSetting == true ? "KeepSetting" : "ApiKey"];
+    public bool FeedbackVisible => StatusMessage.Length > 0;
+    public string StatusMessage { get; private set; } = "";
+    public string EditorTitle => _language[Stored ? "EditModel" : "NewModel"];
+
+    // New local devices use the actual on-device model manager. Existing
+    // local records can still be opened, edited or removed here.
+    public IReadOnlyList<AiProvider> AvailableProviders { get; private set; } = [];
+
+    public bool StreamingEnabled
+    {
+        get => Preferences.Get("StreamingEnabled", true);
+        set
         {
-            get => _selectedModelForEdit;
-            set
-            {
-                _selectedModelForEdit = value;
-                OnPropertyChanged();
-            }
-        }
-
-        public bool StreamingEnabled
-        {
-            get => _streamingEnabled;
-            set
-            {
-                _streamingEnabled = value;
-                OnPropertyChanged();
-            }
-        }
-
-        public string StatusMessage
-        {
-            get => _statusMessage;
-            set
-            {
-                _statusMessage = value;
-                OnPropertyChanged();
-            }
-        }
-
-        public string StatusColor
-        {
-            get => _statusColor;
-            set
-            {
-                _statusColor = value;
-                OnPropertyChanged();
-            }
-        }
-
-        public bool IsLightTheme
-        {
-            get => _isLightTheme;
-            set
-            {
-                _isLightTheme = value;
-                OnPropertyChanged();
-                _ = ToggleThemeAsync(value);
-            }
-        }
-
-        public List<AiProvider> AvailableProviders { get; } = new()
-        {
-            AiProvider.OpenAI,
-            AiProvider.Gemini,
-            AiProvider.Anthropic,
-            AiProvider.Mistral,
-            AiProvider.Groq,
-            AiProvider.DeepSeek,
-            AiProvider.xAI,
-            AiProvider.Perplexity,
-            AiProvider.Together,
-            AiProvider.Fireworks,
-            AiProvider.OpenRouter,
-            AiProvider.Cohere,
-            AiProvider.OpenAICompatible,
-            AiProvider.LocalModel
-        };
-
-        public ICommand AddNewModelCommand { get; }
-        public ICommand SelectModelCommand { get; }
-        public ICommand SaveModelCommand { get; }
-        public ICommand TestModelCommand { get; }
-        public ICommand DeleteModelCommand { get; }
-        public ICommand CloseCommand { get; }
-
-        public ModelConfigurationViewModel(IAiService aiService, DatabaseService databaseService)
-        {
-            _aiService = aiService;
-            _databaseService = databaseService;
-
-            AddNewModelCommand = new Command(AddNewModel);
-            SelectModelCommand = new Command<AiModel>(SelectModel);
-            SaveModelCommand = new Command(async () => await SaveModelAsync());
-            TestModelCommand = new Command(async () => await TestModelAsync());
-            DeleteModelCommand = new Command(async () => await DeleteModelAsync());
-            CloseCommand = new Command(async () => await CloseAsync());
-
-            Task.Run(async () => await LoadModelsAsync());
-            Task.Run(async () => await LoadThemeAsync());
-        }
-
-        private async Task LoadModelsAsync()
-        {
-            var models = await _databaseService.GetModelsAsync();
-            await MainThread.InvokeOnMainThreadAsync(() =>
-            {
-                Models = new ObservableCollection<AiModel>(models);
-            });
-        }
-
-        private void AddNewModel()
-        {
-            var newModel = new AiModel
-            {
-                Name = "Nowy Model",
-                Provider = AiProvider.OpenAI,
-                ModelId = "",
-                IsActive = false,
-                SupportsStreaming = true
-            };
-
-            Models.Add(newModel);
-            SelectedModelForEdit = newModel;
-            SetStatus("Dodano nowy model. Wypełnij wymagane pola.", "#FEE75C");
-        }
-
-        private async Task SaveModelAsync()
-        {
-            if (SelectedModelForEdit == null)
-                return;
-
-            try
-            {
-                // Walidacja
-                if (string.IsNullOrWhiteSpace(SelectedModelForEdit.Name))
-                {
-                    SetStatus("Nazwa modelu jest wymagana.", "#ED4245");
-                    return;
-                }
-
-                if (string.IsNullOrWhiteSpace(SelectedModelForEdit.ModelId))
-                {
-                    SetStatus("Model ID jest wymagane.", "#ED4245");
-                    return;
-                }
-
-                if (string.IsNullOrWhiteSpace(SelectedModelForEdit.ApiKey))
-                {
-                    SetStatus("API Key jest wymagany.", "#ED4245");
-                    return;
-                }
-
-                if (SelectedModelForEdit.RequiresEndpoint && string.IsNullOrWhiteSpace(SelectedModelForEdit.Endpoint))
-                {
-                    SetStatus("Endpoint URL jest wymagany dla tego typu dostawcy.", "#ED4245");
-                    return;
-                }
-
-                await _databaseService.SaveModelAsync(SelectedModelForEdit);
-                await LoadModelsAsync(); // Refresh the list after saving
-                SetStatus("Model został zapisany pomyślnie.", "#57F287");
-                
-                // Powiadom MainPageViewModel o zmianie modeli
-                WeakReferenceMessenger.Default.Send(new ModelsChangedMessage());
-            }
-            catch (Exception ex)
-            {
-                SetStatus($"Błąd podczas zapisywania: {ex.Message}", "#ED4245");
-            }
-        }
-
-        private async Task DeleteModelAsync()
-        {
-            if (SelectedModelForEdit == null)
-                return;
-
-            await _databaseService.DeleteModelAsync(SelectedModelForEdit);
-            Models.Remove(SelectedModelForEdit);
-            SelectedModelForEdit = null;
-            await LoadModelsAsync(); // Refresh the list after deleting
-            SetStatus("Model został usunięty.", "#57F287");
-            
-            // Powiadom MainPageViewModel o zmianie modeli
-            WeakReferenceMessenger.Default.Send(new ModelsChangedMessage());
-        }
-
-        private async Task CloseAsync()
-        {
-            var page = Application.Current?.Windows.FirstOrDefault()?.Page;
-            if (page?.Navigation != null)
-            {
-                await page.Navigation.PopAsync();
-            }
-        }
-
-        private void SelectModel(AiModel model)
-        {
-            SelectedModelForEdit = model;
-            SetStatus(string.Empty, "White");
-        }
-
-        private async Task TestModelAsync()
-        {
-            if (SelectedModelForEdit == null)
-            {
-                SetStatus("Wybierz model do testowania.", "#ED4245");
-                return;
-            }
-
-            SetStatus("Testowanie modelu...", "#FEE75C");
-            try
-            {
-                await _aiService.UpdateConfiguration(SelectedModelForEdit); // Update AI service with the selected model
-                var testMessage = new Models.Message { Content = "Test message", IsUser = true };
-                var response = await _aiService.GetResponseAsync("Test message", new List<Models.Message> { testMessage });
-
-                if (!string.IsNullOrEmpty(response))
-                {
-                    SetStatus("Model działa poprawnie!", "#57F287");
-                }
-                else
-                {
-                    SetStatus("Model zwrócił pustą odpowiedź.", "#ED4245");
-                }
-            }
-            catch (Exception ex)
-            {
-                SetStatus($"Błąd testowania: {ex.Message}", "#ED4245");
-            }
-        }
-
-
-        private void SetStatus(string message, string color)
-        {
-            StatusMessage = message;
-            StatusColor = color;
-
-            Microsoft.Maui.Dispatching.Dispatcher.GetForCurrentThread()?.StartTimer(TimeSpan.FromSeconds(5), () =>
-            {
-                if (StatusMessage == message)
-                {
-                    StatusMessage = string.Empty;
-                }
-                return false;
-            });
-        }
-
-        private async Task LoadThemeAsync()
-        {
-            _isLightTheme = Preferences.Get("IsLightTheme", false);
-            OnPropertyChanged(nameof(IsLightTheme));
-        }
-
-        private async Task ToggleThemeAsync(bool isLight)
-        {
-            try
-            {
-                Preferences.Set("IsLightTheme", isLight);
-                
-                if (MainThread.IsMainThread)
-                {
-                    if (Application.Current != null)
-                        Application.Current.UserAppTheme = isLight ? AppTheme.Light : AppTheme.Dark;
-                }
-                else
-                {
-                    MainThread.BeginInvokeOnMainThread(() =>
-                    {
-                        if (Application.Current != null)
-                            Application.Current.UserAppTheme = isLight ? AppTheme.Light : AppTheme.Dark;
-                    });
-                }
-            }
-            catch (Exception ex)
-            {
-                SetStatus($"Błąd przełączania theme: {ex.Message}", "#ED4245");
-            }
-        }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        protected virtual void OnPropertyChanged([System.Runtime.CompilerServices.CallerMemberName] string? propertyName = null)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            if (value == StreamingEnabled) return;
+            Preferences.Set("StreamingEnabled", value);
+            Notify();
         }
     }
+
+    public bool IsLightTheme
+    {
+        get => Appearance.IsLight;
+        set
+        {
+            if (value == IsLightTheme) return;
+            Appearance.SetLight(value);
+            Notify();
+        }
+    }
+
+    public Task OpenAsync() => _ready ? Task.CompletedTask : RunAsync(ReloadAsync);
+
+    public void BeginEdit(AiModel selected)
+    {
+        if (CanEdit && Models.Contains(selected)) Edit(new ModelDraft(selected));
+    }
+
+    public void CancelEdit()
+    {
+        if (!_working) Edit(null);
+    }
+
+    private void Edit(ModelDraft? draft)
+    {
+        if (_draft is not null) _draft.Form.PropertyChanged -= DetailsChanged;
+        _draft = draft;
+        if (_draft is not null) _draft.Form.PropertyChanged += DetailsChanged;
+        AvailableProviders = Enum.GetValues<AiProvider>()
+            .Where(p => p != AiProvider.LocalModel || draft?.Form.IsLocalModel == true).ToArray();
+        Notify(nameof(AvailableProviders));
+        Notify(nameof(SelectedModelForEdit));
+        Notify(nameof(EditorTitle));
+        Notify(nameof(Stored));
+        Notify(nameof(IsEditing));
+        Notify(nameof(CanTest));
+        Notify(nameof(SettingHint));
+        Status(draft?.Form.SettingPending == true ? _language["ProfilePending"] : "");
+    }
+
+    private void DetailsChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName is nameof(AiModel.Provider) or nameof(AiModel.Endpoint))
+        {
+            Notify(nameof(SettingHint));
+            Notify(nameof(CanTest));
+        }
+    }
+
+    private async Task RunAsync(Func<Task> operation)
+    {
+        if (_working) return;
+        _working = true;
+        NotifyState();
+        try { await operation(); }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Profile action failed ({ex.GetType().Name}).");
+            Status(_language[_ready ? "ProfileUnavailable" : "ProfileReadFailed"]);
+        }
+        finally
+        {
+            _working = false;
+            NotifyState();
+        }
+    }
+
+    private void NotifyState()
+    {
+        Notify(nameof(Working));
+        Notify(nameof(CanEdit));
+        Notify(nameof(RetryAvailable));
+    }
+
+    private async Task ReloadAsync()
+    {
+        _ready = false;
+        Models = [];
+        Notify(nameof(Models));
+        Notify(nameof(HasModels));
+        Notify(nameof(Empty));
+        Models = new(await _database.GetModelsAsync());
+        _ready = true;
+        Notify(nameof(Models));
+        Notify(nameof(HasModels));
+        Notify(nameof(Empty));
+        Status("");
+    }
+
+    private bool Check(ModelDraft draft)
+    {
+        switch (draft.Validate())
+        {
+            case ProfileReady: return true;
+            case BadAddress:
+                Status(_language["InvalidEndpoint"]);
+                break;
+            case MissingField field:
+                Status(string.Format(_language["FieldRequired"], _language[field.Resource]));
+                break;
+        }
+        return false;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (!_ready || _draft is not { } draft || !Check(draft)) return;
+        switch (await _database.SaveModelAsync(draft.Form))
+        {
+            case StoredModel saved:
+                if (draft.Form is { IsActive: true, IsLocalModel: false })
+                    Preferences.Set("LastSelectedModelId", saved.Id);
+                await FinishAsync("ProfileSaved");
+                break;
+            case MissingModel:
+                await FinishAsync("ProfileMissing");
+                break;
+            case SettingRequired:
+                Status(string.Format(_language["FieldRequired"], _language["ApiKey"]));
+                break;
+            case PendingSetting:
+                await FinishAsync("ProfilePending");
+                break;
+        }
+    }
+
+    private async Task FinishAsync(string message)
+    {
+        Edit(null);
+        WeakReferenceMessenger.Default.Send(new ModelsChangedMessage());
+        await ReloadAsync();
+        Status(_language[message]);
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (!_ready || SelectedModelForEdit is not { IsPersisted: true } model || Shell.Current is not { } shell) return;
+        if (!await shell.DisplayAlertAsync(_language["DeleteProfile"], model.Name, _language["Delete"], _language["Cancel"]))
+            return;
+        try { await _database.DeleteModelAsync(model); }
+        catch
+        {
+            await FinishAsync("ProfileUnavailable");
+            return;
+        }
+        await FinishAsync("ProfileRemoved");
+    }
+
+    private async Task TestAsync()
+    {
+        if (!_ready || _draft is not { } draft || !CanTest || !Check(draft)) return;
+        Status(_language["TestInProgress"]);
+        // A user-triggered check must not switch the active chat provider
+        // or include conversation history, saved memories or the system prompt.
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(35));
+        var probe = new AiService(localModelService: _local);
+        try
+        {
+            await probe.UpdateConfiguration(draft.ForConnectionTest());
+            var answer = await probe.GetResponseAsync("Test", [], limit.Token);
+            Status(_language[string.IsNullOrWhiteSpace(answer) ? "TestFailed" : "TestSucceeded"]);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Profile test failed ({ex.GetType().Name}).");
+            Status(_language["TestFailed"]);
+        }
+        finally { probe.ClearConfiguration(); }
+    }
+
+    private void Status(string message)
+    {
+        StatusMessage = message;
+        Notify(nameof(StatusMessage));
+        Notify(nameof(FeedbackVisible));
+    }
+
+    private void Notify([CallerMemberName] string? property = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
 }

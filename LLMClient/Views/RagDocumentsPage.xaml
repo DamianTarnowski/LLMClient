@@ -1,223 +1,142 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<ContentPage x:Class="LLMClient.Views.RagDocumentsPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:viewmodels="clr-namespace:LLMClient.ViewModels"
-             xmlns:models="clr-namespace:LLMClient.Models"
-             x:Class="LLMClient.Views.RagDocumentsPage"
+             xmlns:vm="clr-namespace:LLMClient.ViewModels"
+             xmlns:models="clr-namespace:LLMClient.Core.Models;assembly=LLMClient.Core"
              xmlns:helpers="clr-namespace:LLMClient.Helpers"
-             x:DataType="viewmodels:RagViewModel"
-             Title="{helpers:Translate RAGDocuments}"
-             BackgroundColor="{AppThemeBinding Light={StaticResource BackgroundLight}, Dark={StaticResource BackgroundDark}}">
-
-    <ScrollView>
-        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" Padding="20" RowSpacing="16">
-        
-            <!-- Header with gradient -->
-            <Border Grid.Row="0" StrokeThickness="0" 
-                    StrokeShape="RoundRectangle 20"
-                    Padding="24,20">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="{StaticResource Primary}" Offset="0.0" />
-                        <GradientStop Color="{StaticResource Tertiary}" Offset="1.0" />
-                    </LinearGradientBrush>
-                </Border.Background>
-                <Border.Shadow>
-                    <Shadow Brush="{StaticResource Primary}" Offset="0,4" Radius="12" Opacity="0.3" />
-                </Border.Shadow>
-                <Grid ColumnDefinitions="*,Auto">
-                    <StackLayout Spacing="4">
-                        <Label Text="{helpers:Translate RAGDocuments}"
-                               FontSize="26"
-                               FontAttributes="Bold"
-                               TextColor="White"/>
-                        <Label Text="{helpers:Translate ManageKnowledgeBase}"
-                               FontSize="14"
-                               TextColor="#E0E7FF"/>
-                    </StackLayout>
-                    <!-- Pending badge -->
-                    <Border Grid.Column="1"
-                            IsVisible="{Binding HasPendingEmbeddings}"
-                            BackgroundColor="#FBBF24"
-                            StrokeThickness="0"
-                            StrokeShape="RoundRectangle 12"
-                            Padding="12,6"
-                            VerticalOptions="Center">
-                        <Label Text="{Binding PendingEmbeddings, StringFormat='{0} oczekuje'}"
-                               TextColor="White"
-                               FontSize="12"
-                               FontAttributes="Bold"/>
-                    </Border>
-                </Grid>
-            </Border>
-
-            <!-- Action buttons -->
-            <Border Grid.Row="1" 
-                    StrokeShape="RoundRectangle 16"
-                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
-                    StrokeThickness="1"
-                    Padding="16">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark=#1F2937}" Offset="0.0" />
-                        <GradientStop Color="{AppThemeBinding Light={StaticResource SurfaceLight2}, Dark=#111827}" Offset="1.0" />
-                    </LinearGradientBrush>
-                </Border.Background>
-                <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="12">
-                    <Button Grid.Column="0"
-                            Text="{helpers:Translate AddDocuments}"
-                            Command="{Binding AddDocumentCommand}"
-                            TextColor="White"
-                            CornerRadius="12"
-                            HeightRequest="48"
-                            FontAttributes="Bold">
-                        <Button.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="{StaticResource Primary}" Offset="0.0" />
-                                <GradientStop Color="#7C3AED" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Button.Background>
-                    </Button>
-                    
-                    <Button Grid.Column="1"
-                            Text="{helpers:Translate GenerateEmbeddings}"
-                            Command="{Binding GenerateEmbeddingsCommand}"
-                            IsEnabled="{Binding CanProcess}"
-                            TextColor="White"
-                            CornerRadius="12"
-                            HeightRequest="48"
-                            FontAttributes="Bold">
-                        <Button.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="{StaticResource Secondary}" Offset="0.0" />
-                                <GradientStop Color="#059669" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Button.Background>
-                    </Button>
-                    
-                    <Button Grid.Column="2"
-                            Text="🔄"
-                            Command="{Binding LoadDocumentsCommand}"
-                            BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
-                            TextColor="{AppThemeBinding Light={StaticResource Gray700}, Dark={StaticResource Gray300}}"
-                            CornerRadius="12"
-                            WidthRequest="48"
-                            HeightRequest="48"/>
-                </Grid>
-            </Border>
-
-            <!-- Documents list -->
-            <Border Grid.Row="2" 
-                    StrokeShape="RoundRectangle 16"
-                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
-                    StrokeThickness="1"
-                    Padding="8"
-                    HeightRequest="200"
-                    VerticalOptions="FillAndExpand">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark=#1F2937}" Offset="0.0" />
-                        <GradientStop Color="{AppThemeBinding Light={StaticResource SurfaceLight2}, Dark=#111827}" Offset="1.0" />
-                    </LinearGradientBrush>
-                </Border.Background>
-            <CollectionView ItemsSource="{Binding Documents}"
-                            SelectionMode="None">
-            <CollectionView.EmptyView>
-                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="12">
-                    <Label Text="📄" FontSize="48" HorizontalOptions="Center"/>
-                    <Label Text="{helpers:Translate NoDocuments}"
-                           FontSize="18"
-                           TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}"
-                           HorizontalOptions="Center"/>
-                    <Label Text="{helpers:Translate AddPdfDocxTxt}"
-                           FontSize="14"
-                           TextColor="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}"
-                           HorizontalOptions="Center"/>
-                </VerticalStackLayout>
-            </CollectionView.EmptyView>
-            
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:RagDocument">
-                    <Frame Margin="0,4" 
-                           Padding="12"
-                           CornerRadius="8"
-                           BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray900}}"
-                           BorderColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}">
-                        <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
-                            
-                            <!-- File name -->
-                            <Label Grid.Column="0" Grid.Row="0"
-                                   Text="{Binding FileName}"
-                                   FontSize="16"
-                                   FontAttributes="Bold"
-                                   TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray100}}"/>
-                            
-                            <!-- Metadata -->
-                            <HorizontalStackLayout Grid.Column="0" Grid.Row="1" Spacing="16">
-                                <Label Text="{Binding ChunkCount, StringFormat='{0} chunków'}"
-                                       FontSize="12"
-                                       TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}"/>
-                                <Label Text="{Binding CreatedAt, StringFormat='{0:dd.MM.yyyy HH:mm}'}"
-                                       FontSize="12"
-                                       TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}"/>
-                            </HorizontalStackLayout>
-                            
-                            <!-- Embedding status -->
-                            <Frame Grid.Column="1" Grid.RowSpan="2"
-                                   VerticalOptions="Center"
-                                   Padding="8,4"
-                                   CornerRadius="4"
-                                   BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray800}}">
-                                <Label Text="{Binding HasEmbeddings, Converter={StaticResource BoolToEmbeddingStatusConverter}}"
-                                       FontSize="11"
-                                       TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}"/>
-                            </Frame>
-                            
-                            <!-- Delete button -->
-                            <Button Grid.Column="2" Grid.RowSpan="2"
-                                    Text="🗑️"
-                                    VerticalOptions="Center"
-                                    BackgroundColor="Transparent"
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:RagViewModel}}, Path=DeleteDocumentCommand}"
-                                    CommandParameter="{Binding .}"/>
-                        </Grid>
-                    </Frame>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-            </CollectionView>
-            </Border>
-
-            <!-- Progress bar -->
-            <ProgressBar Grid.Row="3"
-                         Progress="{Binding IngestionProgress}"
-                         IsVisible="{Binding IsProcessing}"
-                         ProgressColor="{StaticResource Primary}"/>
-
-            <!-- Status bar -->
-            <Border Grid.Row="4"
-                    StrokeShape="RoundRectangle 12"
-                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
-                    StrokeThickness="1"
-                    Padding="16,12">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark=#1F2937}" Offset="0.0" />
-                        <GradientStop Color="{AppThemeBinding Light={StaticResource SurfaceLight2}, Dark=#111827}" Offset="1.0" />
-                    </LinearGradientBrush>
-                </Border.Background>
-                <Grid ColumnDefinitions="*,Auto">
-                    <Label Text="{Binding StatusMessage}"
-                           FontSize="13"
-                           TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}"
-                           VerticalOptions="Center"/>
-                    <ActivityIndicator Grid.Column="1"
-                                       IsRunning="{Binding IsLoading}"
-                                       IsVisible="{Binding IsLoading}"
-                                       Color="{StaticResource Primary}"
-                                       HeightRequest="20"
-                                       WidthRequest="20"/>
-                </Grid>
-            </Border>
+             Title="{helpers:Translate RAGDocuments}" Shell.NavBarIsVisible="False"
+             x:DataType="vm:RagViewModel"
+             BackgroundColor="{AppThemeBinding Light=#F6F7FC, Dark=#101522}">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid Padding="9,7" ColumnDefinitions="48,*,Auto" ColumnSpacing="7"
+              BackgroundColor="{AppThemeBinding Light=White, Dark=#1B2435}">
+            <Button BackgroundColor="Transparent" Clicked="GoBack" Padding="0" MinimumHeightRequest="48"
+                    SemanticProperties.Description="{helpers:Translate GoBack}" AutomationId="GoBack">
+                <Button.ImageSource>
+                    <FontImageSource FontFamily="MaterialSymbols" Glyph="&#xe5c4;" Size="23"
+                                     Color="{AppThemeBinding Light=#283351, Dark=#EFF2FF}" />
+                </Button.ImageSource>
+            </Button>
+            <Label Grid.Column="1" Text="{helpers:Translate RAGDocuments}" Style="{StaticResource PanelTitle}"
+                   VerticalOptions="Center" SemanticProperties.HeadingLevel="Level1" />
+            <ActivityIndicator Grid.Column="2" IsRunning="{Binding Busy}" IsVisible="{Binding Busy}" Margin="6,0"
+                               Color="{AppThemeBinding Light=#5144CC, Dark=#B8B4FF}" />
         </Grid>
-    </ScrollView>
+        <Grid Grid.Row="1" Padding="16,12" RowDefinitions="Auto,*" RowSpacing="10" MaximumWidthRequest="760">
+            <Button Text="{helpers:Translate Cancel}" Command="{Binding StopCommand}" IsVisible="{Binding CanCancel}"
+                    Style="{StaticResource PanelQuiet}" />
+            <CollectionView Grid.Row="1" SelectionMode="None" BackgroundColor="Transparent" IsEnabled="{Binding Idle}"
+                            ItemsSource="{Binding Documents}" IsVisible="{Binding Browsing}">
+                <CollectionView.Header>
+                    <VerticalStackLayout Spacing="12" Margin="0,0,0,12">
+                        <Border Style="{StaticResource PanelCard}">
+                            <VerticalStackLayout Spacing="10">
+                                <Label Text="{helpers:Translate SourceLibrary}" Style="{StaticResource PanelTitle}" />
+                                <Label Text="{helpers:Translate LocalFiles}" Style="{StaticResource PanelCaption}" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                    <Button Text="{helpers:Translate AddDocuments}" Command="{Binding ImportCommand}"
+                                            Style="{StaticResource PanelAction}" AutomationId="PickDocuments" />
+                                    <Button Grid.Column="1" Text="{helpers:Translate PasteNote}" Command="{Binding PasteCommand}"
+                                            Style="{StaticResource PanelQuiet}" AutomationId="PasteNote" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Style="{StaticResource PanelCard}" IsVisible="{Binding HasDocuments}">
+                            <VerticalStackLayout Spacing="9">
+                                <Label Text="{helpers:Translate FindPassages}" Style="{StaticResource PanelTitle}" />
+                                <Entry Text="{Binding Query}" Style="{StaticResource PanelEntry}" x:Name="Find" ReturnType="Search"
+                                       Placeholder="{helpers:Translate FindPassages}" ReturnCommand="{Binding SearchCommand}"
+                                       SemanticProperties.Description="{helpers:Translate FindPassages}" AutomationId="FindPassages" />
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Button Text="{helpers:Translate Search}" Command="{Binding SearchCommand}" Clicked="Search"
+                                            Style="{StaticResource PanelAction}" AutomationId="SearchDocuments" />
+                                    <Button Grid.Column="1" Text="{helpers:Translate Close}" IsVisible="{Binding HasSearch}"
+                                            Command="{Binding ClearCommand}" Style="{StaticResource PanelQuiet}" />
+                                </Grid>
+                                <Label Text="{Binding SearchSummary}" Style="{StaticResource PanelCaption}" IsVisible="{Binding HasSearch}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Hits}" IsVisible="{Binding HasHits}" Spacing="12">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DocumentHit">
+                                    <Border Style="{StaticResource PanelCard}"
+                                            BackgroundColor="{AppThemeBinding Light=#F0EFFF, Dark=#262D4C}"
+                                            Stroke="{AppThemeBinding Light=#C4BEFF, Dark=#6B69AD}">
+                                        <VerticalStackLayout Spacing="10">
+                                            <Label Text="{Binding Name}" Style="{StaticResource PanelTitle}" FontSize="16" />
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                                <Label Text="{Binding Fragment}" Style="{StaticResource PanelCaption}" />
+                                                <Label Grid.Column="1" Text="{Binding Score}" Style="{StaticResource PanelCaption}" />
+                                            </Grid>
+                                            <Label Text="{Binding Text}" Style="{StaticResource PanelCaption}" FontSize="15"
+                                                   TextColor="{AppThemeBinding Light=#1B2541, Dark=#F4F6FE}" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 18" Padding="17" BackgroundColor="#292959"
+                                IsVisible="{Binding HasDocuments}">
+                            <VerticalStackLayout Spacing="10">
+                                <Label Text="{Binding Encoder}" FontSize="16" FontAttributes="Bold" TextColor="White" />
+                                <Label Text="{Binding Coverage}" FontSize="14" TextColor="#E1E3FF" />
+                                <Button Text="{Binding IndexLabel}" Style="{StaticResource PanelQuiet}"
+                                        Command="{Binding IndexCommand}" IsVisible="{Binding CanIndex}" AutomationId="BuildDocumentIndex" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Label Text="{helpers:Translate NoDocuments}" Style="{StaticResource PanelCaption}" HorizontalTextAlignment="Center"
+                               Margin="0,14" IsVisible="{Binding Empty}" />
+                    </VerticalStackLayout>
+                </CollectionView.Header>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:RagDocument">
+                        <Border Style="{StaticResource PanelCard}" Margin="0,0,0,10">
+                            <Grid ColumnDefinitions="*,48" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+                                <Label Text="{Binding FileName}" Style="{StaticResource PanelTitle}" FontSize="16" />
+                                <Label Grid.Row="1" Text="{Binding CreatedAt, StringFormat='{0:dd.MM.yyyy HH:mm}'}"
+                                       Style="{StaticResource PanelCaption}" FontSize="13" />
+                                <Grid Grid.Row="2" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                    <Label Text="{helpers:Translate VectorCoverage}" Style="{StaticResource PanelCaption}" />
+                                    <Label Grid.Column="1" Text="{Binding VectorCoverage}" Style="{StaticResource PanelCaption}" FontAttributes="Bold" />
+                                </Grid>
+                                <Button Grid.Column="1" Grid.RowSpan="2" Clicked="Remove" BackgroundColor="Transparent" Padding="0"
+                                        SemanticProperties.Description="{helpers:Translate DeleteDocument}" SemanticProperties.Hint="{Binding FileName}">
+                                    <Button.ImageSource>
+                                        <FontImageSource FontFamily="MaterialSymbols" Glyph="&#xe872;" Size="23"
+                                                         Color="{AppThemeBinding Light=#9B2344, Dark=#FFDBE4}" />
+                                    </Button.ImageSource>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+            <Grid Grid.Row="1" RowDefinitions="*,Auto" IsEnabled="{Binding Idle}" IsVisible="{Binding Editing}" RowSpacing="12">
+                <ScrollView>
+                    <Border Style="{StaticResource PanelCard}" VerticalOptions="Start">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="{helpers:Translate DocumentTitle}" Style="{StaticResource PanelCaption}" />
+                            <Entry Text="{Binding Name}" Style="{StaticResource PanelEntry}"
+                                   SemanticProperties.Description="{helpers:Translate DocumentTitle}" AutomationId="DocumentName" />
+                            <Label Text="{helpers:Translate DocumentBody}" Style="{StaticResource PanelCaption}" />
+                            <Editor Text="{Binding Body}" AutoSize="TextChanges" MinimumHeightRequest="170"
+                                    BackgroundColor="Transparent" FontSize="16" AutomationId="DocumentBody"
+                                    SemanticProperties.Description="{helpers:Translate DocumentBody}"
+                                    TextColor="{AppThemeBinding Light=#192138, Dark=#F4F6FE}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </ScrollView>
+                <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <Button Text="{helpers:Translate Cancel}" Command="{Binding CancelCommand}" Style="{StaticResource PanelQuiet}" />
+                    <Button Grid.Column="1" Text="{helpers:Translate Save}" Command="{Binding SaveCommand}"
+                            Style="{StaticResource PanelAction}" AutomationId="SaveDocument" />
+                </Grid>
+            </Grid>
+        </Grid>
+        <Border Grid.Row="2" Margin="16,0,16,8" StrokeThickness="0" Padding="15,12"
+                StrokeShape="RoundRectangle 15" BackgroundColor="#292959" IsVisible="{Binding HasStatus}">
+            <Label Text="{Binding Status}" TextColor="White" LineHeight="1.2" AutomationId="Status" />
+        </Border>
+    </Grid>
 </ContentPage>

@@ -36,12 +36,30 @@ public class RagDocument : INotifyPropertyChanged
     public int ChunkCount
     {
         get => _chunkCount;
-        set { _chunkCount = value; OnPropertyChanged(); }
+        set
+        {
+            _chunkCount = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(VectorCoverage));
+        }
     }
 
-    public string FileSizeDisplay => Content?.Length > 0 
-        ? $"{Content.Length / 1024.0:F1} KB" 
-        : "0 KB";
+    [Ignore]
+    public int IndexedChunkCount
+    {
+        get;
+        set
+        {
+            field = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(VectorCoverage));
+        }
+    }
+
+    [Ignore]
+    public string VectorCoverage => $"{IndexedChunkCount}/{ChunkCount}";
+
+    public string FileSizeDisplay => $"{System.Text.Encoding.UTF8.GetByteCount(Content ?? string.Empty) / 1024.0:F1} KiB";
 
     public event PropertyChangedEventHandler? PropertyChanged;
     protected void OnPropertyChanged([CallerMemberName] string? name = null) =>
@@ -63,6 +81,14 @@ public class RagChunk
     public byte[]? Embedding { get; set; }
 
     public int EmbeddingVersion { get; set; }
+
+        // An older integer alone cannot distinguish encoder families,
+        // tokenizer revisions or rows left by the former demo fallback.
+        public string? EncoderVersion { get; set; }
+
+    // Optional on rows saved by earlier versions. End is exclusive.
+    public int? SourceStart { get; set; }
+    public int? SourceEnd { get; set; }
 
     public string? Section { get; set; }
 }

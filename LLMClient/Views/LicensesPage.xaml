@@ -17,130 +17,130 @@
                    TextColor="Gray"/>
             
             <!-- Microsoft MAUI -->
-            <Frame BorderColor="LightGray" Padding="12" CornerRadius="8">
+            <Border Stroke="LightGray" Padding="12" StrokeShape="RoundRectangle 8">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Microsoft.Maui.Controls" FontAttributes="Bold"/>
                     <Label Text="MIT License" FontSize="12" TextColor="Gray"/>
                     <Label Text="Copyright (c) .NET Foundation and Contributors" FontSize="11"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
             
             <!-- Semantic Kernel -->
-            <Frame BorderColor="LightGray" Padding="12" CornerRadius="8">
+            <Border Stroke="LightGray" Padding="12" StrokeShape="RoundRectangle 8">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Microsoft.SemanticKernel" FontAttributes="Bold"/>
                     <Label Text="MIT License" FontSize="12" TextColor="Gray"/>
                     <Label Text="Copyright (c) Microsoft Corporation" FontSize="11"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
             
             <!-- ONNX Runtime -->
-            <Frame BorderColor="LightGray" Padding="12" CornerRadius="8">
+            <Border Stroke="LightGray" Padding="12" StrokeShape="RoundRectangle 8">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Microsoft.ML.OnnxRuntime" FontAttributes="Bold"/>
                     <Label Text="MIT License" FontSize="12" TextColor="Gray"/>
                     <Label Text="Copyright (c) Microsoft Corporation" FontSize="11"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
             
             <!-- ONNX Runtime GenAI -->
-            <Frame BorderColor="LightGray" Padding="12" CornerRadius="8">
+            <Border Stroke="LightGray" Padding="12" StrokeShape="RoundRectangle 8">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Microsoft.ML.OnnxRuntimeGenAI" FontAttributes="Bold"/>
                     <Label Text="MIT License" FontSize="12" TextColor="Gray"/>
                     <Label Text="Copyright (c) Microsoft Corporation" FontSize="11"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
             
             <!-- LLamaSharp -->
-            <Frame BorderColor="LightGray" Padding="12" CornerRadius="8">
+            <Border Stroke="LightGray" Padding="12" StrokeShape="RoundRectangle 8">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="LLamaSharp" FontAttributes="Bold"/>
                     <Label Text="MIT License" FontSize="12" TextColor="Gray"/>
                     <Label Text="Copyright (c) LLamaSharp Contributors" FontSize="11"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
             
             <!-- SQLite-net -->
-            <Frame BorderColor="LightGray" Padding="12" CornerRadius="8">
+            <Border Stroke="LightGray" Padding="12" StrokeShape="RoundRectangle 8">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="sqlite-net-sqlcipher" FontAttributes="Bold"/>
                     <Label Text="MIT License" FontSize="12" TextColor="Gray"/>
                     <Label Text="Copyright (c) Krueger Systems, Inc." FontSize="11"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
             
             <!-- CommunityToolkit.Mvvm -->
-            <Frame BorderColor="LightGray" Padding="12" CornerRadius="8">
+            <Border Stroke="LightGray" Padding="12" StrokeShape="RoundRectangle 8">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="CommunityToolkit.Mvvm" FontAttributes="Bold"/>
                     <Label Text="MIT License" FontSize="12" TextColor="Gray"/>
                     <Label Text="Copyright (c) .NET Foundation and Contributors" FontSize="11"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
             
             <!-- Newtonsoft.Json -->
-            <Frame BorderColor="LightGray" Padding="12" CornerRadius="8">
+            <Border Stroke="LightGray" Padding="12" StrokeShape="RoundRectangle 8">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Newtonsoft.Json" FontAttributes="Bold"/>
                     <Label Text="MIT License" FontSize="12" TextColor="Gray"/>
                     <Label Text="Copyright (c) James Newton-King" FontSize="11"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
             
             <!-- DocumentFormat.OpenXml -->
-            <Frame BorderColor="LightGray" Padding="12" CornerRadius="8">
+            <Border Stroke="LightGray" Padding="12" StrokeShape="RoundRectangle 8">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="DocumentFormat.OpenXml" FontAttributes="Bold"/>
                     <Label Text="MIT License" FontSize="12" TextColor="Gray"/>
                     <Label Text="Copyright (c) Microsoft Corporation" FontSize="11"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
             
             <!-- PdfPig -->
-            <Frame BorderColor="LightGray" Padding="12" CornerRadius="8">
+            <Border Stroke="LightGray" Padding="12" StrokeShape="RoundRectangle 8">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="UglyToad.PdfPig" FontAttributes="Bold"/>
                     <Label Text="Apache License 2.0" FontSize="12" TextColor="Gray"/>
                     <Label Text="Copyright (c) UglyToad" FontSize="11"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
             
             <!-- Indiko Markdown -->
-            <Frame BorderColor="LightGray" Padding="12" CornerRadius="8">
+            <Border Stroke="LightGray" Padding="12" StrokeShape="RoundRectangle 8">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Indiko.Maui.Controls.Markdown" FontAttributes="Bold"/>
                     <Label Text="MIT License" FontSize="12" TextColor="Gray"/>
                     <Label Text="Copyright (c) Indiko" FontSize="11"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
             
             <!-- MediaPipe -->
-            <Frame BorderColor="LightGray" Padding="12" CornerRadius="8">
+            <Border Stroke="LightGray" Padding="12" StrokeShape="RoundRectangle 8">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="MediaPipe Tasks GenAI" FontAttributes="Bold"/>
                     <Label Text="Apache License 2.0" FontSize="12" TextColor="Gray"/>
                     <Label Text="Copyright (c) Google LLC" FontSize="11"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
             
             <!-- ML Tokenizers -->
-            <Frame BorderColor="LightGray" Padding="12" CornerRadius="8">
+            <Border Stroke="LightGray" Padding="12" StrokeShape="RoundRectangle 8">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Microsoft.ML.Tokenizers" FontAttributes="Bold"/>
                     <Label Text="MIT License" FontSize="12" TextColor="Gray"/>
                     <Label Text="Copyright (c) Microsoft Corporation" FontSize="11"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
             
             <!-- Rust Tokenizers -->
-            <Frame BorderColor="LightGray" Padding="12" CornerRadius="8">
+            <Border Stroke="LightGray" Padding="12" StrokeShape="RoundRectangle 8">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="HuggingFace Tokenizers (Rust)" FontAttributes="Bold"/>
                     <Label Text="Apache License 2.0" FontSize="12" TextColor="Gray"/>
                     <Label Text="Copyright (c) Hugging Face" FontSize="11"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
             
             <BoxView HeightRequest="1" Color="LightGray" Margin="0,8"/>
             

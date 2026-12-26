@@ -1,22 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="bubbleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#ffffff"/>
-      <stop offset="100%" style="stop-color:#e0e7ff"/>
-    </linearGradient>
-  </defs>
-  <!-- Chat bubble -->
-  <path d="M80 100 h352 a48 48 0 0 1 48 48 v200 a48 48 0 0 1 -48 48 h-220 l-90 75 v-75 h-42 a48 48 0 0 1 -48 -48 v-200 a48 48 0 0 1 48 -48z" fill="url(#bubbleGrad)"/>
-  <!-- AI brain/network dots -->
-  <circle cx="180" cy="270" r="24" fill="#6366f1"/>
-  <circle cx="256" cy="220" r="24" fill="#8b5cf6"/>
-  <circle cx="332" cy="270" r="24" fill="#6366f1"/>
-  <circle cx="218" cy="330" r="18" fill="#a78bfa"/>
-  <circle cx="294" cy="330" r="18" fill="#a78bfa"/>
-  <!-- Connection lines -->
-  <line x1="180" y1="270" x2="256" y2="220" stroke="#c4b5fd" stroke-width="5"/>
-  <line x1="256" y1="220" x2="332" y2="270" stroke="#c4b5fd" stroke-width="5"/>
-  <line x1="180" y1="270" x2="218" y2="330" stroke="#c4b5fd" stroke-width="5"/>
-  <line x1="332" y1="270" x2="294" y2="330" stroke="#c4b5fd" stroke-width="5"/>
-  <line x1="218" y1="330" x2="294" y2="330" stroke="#c4b5fd" stroke-width="5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <g transform="translate(9.6 9.6) scale(.85)">
+    <path d="M37 74h50c8 0 12-6 12-14v-7c5 2 7 6 7 12v23c0 3-2 4-5 2l-8-6H54c-8 0-14-4-17-10Z" fill="#87E5CD"/>
+    <path d="M35 32h42c10 0 16 6 16 16v14c0 9-6 15-16 15H46L28 91c-3 2-6 0-6-4V47c0-9 5-15 13-15Z" fill="#FFFFFF"/>
+    <rect x="34" y="45" width="26" height="8" rx="4" fill="#5144CC"/>
+    <rect x="64" y="45" width="16" height="8" rx="4" fill="#E88856"/>
+    <rect x="34" y="58" width="12" height="7" rx="3.5" fill="#19977D"/>
+    <rect x="50" y="58" width="22" height="7" rx="3.5" fill="#5144CC"/>
+  </g>
 </svg>

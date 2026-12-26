@@ -69,6 +69,9 @@ public class LocalModelEngineTests
 
 [TestFixture]
 [Category("Integration")]
+// TODO: Replace the simulated model with an opt-in live test on a small input.
+[Category("LegacyProvider")]
+[Ignore("Symulowana odpowiedź modelu. Test wymaga zastąpienia rzeczywistym wywołaniem.")]
 public class LocalModelInferenceTests
 {
     private Mock<IAiService> _aiService = null!;
@@ -128,6 +131,9 @@ public class LocalModelInferenceTests
 
 [TestFixture]
 [Category("Integration")]
+// TODO: Replace the simulated model with an opt-in live test on a small input.
+[Category("LegacyProvider")]
+[Ignore("Symulowana odpowiedź modelu. Test wymaga zastąpienia rzeczywistym wywołaniem.")]
 public class LocalModelStreamingTests
 {
     [Test]

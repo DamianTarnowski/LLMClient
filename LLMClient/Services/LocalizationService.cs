@@ -32,28 +32,26 @@ namespace LLMClient.Services
         {
             _resourceManager = new ResourceManager("LLMClient.Resources.Strings", Assembly.GetExecutingAssembly());
             
-            // Detect system language or load saved preference
-            var savedLanguage = Preferences.Get("AppLanguage", "");
-            if (string.IsNullOrEmpty(savedLanguage))
+            // The picker lists only locales for which a satellite is packaged.
+            var saved = Preferences.Get("AppLanguage", "");
+            var language = AvailableLanguages.FirstOrDefault(l =>
+                string.Equals(l.Code, saved, StringComparison.OrdinalIgnoreCase));
+            if (language is null && string.IsNullOrEmpty(saved))
             {
-                // Auto-detect system language
-                var systemCulture = CultureInfo.CurrentCulture.TwoLetterISOLanguageName;
-                var supportedLanguage = AvailableLanguages.FirstOrDefault(l => l.Code.StartsWith(systemCulture));
-                savedLanguage = supportedLanguage?.Code ?? "en-US"; // Fallback to English
+                var system = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+                language = AvailableLanguages.FirstOrDefault(l =>
+                    l.Code.StartsWith(system + "-", StringComparison.OrdinalIgnoreCase));
             }
-            
-            _currentCulture = new CultureInfo(savedLanguage);
+            _currentCulture = CultureInfo.GetCultureInfo(language?.Code ?? "en-US");
         }
 
         public string CurrentCulture => _currentCulture.Name;
 
         public List<LanguageOption> AvailableLanguages { get; } = new List<LanguageOption>
         {
-            // Top 30 najpopularniejszych języków świata (LTR only)
             new() { Code = "en-US", DisplayName = "English", NativeName = "English" },
             new() { Code = "zh-CN", DisplayName = "Chinese (Simplified)", NativeName = "中文 (简体)" },
             new() { Code = "es-ES", DisplayName = "Spanish", NativeName = "Español" },
-            new() { Code = "hi-IN", DisplayName = "Hindi", NativeName = "हिन्दी" },
             new() { Code = "pt-BR", DisplayName = "Portuguese", NativeName = "Português" },
             new() { Code = "ru-RU", DisplayName = "Russian", NativeName = "Русский" },
             new() { Code = "ja-JP", DisplayName = "Japanese", NativeName = "日本語" },
@@ -62,24 +60,8 @@ namespace LLMClient.Services
             new() { Code = "fr-FR", DisplayName = "French", NativeName = "Français" },
             new() { Code = "tr-TR", DisplayName = "Turkish", NativeName = "Türkçe" },
             new() { Code = "it-IT", DisplayName = "Italian", NativeName = "Italiano" },
-            new() { Code = "zh-TW", DisplayName = "Chinese (Traditional)", NativeName = "中文 (繁體)" },
             new() { Code = "pl-PL", DisplayName = "Polish", NativeName = "Polski" },
             new() { Code = "nl-NL", DisplayName = "Dutch", NativeName = "Nederlands" },
-            new() { Code = "sv-SE", DisplayName = "Swedish", NativeName = "Svenska" },
-            new() { Code = "da-DK", DisplayName = "Danish", NativeName = "Dansk" },
-            new() { Code = "no-NO", DisplayName = "Norwegian", NativeName = "Norsk" },
-            new() { Code = "fi-FI", DisplayName = "Finnish", NativeName = "Suomi" },
-            new() { Code = "cs-CZ", DisplayName = "Czech", NativeName = "Čeština" },
-            new() { Code = "hu-HU", DisplayName = "Hungarian", NativeName = "Magyar" },
-            new() { Code = "ro-RO", DisplayName = "Romanian", NativeName = "Română" },
-            new() { Code = "uk-UA", DisplayName = "Ukrainian", NativeName = "Українська" },
-            new() { Code = "bg-BG", DisplayName = "Bulgarian", NativeName = "Български" },
-            new() { Code = "hr-HR", DisplayName = "Croatian", NativeName = "Hrvatski" },
-            new() { Code = "sk-SK", DisplayName = "Slovak", NativeName = "Slovenčina" },
-            new() { Code = "sl-SI", DisplayName = "Slovenian", NativeName = "Slovenščina" },
-            new() { Code = "et-EE", DisplayName = "Estonian", NativeName = "Eesti" },
-            new() { Code = "lv-LV", DisplayName = "Latvian", NativeName = "Latviešu" },
-            new() { Code = "lt-LT", DisplayName = "Lithuanian", NativeName = "Lietuvių" }
         };
 
         public string this[string key] => GetString(key);
@@ -98,37 +80,13 @@ namespace LLMClient.Services
 
         public void SetCulture(string cultureName)
         {
-            System.Diagnostics.Debug.WriteLine($"[LocalizationService] SetCulture called with: {cultureName}");
-            System.Diagnostics.Debug.WriteLine($"[LocalizationService] Current culture: {_currentCulture.Name}");
-            
-            if (_currentCulture.Name == cultureName) 
-            {
-                System.Diagnostics.Debug.WriteLine($"[LocalizationService] Culture is already set to {cultureName}, skipping");
+            if (_currentCulture.Name == cultureName || !AvailableLanguages.Any(l => l.Code == cultureName))
                 return;
-            }
-            
-            try
-            {
-                _currentCulture = new CultureInfo(cultureName);
-                Preferences.Set("AppLanguage", cultureName);
-                
-                System.Diagnostics.Debug.WriteLine($"[LocalizationService] Culture set to: {_currentCulture.Name}");
-                System.Diagnostics.Debug.WriteLine($"[LocalizationService] Testing translation - NewConversation: {GetString("NewConversation")}");
-                
-                // Notify all bindings that strings have changed
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentCulture)));
-                
-                // Force refresh of UI by triggering a broader property change
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
-                
-                System.Diagnostics.Debug.WriteLine($"[LocalizationService] Language changed successfully to: {cultureName}");
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[LocalizationService] Error setting culture {cultureName}: {ex.Message}");
-                System.Diagnostics.Debug.WriteLine($"[LocalizationService] Exception: {ex}");
-            }
+            var language = CultureInfo.GetCultureInfo(cultureName);
+            Preferences.Set("AppLanguage", language.Name);
+            _currentCulture = language;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentCulture)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
         }
     }
 }

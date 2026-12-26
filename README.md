@@ -1,38 +1,34 @@
 # LLMClient
 
-[Po polsku](README.pl.md) · [Rust](TokenizerRust/README.md) · [Tests](LLMClient.Tests/Models) · [MAUI](LLMClient/LLMClient.csproj)
+[Po polsku](README.pl.md) · [Android build](docs/ANDROID.md) · [Try it without a phone](docs/CHECKS.md) · [Architecture](ARCHITECTURE.md)
 
-A .NET MAUI chat client with conversation memory, document search and a Rust tokenizer. The UI can use a cloud provider or a supported on-device model. The two paths handle context differently.
+Ask a question in airplane mode. Find the answer later, even if you remember only the subject. LLMClient combines a .NET 11 MAUI chat, local GGUF inference, a Rust tokenizer and an optional ONNX search index.
 
-## What happens to “Łódź i Gdańsk”?
+<p align="center">
+  <a href="docs/images/start-en.png"><img src="docs/images/start-en.png" width="31%" alt="Choose a local chat model, an API profile or the offline token lab." /></a>
+  <a href="docs/images/token-en.png"><img src="docs/images/token-en.png" width="31%" alt="A Polish sentence split into 13 tokens with one source range highlighted." /></a>
+  <a href="docs/images/search-en.png"><img src="docs/images/search-en.png" width="31%" alt="Search results from the local message index." /></a>
+</p>
 
-The C# client passes a UTF-8 string to Rust. With the bundled tokenizer, the three words produce five IDs including the start and end markers. Both native APIs decode them back to the original text.
+## Three things to try
 
-[![Łódź i Gdańsk produces IDs 0, 240963, 17, 124894, 2 with the bundled tokenizer.](docs/tokenizer-round-trip.svg)](tools/Tokenizer.Check/Program.cs)
+### [1. Explore a Polish sentence](docs/ANDROID.md#offline-walkthrough)
 
-[Run it](TokenizerRust/README.md#desktop-check) · [C#](LLMClient/TokenizerNative.cs) · [Rust](TokenizerRust/src/ffi.rs) · [Vocabulary](LLMClient/Models/tokenizer.json)
+Open **Token lab** and select `żół` in “Zażółć gęślą jaźń.” The highlighted text spans characters 3–5. The app includes the vocabulary, so you can start without an account or a model download.
 
-## Two ways to try the code
+### [2. Find a passage](docs/SEARCH.md#why-did-a-document-match)
 
-Run commands from the root of this checkout. Neither exercise sends prompts to a provider.
+In **Documents**, paste a note or import a file. Search for a word and compare the passage with the original. You can build a local index later to include semantic matches.
 
-### Data models
+### [3. Start an offline chat](docs/ANDROID.md#offline-walkthrough)
 
-With a .NET 10 SDK and runtime, run the portable NUnit tests. This project references `LLMClient.Core` directly. You can leave the MAUI workloads and native library uninstalled.
+Download Qwen and a search model once. Try “What is the capital of Poland?” and search for “Polish capital city”. Compare the text, vector and hybrid modes. A cloud profile is optional.
 
-```sh
-cd LLMClient.Tests
-dotnet test --filter .Models.
-cd ..
-```
+## The same tokenizer at a terminal
 
-This selection covers conversation and message models, settings, document analysis and retrieval traces. For example, `RagTraceTests` check how much of a context budget a search result uses. The integration directory also contains provider, download and local model scenarios. Read a scenario and its prerequisites before running it.
+[![Łódź i Gdańsk gives five IDs with the included vocabulary, including two boundary markers.](docs/tokenizer-round-trip.svg)](tools/Tokenizer.Check/Program.cs)
 
-[Core project](LLMClient.Core/LLMClient.Core.csproj) · [Trace tests](LLMClient.Tests/Models/RagTraceTests.cs) · [Integration scenarios](LLMClient.Tests/Integration)
-
-### Native tokenizer
-
-With the .NET 11 SDK, Rust and a host C/C++ toolchain, build the library and run the standalone check. The check uses the application's C# wrapper, the library built by Cargo and the bundled vocabulary. It runs without a MAUI device or a model server.
+With the .NET 11 SDK, Cargo and a C/C++ toolchain, run these commands from the repository root.
 
 ```sh
 cd TokenizerRust
@@ -42,37 +38,25 @@ dotnet run -c Release
 cd ../..
 ```
 
-The check compares token IDs from the default and named APIs, verifies the decoded Polish text and removes the registered tokenizer. For Android, cross-compile all four native libraries before packaging the app.
+The check compares default and named tokenizers, verifies decoder output and exercises Unicode ranges on eleven inputs. Chat models can split the same text differently.
 
-[Check source](tools/Tokenizer.Check/Program.cs) · [Android build instructions](TokenizerRust/README.md#android)
+[Native interface and lifetime](TokenizerRust/README.md) · [C# entry points](LLMClient/TokenizerNative.cs) · [Rust implementation](TokenizerRust/src/ffi.rs)
 
-## Follow a message
+## What happens to your text?
 
-1. `MainPage` binds to `MainPageViewModel`, which coordinates the conversation and streaming updates.
-2. `AiService` selects the configured cloud or local path. For cloud requests the `IncludeMemoryInSystemPrompt` setting controls whether the generated memory context joins the system prompt. It defaults to on. The local path skips this addition.
-3. `MemoryContextService` assembles stored entries with a character budget. `MemoryExtractionService` handles new entries separately and can call the cloud model. The memory switch alone does not turn off cloud processing.
-4. `IngestionService` and `RagService` handle documents and retrieval. The trace model describes how candidates contributed to the context.
+- The conversation archive stores history in a local SQLCipher database. Each draft stays with its conversation while the app is running.
+- The search engine uses a named native tokenizer and checked ONNX files. If loading fails, text search stays available. Older or mismatched vectors stay out of the results until reindexed.
+- A cloud provider receives the messages and context you send. **Include memory in cloud requests** starts on. **Extract notes from chats** starts off and can make an additional billable request.
+- API profiles keep provider keys in device storage. **Test API** sends a real request and may incur a charge. Keep credentials out of tracked files.
 
-[Conversation](LLMClient/ViewModels/MainPageViewModel.cs) · [Request](LLMClient/Services/AiService.cs) · [Memory](LLMClient/Services/MemoryContextService.cs) · [Extraction](LLMClient/Services/MemoryExtractionService.cs) · [Documents](LLMClient/Services/IngestionService.cs) · [Retrieval](LLMClient/Services/RagService.cs) · [Trace](LLMClient.Core/Models/RagTrace.cs)
+[History](LLMClient.Core/Persistence/ConversationArchive.cs) · [ONNX](LLMClient/Services/LocalSearch/OnnxTextEncoder.cs) · [Memory modes and undo](docs/MEMORY.md) · [API profiles](LLMClient/Views/ModelConfigurationPage.xaml)
 
-History is stored locally. With a remote provider, selected messages and included context leave the device. Use synthetic text for your first run and review the settings before adding personal documents.
+## Verification
 
-## Running the app
+[Reproduce the checks](docs/CHECKS.md) · [Search scores and model versions](docs/SEARCH.md) · [Android packaging](docs/LLAMA_CPP_ANDROID.md) · [Storage tests](LLMClient.Tests/Storage) · [Contributing](CONTRIBUTING.md)
 
-Open `LLMClient.sln` in an environment configured for .NET 10 MAUI. Select **LLMClient/LLMClient.csproj** as the startup project. It declares Android, iOS and Mac Catalyst targets and adds Windows on a Windows host. Native packaging depends on the platform.
+Both Debug and Release ran on an Android x86-64 emulator with 16 KiB pages. The ARM64 Release APK passed package checks. Physical phones, Apple targets, Windows UI and cloud chat providers are outside this run.
 
-Start by configuring a provider or choosing an on-device model. Downloads, inference and provider calls are separate from the exercises above.
+The original README lists MIT. This repository has no separate LICENSE file. Model publishers maintain their own terms.
 
-[Solution](LLMClient.sln) · [Model configuration](LLMClient/Views/ModelConfigurationPage.xaml) · [Model settings](LLMClient/Views/ModelSettingsPage.xaml) · [Local model manager](LLMClient/Views/GgufModelManagerPage.xaml)
-
-[Conversation memory](LLMClient/Views/MemoryPage.xaml) · [Document library](LLMClient/Views/RagDocumentsPage.xaml) · [Semantic search](LLMClient/Views/SemanticSearchPage.xaml) · [Contributing](CONTRIBUTING.md)
-
-## Project notes
-
-[Architecture in Polish](ARCHITECTURE.md) · [Local model roadmap](ROADMAP.md) · [Embedding notes](docs/EMBEDDING_MODELS_ANALYSIS.md) · [Earlier comparison tables](https://github.com/DamianTarnowski/LLMClient/blob/653ed282db57d82be5af50c055cffb5e69fd128e/README.md#embedding-models-for-semantic-search)
-
-## License
-
-The original project description lists MIT. This checkout has no separate LICENSE file.
-
-[Original license statement](https://github.com/DamianTarnowski/LLMClient/blob/653ed282db57d82be5af50c055cffb5e69fd128e/README.md#license)
+[Original license statement](https://github.com/DamianTarnowski/LLMClient/blob/653ed282db57d82be5af50c055cffb5e69fd128e/README.md#license) · [Model publishers](docs/SEARCH.md#model-files)

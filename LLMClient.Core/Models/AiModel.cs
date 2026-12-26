@@ -72,6 +72,16 @@ namespace LLMClient.Core.Models
         [PrimaryKey, AutoIncrement]
         public int Id { get; set; } 
 
+        [Ignore]
+        public bool IsPersisted { get; internal set; }
+
+        // Older rows have no pending operation. An interrupted device-store
+        // change is retried in settings, never through an automatic chat call.
+        public bool SettingPending { get; set; }
+        [Ignore]
+        public bool CanUseForChat => !SettingPending && (!RequiresApiKey || !string.IsNullOrWhiteSpace(ApiKey));
+
+
         private string _name = string.Empty;
         private AiProvider _provider;
         private string _modelId = string.Empty;
@@ -96,10 +106,14 @@ namespace LLMClient.Core.Models
             get => _provider;
             set
             {
+            if (_provider == value) return;
                 _provider = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(ProviderName));
                 OnPropertyChanged(nameof(RequiresEndpoint));
+            OnPropertyChanged(nameof(RequiresApiKey));
+            OnPropertyChanged(nameof(IsLocalModel));
+            OnPropertyChanged(nameof(CanUseForChat));
             }
         }
 
@@ -132,6 +146,7 @@ namespace LLMClient.Core.Models
             {
                 _apiKey = value;
                 OnPropertyChanged();
+            OnPropertyChanged(nameof(CanUseForChat));
             }
         }
 
@@ -140,6 +155,7 @@ namespace LLMClient.Core.Models
             get => _endpoint;
             set
             {
+            if (_endpoint == value) return;
                 _endpoint = value;
                 OnPropertyChanged();
             }

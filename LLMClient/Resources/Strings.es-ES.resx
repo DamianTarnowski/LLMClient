@@ -186,7 +186,7 @@
     <value>Seleccionar modelo</value>
   </data>
   <data name="SelectAPIModel" xml:space="preserve">
-    <value>Seleccionar modelo API</value>
+    <value>Elegir modelo de API</value>
   </data>
   <data name="DeleteConversation" xml:space="preserve">
     <value>Eliminar conversación</value>
@@ -289,5 +289,527 @@
   </data>
   <data name="HelpVersion" xml:space="preserve">
     <value>LLMClient v1.0 - Tu compañero IA privado</value>
+  </data>
+  <data name="HistoryOpening" xml:space="preserve">
+    <value>Abriendo las conversaciones…</value>
+  </data>
+  <data name="HistoryUnavailable" xml:space="preserve">
+    <value>No se pudo abrir el historial de conversaciones</value>
+  </data>
+  <data name="HistoryRecovery" xml:space="preserve">
+    <value>Comprueba el acceso al almacenamiento del dispositivo y vuelve a intentarlo. Un error de inicio no borrará tus conversaciones.</value>
+  </data>
+  <data name="HistoryRetry" xml:space="preserve">
+    <value>Volver a intentar</value>
+  </data>
+  <data name="SearchAuthorUser" xml:space="preserve">
+    <value>Tú</value>
+  </data>
+  <data name="SearchAuthorAssistant" xml:space="preserve">
+    <value>Asistente</value>
+  </data>
+  <data name="RefreshVectorStats" xml:space="preserve">
+    <value>Actualizar estadísticas de vectores</value>
+  </data>
+  <data name="VectorCoverage" xml:space="preserve">
+    <value>Fragmentos indexados</value>
+  </data>
+  <data name="TokenLabTitle" xml:space="preserve">
+    <value>Laboratorio de tokens</value>
+  </data>
+  <data name="TokenOffline" xml:space="preserve">
+    <value>Sin conexión</value>
+  </data>
+  <data name="TokenInput" xml:space="preserve">
+    <value>Texto para analizar</value>
+  </data>
+  <data name="TokenExample" xml:space="preserve">
+    <value>Otro ejemplo</value>
+  </data>
+  <data name="TokenSplit" xml:space="preserve">
+    <value>Dividir texto</value>
+  </data>
+  <data name="TokenTotal" xml:space="preserve">
+    <value>Tokens</value>
+  </data>
+  <data name="TokenCharacters" xml:space="preserve">
+    <value>Caracteres</value>
+  </data>
+  <data name="TokenBytes" xml:space="preserve">
+    <value>Bytes UTF-8</value>
+  </data>
+  <data name="TokenPick" xml:space="preserve">
+    <value>Elige un token</value>
+  </data>
+  <data name="TokenMore" xml:space="preserve">
+    <value>Ver más tokens</value>
+  </data>
+  <data name="TokenExact" xml:space="preserve">
+    <value>El texto decodificado coincide con el original.</value>
+  </data>
+  <data name="TokenDifferent" xml:space="preserve">
+    <value>El texto decodificado difiere del original.</value>
+  </data>
+  <data name="TokenBoundary" xml:space="preserve">
+    <value>Marcador añadido</value>
+  </data>
+  <data name="TokenRange" xml:space="preserve">
+    <value>Intervalo de caracteres</value>
+  </data>
+  <data name="TokenFootnote" xml:space="preserve">
+    <value>Los campos grises son marcadores. El recuento usa el tokenizador Unigram integrado. El modelo de chat puede dividir el texto de otra forma.</value>
+  </data>
+  <data name="TokenInputUnsupported" xml:space="preserve">
+    <value>Prueba con un texto más corto sin caracteres de control.</value>
+  </data>
+  <data name="TokenizerUnavailable" xml:space="preserve">
+    <value>El tokenizador local no está disponible. Comprueba las bibliotecas nativas de la aplicación.</value>
+  </data>
+  <data name="LocalModel" xml:space="preserve">
+    <value>En este dispositivo</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Descargar</value>
+  </data>
+  <data name="LoadModel" xml:space="preserve">
+    <value>Cargar</value>
+  </data>
+  <data name="UnloadModel" xml:space="preserve">
+    <value>Detener</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Cambiar</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Cargando…</value>
+  </data>
+  <data name="LoadingModel" xml:space="preserve">
+    <value>Cargando el modelo…</value>
+  </data>
+  <data name="DownloadingModel" xml:space="preserve">
+    <value>Descarga</value>
+  </data>
+  <data name="RetryDownload" xml:space="preserve">
+    <value>Reintentar</value>
+  </data>
+  <data name="LocalMissing" xml:space="preserve">
+    <value>Descarga el modelo una vez para chatear sin conexión.</value>
+  </data>
+  <data name="LocalStored" xml:space="preserve">
+    <value>Modelo listo para cargar.</value>
+  </data>
+  <data name="LocalRunning" xml:space="preserve">
+    <value>El modelo se ejecuta en este dispositivo.</value>
+  </data>
+  <data name="LocalModelError" xml:space="preserve">
+    <value>Comprueba los archivos del modelo o vuelve a intentarlo.</value>
+  </data>
+  <data name="ModelMemory" xml:space="preserve">
+    <value>RAM necesaria</value>
+  </data>
+  <data name="MemoryWarning" xml:space="preserve">
+    <value>El dispositivo tiene menos RAM</value>
+  </data>
+  <data name="DownloadModel" xml:space="preserve">
+    <value>Descargar modelo</value>
+  </data>
+  <data name="GoBack" xml:space="preserve">
+    <value>Volver</value>
+  </data>
+  <data name="StartConversation" xml:space="preserve">
+    <value>Inicia una conversación</value>
+  </data>
+  <data name="ChooseChatModel" xml:space="preserve">
+    <value>Elige un modelo local o conecta una API.</value>
+  </data>
+  <data name="WriteMessageBelow" xml:space="preserve">
+    <value>El modelo está listo. Escribe un mensaje abajo.</value>
+  </data>
+  <data name="ApiProfiles" xml:space="preserve">
+    <value>Perfiles de API</value>
+  </data>
+  <data name="LabIntro" xml:space="preserve">
+    <value>Explora los tokens de una frase sin cuenta ni descarga de modelos.</value>
+  </data>
+  <data name="LabLaunch" xml:space="preserve">
+    <value>Explorar tokens</value>
+  </data>
+  <data name="Tools" xml:space="preserve">
+    <value>Herramientas</value>
+  </data>
+  <data name="ModelSettings" xml:space="preserve">
+    <value>Ajustes del modelo</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>Tema claro</value>
+  </data>
+  <data name="RAGDocuments" xml:space="preserve">
+    <value>Documentos</value>
+  </data>
+  <data name="DebugDiagnostics" xml:space="preserve">
+    <value>Diagnóstico</value>
+  </data>
+  <data name="ExportChat" xml:space="preserve">
+    <value>Exportar chat</value>
+  </data>
+  <data name="LocalHistory" xml:space="preserve">
+    <value>El historial se guarda en este dispositivo.</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="ChooseImage" xml:space="preserve">
+    <value>Elegir imagen</value>
+  </data>
+  <data name="AttachedImage" xml:space="preserve">
+    <value>Imagen adjunta</value>
+  </data>
+  <data name="ImageLimit" xml:space="preserve">
+    <value>Elige una imagen de hasta 5 MB.</value>
+  </data>
+  <data name="ImageReadFailed" xml:space="preserve">
+    <value>No se pudo leer la imagen.</value>
+  </data>
+  <data name="ImageUnsupported" xml:space="preserve">
+    <value>El modelo no acepta imágenes. Quita la imagen o cambia de modelo.</value>
+  </data>
+  <data name="MessageLimit" xml:space="preserve">
+    <value>Limita el mensaje a {0} caracteres.</value>
+  </data>
+  <data name="RemoveMessagePrompt" xml:space="preserve">
+    <value>¿Eliminar este mensaje del chat?</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>No se pudo copiar el texto.</value>
+  </data>
+  <data name="PageUnavailable" xml:space="preserve">
+    <value>No se pudo abrir la página.</value>
+  </data>
+  <data name="ProfileUnavailable" xml:space="preserve">
+    <value>Revisa los ajustes del modelo e inténtalo de nuevo.</value>
+  </data>
+  <data name="MessageChanged" xml:space="preserve">
+    <value>El mensaje cambió. Se volvió a cargar el chat.</value>
+  </data>
+  <data name="ReplyMissing" xml:space="preserve">
+    <value>El modelo no devolvió texto.</value>
+  </data>
+  <data name="MessageInterrupted" xml:space="preserve">
+    <value>Se interrumpió el envío. Revisa el chat antes de volver a intentarlo.</value>
+  </data>
+  <data name="AIModelConfiguration" xml:space="preserve">
+    <value>Perfiles de API</value>
+  </data>
+  <data name="Streaming" xml:space="preserve">
+    <value>Transmitir respuestas</value>
+  </data>
+  <data name="AvailableModels" xml:space="preserve">
+    <value>Perfiles guardados</value>
+  </data>
+  <data name="NoAIModels" xml:space="preserve">
+    <value>Todavía no hay perfiles</value>
+  </data>
+  <data name="AddFirstModel" xml:space="preserve">
+    <value>Añade un perfil para utilizar tu proveedor.</value>
+  </data>
+  <data name="NewModel" xml:space="preserve">
+    <value>Añadir perfil</value>
+  </data>
+  <data name="EditModel" xml:space="preserve">
+    <value>Editar perfil</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nombre visible</value>
+  </data>
+  <data name="ModelId" xml:space="preserve">
+    <value>ID del modelo</value>
+  </data>
+  <data name="EndpointUrl" xml:space="preserve">
+    <value>URL del servicio</value>
+  </data>
+  <data name="SupportsImages" xml:space="preserve">
+    <value>Imágenes</value>
+  </data>
+  <data name="Test" xml:space="preserve">
+    <value>Probar API</value>
+  </data>
+  <data name="List" xml:space="preserve">
+    <value>Perfiles</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Preferido</value>
+  </data>
+  <data name="FieldRequired" xml:space="preserve">
+    <value>Completa el campo «{0}».</value>
+  </data>
+  <data name="ProfileSaved" xml:space="preserve">
+    <value>Perfil guardado.</value>
+  </data>
+  <data name="ProfileMissing" xml:space="preserve">
+    <value>El perfil ya no existe.</value>
+  </data>
+  <data name="ProfilePending" xml:space="preserve">
+    <value>Vuelve a escribir la clave para terminar.</value>
+  </data>
+  <data name="InvalidEndpoint" xml:space="preserve">
+    <value>Introduce una dirección HTTP o HTTPS completa.</value>
+  </data>
+  <data name="KeepSetting" xml:space="preserve">
+    <value>Déjalo vacío para conservar la clave.</value>
+  </data>
+  <data name="ProfileRemoved" xml:space="preserve">
+    <value>Perfil eliminado.</value>
+  </data>
+  <data name="TestInProgress" xml:space="preserve">
+    <value>Esperando al proveedor…</value>
+  </data>
+  <data name="TestSucceeded" xml:space="preserve">
+    <value>El proveedor respondió.</value>
+  </data>
+  <data name="TestFailed" xml:space="preserve">
+    <value>No se obtuvo una respuesta válida.</value>
+  </data>
+  <data name="ProfileReadFailed" xml:space="preserve">
+    <value>No se pudieron cargar los perfiles. Vuelve a intentarlo.</value>
+  </data>
+  <data name="DeleteProfile" xml:space="preserve">
+    <value>¿Eliminar este perfil?</value>
+  </data>
+  <data name="TextMode" xml:space="preserve">
+    <value>Texto</value>
+  </data>
+  <data name="HybridMode" xml:space="preserve">
+    <value>Híbrido</value>
+  </data>
+  <data name="VectorMode" xml:space="preserve">
+    <value>Vector</value>
+  </data>
+  <data name="LiteralHelp" xml:space="preserve">
+    <value>Busca en todo el historial, incluidos signos y símbolos. Funciona sin conexión y sin descargar un modelo.</value>
+  </data>
+  <data name="Threshold" xml:space="preserve">
+    <value>Umbral de similitud</value>
+  </data>
+  <data name="Limit" xml:space="preserve">
+    <value>Límite</value>
+  </data>
+  <data name="SearchResults" xml:space="preserve">
+    <value>Resultados</value>
+  </data>
+  <data name="NoResults" xml:space="preserve">
+    <value>Sin coincidencias.</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>Buscando…</value>
+  </data>
+  <data name="MatchScore" xml:space="preserve">
+    <value>Puntuación</value>
+  </data>
+  <data name="OpenThread" xml:space="preserve">
+    <value>Abrir chat</value>
+  </data>
+  <data name="MessageCoverage" xml:space="preserve">
+    <value>Mensajes indexados</value>
+  </data>
+  <data name="IndexMessages" xml:space="preserve">
+    <value>Indexar mensajes</value>
+  </data>
+  <data name="SearchUnavailable" xml:space="preserve">
+    <value>La búsqueda falló. Revisa el modelo o busca por texto.</value>
+  </data>
+  <data name="IndexIncomplete" xml:space="preserve">
+    <value>Aún hay mensajes sin indexar.</value>
+  </data>
+  <data name="MemoryChanges" xml:space="preserve">
+    <value>Cambios de IA</value>
+  </data>
+  <data name="MemorySettingsSaved" xml:space="preserve">
+    <value>Ajustes de memoria guardados.</value>
+  </data>
+  <data name="MemoryConflict" xml:space="preserve">
+    <value>La entrada ya existe o ha cambiado. Revisa su valor.</value>
+  </data>
+  <data name="MemoryUnavailable" xml:space="preserve">
+    <value>No se pudo actualizar la memoria. Inténtalo otra vez.</value>
+  </data>
+  <data name="MemoryChanged" xml:space="preserve">
+    <value>Memoria actualizada.</value>
+  </data>
+  <data name="Tags" xml:space="preserve">
+    <value>Etiquetas</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Descartar</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Deshacer</value>
+  </data>
+  <data name="HistoryHeader" xml:space="preserve">
+    <value>Actividad reciente</value>
+  </data>
+  <data name="NoMemoryActivity" xml:space="preserve">
+    <value>Aún no hay cambios de IA.</value>
+  </data>
+  <data name="AnalyzeReplies" xml:space="preserve">
+    <value>Extraer notas de los chats</value>
+  </data>
+  <data name="AutoExecute" xml:space="preserve">
+    <value>Guardar automáticamente</value>
+  </data>
+  <data name="Suggest" xml:space="preserve">
+    <value>Sugerir</value>
+  </data>
+  <data name="AnalysisCost" xml:space="preserve">
+    <value>Tras una respuesta en la nube, la app envía mensajes recientes al proveedor para analizarlos. La solicitud adicional puede tener un coste.</value>
+  </data>
+  <data name="AutoExplanation" xml:space="preserve">
+    <value>Los cambios se aplican al instante. Puedes deshacerlos aquí.</value>
+  </data>
+  <data name="SuggestExplanation" xml:space="preserve">
+    <value>Revisa las sugerencias antes de guardarlas.</value>
+  </data>
+  <data name="AuditSuggested" xml:space="preserve">
+    <value>Sugerido</value>
+  </data>
+  <data name="AuditApplied" xml:space="preserve">
+    <value>Aplicado</value>
+  </data>
+  <data name="AuditUndone" xml:space="preserve">
+    <value>Deshecho</value>
+  </data>
+  <data name="AuditConflict" xml:space="preserve">
+    <value>Conflicto</value>
+  </data>
+  <data name="AuditDismissed" xml:space="preserve">
+    <value>Descartado</value>
+  </data>
+  <data name="AuditSuperseded" xml:space="preserve">
+    <value>Sustituido</value>
+  </data>
+  <data name="CurrentModel" xml:space="preserve">
+    <value>Modelo de chat</value>
+  </data>
+  <data name="NoActiveProfile" xml:space="preserve">
+    <value>No hay ningún modelo activo</value>
+  </data>
+  <data name="LocalEngine" xml:space="preserve">
+    <value>Motor local</value>
+  </data>
+  <data name="SearchModel" xml:space="preserve">
+    <value>Modelo de búsqueda</value>
+  </data>
+  <data name="IndexChange" xml:space="preserve">
+    <value>El cambio requiere un nuevo índice. Las notas y los chats se conservan.</value>
+  </data>
+  <data name="EncoderReady" xml:space="preserve">
+    <value>Modelo listo. Actualiza el índice en Búsqueda y Documentos.</value>
+  </data>
+  <data name="SystemPrompt" xml:space="preserve">
+    <value>Instrucción del sistema</value>
+  </data>
+  <data name="AttachMemory" xml:space="preserve">
+    <value>Incluir memoria en consultas a la nube</value>
+  </data>
+  <data name="LocalSettings" xml:space="preserve">
+    <value>Generación local</value>
+  </data>
+  <data name="Temperature" xml:space="preserve">
+    <value>Temperatura</value>
+  </data>
+  <data name="ReplyLimit" xml:space="preserve">
+    <value>Longitud en tokens</value>
+  </data>
+  <data name="RepeatPenalty" xml:space="preserve">
+    <value>Penalización por repetición</value>
+  </data>
+  <data name="TextSize" xml:space="preserve">
+    <value>Tamaño del texto</value>
+  </data>
+  <data name="ResetForm" xml:space="preserve">
+    <value>Restablecer</value>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Ajustes guardados.</value>
+  </data>
+  <data name="PreparingModel" xml:space="preserve">
+    <value>Preparando modelo</value>
+  </data>
+  <data name="StopReply" xml:space="preserve">
+    <value>Detener respuesta</value>
+  </data>
+  <data name="GGUFModels" xml:space="preserve">
+    <value>Modelos GGUF</value>
+  </data>
+  <data name="DeleteModel" xml:space="preserve">
+    <value>Eliminar este modelo</value>
+  </data>
+  <data name="ChooseDevice" xml:space="preserve">
+    <value>Elige un modelo aquí. La descarga se inicia por separado en el chat.</value>
+  </data>
+  <data name="Chosen" xml:space="preserve">
+    <value>Elegido</value>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Elegir</value>
+  </data>
+  <data name="SourceLibrary" xml:space="preserve">
+    <value>Tus fuentes</value>
+  </data>
+  <data name="LocalFiles" xml:space="preserve">
+    <value>Añade PDF, DOCX, Markdown, CSV o texto. La búsqueda se hace en este dispositivo.</value>
+  </data>
+  <data name="AddDocuments" xml:space="preserve">
+    <value>Añadir archivos</value>
+  </data>
+  <data name="PasteNote" xml:space="preserve">
+    <value>Pegar texto</value>
+  </data>
+  <data name="DocumentTitle" xml:space="preserve">
+    <value>Título</value>
+  </data>
+  <data name="DocumentBody" xml:space="preserve">
+    <value>Contenido</value>
+  </data>
+  <data name="DocumentSaved" xml:space="preserve">
+    <value>Documento guardado.</value>
+  </data>
+  <data name="ReadFailed" xml:space="preserve">
+    <value>Error de lectura</value>
+  </data>
+  <data name="Added" xml:space="preserve">
+    <value>Añadidos</value>
+  </data>
+  <data name="FindPassages" xml:space="preserve">
+    <value>Buscar un fragmento</value>
+  </data>
+  <data name="Passage" xml:space="preserve">
+    <value>Fragmento</value>
+  </data>
+  <data name="NoPassages" xml:space="preserve">
+    <value>Sin fragmentos coincidentes.</value>
+  </data>
+  <data name="NoDocuments" xml:space="preserve">
+    <value>La biblioteca está vacía.</value>
+  </data>
+  <data name="DeleteDocument" xml:space="preserve">
+    <value>¿Eliminar documento?</value>
+  </data>
+  <data name="GenerateEmbeddings" xml:space="preserve">
+    <value>Indexar fragmentos</value>
+  </data>
+  <data name="Stopped" xml:space="preserve">
+    <value>Operación detenida. Se conservan las entradas guardadas.</value>
+  </data>
+  <data name="DocumentFailure" xml:space="preserve">
+    <value>Operación fallida. Comprueba el documento o el modelo.</value>
+  </data>
+  <data name="SearchInMemory" xml:space="preserve">
+    <value>Buscar en la memoria</value>
+  </data>
+  <data name="LegacyEncoding" xml:space="preserve">
+    <value>Algunos archivos no son UTF-8. ¿Leer los TXT y CSV pendientes con Windows-1250?</value>
   </data>
 </root>

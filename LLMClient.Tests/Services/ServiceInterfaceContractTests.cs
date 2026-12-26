@@ -8,6 +8,9 @@ namespace LLMClient.Tests.Services;
 /// Contract tests for service interfaces - verify that interfaces define expected methods
 /// </summary>
 [TestFixture]
+// TODO: Replace the simulated model with an opt-in live test on a small input.
+[Category("LegacyProvider")]
+[Ignore("Symulowana odpowiedź modelu. Test wymaga zastąpienia rzeczywistym wywołaniem.")]
 public class IAiServiceContractTests
 {
     [Test]

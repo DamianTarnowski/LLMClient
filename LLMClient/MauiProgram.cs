@@ -67,11 +67,11 @@ namespace LLMClient
             });
 
 #if WINDOWS
-            // LlamaSharp only supported on Windows - no Android native libraries available
+            // The Windows and Android builds share the chat settings.
             builder.Services.AddSingleton<LlamaSharpLocalModelService>(provider =>
             {
                 var llamaLogger = provider.GetRequiredService<ILogger<LlamaSharpLocalModelService>>();
-                return new LlamaSharpLocalModelService(llamaLogger);
+                return new LlamaSharpLocalModelService(llamaLogger, provider.GetRequiredService<DatabaseService>());
             });
 
             // Switchable service to allow runtime engine switching (Windows only)
@@ -97,7 +97,7 @@ namespace LLMClient
             builder.Services.AddSingleton<LlamaSharpLocalModelService>(provider =>
             {
                 var llamaLogger = provider.GetRequiredService<ILogger<LlamaSharpLocalModelService>>();
-                return new LlamaSharpLocalModelService(llamaLogger);
+                return new LlamaSharpLocalModelService(llamaLogger, provider.GetRequiredService<DatabaseService>());
             });
 
             // MediaPipe GenAI for Gemma models (Google AI Edge)
@@ -190,12 +190,9 @@ namespace LLMClient
             });
             
             // Rejestracja serwisu wydobywania pamięci
-            builder.Services.AddSingleton<IMemoryExtractionService>(provider =>
-            {
-                var memoryService = provider.GetRequiredService<IMemoryService>();
-                var aiService = provider.GetRequiredService<IAiService>();
-                return new MemoryExtractionService(memoryService, aiService);
-            });
+            builder.Services.AddSingleton(provider =>
+                provider.GetRequiredService<DatabaseService>().MemoryChanges);
+            builder.Services.AddSingleton<IMemoryExtractionService, MemoryExtractionService>();
             // Rejestracja ApiEmbeddingService jako alternatywa dla lokalnych embeddingów
             builder.Services.AddSingleton<ApiEmbeddingService>();
             
@@ -224,49 +221,21 @@ namespace LLMClient
             });
 
             // Rejestracja ViewModels
-            builder.Services.AddTransient<MainPageViewModel>(provider =>
-            {
-                var aiService = provider.GetRequiredService<IAiService>();
-                var databaseService = provider.GetRequiredService<DatabaseService>();
-                var streamingBatchService = provider.GetRequiredService<IStreamingBatchService>();
-                var errorHandlingService = provider.GetRequiredService<IErrorHandlingService>();
-                var searchService = provider.GetRequiredService<ISearchService>();
-                var exportService = provider.GetRequiredService<IExportService>();
-                var embeddingService = provider.GetRequiredService<IEmbeddingService>();
-                var localizationService = provider.GetRequiredService<ILocalizationService>();
-                var localModelService = provider.GetRequiredService<ILocalModelService>();
-                var memoryExtractionService = provider.GetService<IMemoryExtractionService>();
-                
-                return new MainPageViewModel(aiService, databaseService, streamingBatchService, errorHandlingService, searchService, exportService, embeddingService, localizationService, localModelService, memoryExtractionService);
-            });
+            builder.Services.AddSingleton<MainPageViewModel>();
             builder.Services.AddTransient<ModelConfigurationViewModel>();
-            builder.Services.AddTransient<SemanticSearchViewModel>(provider =>
-            {
-                var database = provider.GetRequiredService<DatabaseService>();
-                var embedding = provider.GetService<IEmbeddingService>();
-                var errorHandling = provider.GetRequiredService<IErrorHandlingService>();
-                var embeddingPipeline = provider.GetRequiredService<IEmbeddingPipelineService>();
-                var logger = provider.GetRequiredService<ILogger<SemanticSearchViewModel>>();
-                return new SemanticSearchViewModel(database, embedding, errorHandling, embeddingPipeline, logger);
-            });
+            builder.Services.AddTransient<SemanticSearchViewModel>();
             
             // Rejestracja MemoryPageViewModel
             builder.Services.AddTransient<MemoryPageViewModel>();
             
             // Rejestracja LocalModelStatusViewModel
-            builder.Services.AddTransient<LocalModelStatusViewModel>();
+            builder.Services.AddSingleton<LocalModelStatusViewModel>();
             
             // Rejestracja ModelSettingsViewModel
             builder.Services.AddTransient<ModelSettingsViewModel>();
             
             // Rejestracja RagViewModel
-            builder.Services.AddTransient<RagViewModel>(provider =>
-            {
-                var ragService = provider.GetRequiredService<IRagService>();
-                var ingestionService = provider.GetRequiredService<IIngestionService>();
-                var embeddingService = provider.GetService<IEmbeddingService>();
-                return new RagViewModel(ragService, ingestionService, embeddingService);
-            });
+            builder.Services.AddTransient<RagViewModel>();
             
             // Rejestracja DocumentAnalysisViewModel
             builder.Services.AddTransient<DocumentAnalysisViewModel>(provider =>
@@ -276,6 +245,7 @@ namespace LLMClient
             });
 
             // Rejestracja Pages
+            builder.Services.AddTransient<LLMClient.Views.TokenLabPage>();
             builder.Services.AddTransient<MainPage>();
             builder.Services.AddTransient<ModelConfigurationPage>();
             builder.Services.AddTransient<SemanticSearchPage>();

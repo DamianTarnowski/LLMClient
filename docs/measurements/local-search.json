@@ -1,0 +1,93 @@
+{
+  "captured": "2026-12-26",
+  "runtime": "Linux x86_64, .NET 11, ONNX Runtime 1.23.2 CPU",
+  "tool": "tools/Embeddings.Check",
+  "method": "One process per encoder. Rows follow questions, columns follow documents. Scores are dot products of normalized vectors, rounded to four decimal places.",
+  "questions": [
+    "Jak wypożyczyć rower?",
+    "O której jedzie pociąg do Warszawy?",
+    "What time does the library close?"
+  ],
+  "documents": [
+    "Rower można zarezerwować w wypożyczalni, wybrać termin i wpłacić kaucję.",
+    "Pociąg z Łodzi do Warszawy odjeżdża z peronu drugiego o godzinie siódmej.",
+    "The library closes at nine in the evening, except on Sundays."
+  ],
+  "models": [
+    {
+      "model": "embeddinggemma-300m-q4",
+      "file_bytes": 217568394,
+      "scores": [
+        [
+          0.7131,
+          0.3065,
+          0.1364
+        ],
+        [
+          0.236,
+          0.6167,
+          0.0513
+        ],
+        [
+          0.1521,
+          0.2003,
+          0.6989
+        ]
+      ],
+      "version": "embeddinggemma-300m-q4:5090578d9565:native-v2",
+      "archive_check": true,
+      "peak_working_set_mib": 561,
+      "dimensions": 768
+    },
+    {
+      "model": "embeddinggemma-300m",
+      "file_bytes": 1255324332,
+      "scores": [
+        [
+          0.6838,
+          0.2585,
+          0.1187
+        ],
+        [
+          0.214,
+          0.6272,
+          0.0476
+        ],
+        [
+          0.1374,
+          0.179,
+          0.6847
+        ]
+      ],
+      "version": "embeddinggemma-300m:5090578d9565:native-v2",
+      "archive_check": true,
+      "peak_working_set_mib": 876,
+      "dimensions": 768
+    },
+    {
+      "model": "intfloat-e5-large-multilingual-v1",
+      "file_bytes": 2252991838,
+      "scores": [
+        [
+          0.8752,
+          0.7388,
+          0.672
+        ],
+        [
+          0.7558,
+          0.8813,
+          0.6862
+        ],
+        [
+          0.7217,
+          0.7319,
+          0.8571
+        ]
+      ],
+      "version": "intfloat-e5-large-multilingual-v1:3d7cfbdacd47:native-v2",
+      "archive_check": true,
+      "peak_working_set_mib": 1566,
+      "dimensions": 1024
+    }
+  ]
+}

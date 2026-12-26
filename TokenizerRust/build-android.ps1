@@ -83,16 +83,21 @@ try {
     $targetDirectory = Join-Path $PSScriptRoot 'target'
     $archive = Resolve-RequiredFile $archive
     $architectures = if ($Abi -eq 'all') { $targets.Keys } else { $Abi.ToLowerInvariant() }
-    $androidRuntime = $null
-    if ($architectures -contains 'arm64-v8a') {
-        $androidRuntime = Resolve-RequiredFile (Join-Path $toolchain 'sysroot/usr/lib/aarch64-linux-android/libc++_shared.so')
-    }
     # Validate all requested targets before starting a potentially long build.
     $plans = foreach ($arch in $architectures) {
         $target = $targets[$arch]
         $prefix = if ($arch -eq 'armeabi-v7a') { 'armv7a-linux-androideabi' } else { $target }
         $cc = Resolve-RequiredFile (Join-Path $bin "$prefix$api-clang$wrapper")
         $cxx = Resolve-RequiredFile (Join-Path $bin "$prefix$api-clang++$wrapper")
+        # The NDK sysroot and Rust use different names for 32-bit ARM.
+        $runtimeTarget = if ($arch -eq 'armeabi-v7a') { 'arm-linux-androideabi' } else { $target }
+        $runtime = Resolve-RequiredFile (Join-Path $toolchain "sysroot/usr/lib/$runtimeTarget/libc++_shared.so")
+        $folder = Join-Path $PSScriptRoot "../LLMClient/Platforms/Android/libs/$arch"
+        $destination = Join-Path $folder 'libc++_shared.so'
+        if ((Test-Path -LiteralPath $destination) -and
+            (Get-FileHash -LiteralPath $destination).Hash -ne (Get-FileHash -LiteralPath $runtime).Hash) {
+            throw "Existing C++ runtime for $arch differs from the selected NDK. Check $destination before rebuilding."
+        }
         $libs = & $rustc --print target-libdir --target $target
         if ($LASTEXITCODE -ne 0 -or -not $libs -or
             -not (Test-Path -LiteralPath $libs -PathType Container) -or
@@ -100,20 +105,20 @@ try {
             throw "Install the Rust target first: rustup target add $target"
         }
         Write-Host "Ready: $arch  $target  API $api"
-        [PSCustomObject]@{ Abi = $arch; Target = $target; CC = $cc; CXX = $cxx }
+        [PSCustomObject]@{
+            Abi = $arch; Target = $target; CC = $cc; CXX = $cxx
+            Runtime = $runtime; Destination = $destination
+        }
     }
     if ($CheckOnly) { return }
-    foreach ($plan in $plans) { Invoke-TokenizerBuild $plan }
-
-    if ($androidRuntime) {
-        # The MAUI project includes this additional file for the ARM64 model backend.
-        $folder = Join-Path $PSScriptRoot '../LLMClient/Platforms/Android/libs/arm64-v8a'
-        $library = Join-Path $folder 'libc++_shared.so'
-        if (-not (Test-Path -LiteralPath $library)) {
-            [void][IO.Directory]::CreateDirectory($folder)
-            [IO.File]::Copy($androidRuntime, $library, $false)
-        } elseif ((Get-FileHash -LiteralPath $library).Hash -ne (Get-FileHash -LiteralPath $androidRuntime).Hash) {
-            Write-Warning 'An existing ARM64 C++ runtime differs from this NDK. Kept the existing file.'
+    foreach ($plan in $plans) {
+        Invoke-TokenizerBuild $plan
+        if (-not (Test-Path -LiteralPath $plan.Destination)) {
+            [void][IO.Directory]::CreateDirectory((Split-Path -Parent $plan.Destination))
+            [IO.File]::Copy($plan.Runtime, $plan.Destination, $false)
+        }
+        if ((Get-FileHash -LiteralPath $plan.Destination).Hash -ne (Get-FileHash -LiteralPath $plan.Runtime).Hash) {
+            throw "C++ runtime verification failed for $($plan.Abi)."
         }
     }
 } finally {

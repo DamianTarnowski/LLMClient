@@ -10,6 +10,7 @@ namespace LLMClient.Tests.Integration;
 /// </summary>
 [TestFixture]
 [Category("Integration")]
+[Category("Live")]
 public class OpenRouterAdvancedTests
 {
     private HttpClient _httpClient = null!;
@@ -17,6 +18,8 @@ public class OpenRouterAdvancedTests
     [OneTimeSetUp]
     public void OneTimeSetup()
     {
+        if (Environment.GetEnvironmentVariable("RUN_LIVE_TESTS") != "1")
+            Assert.Ignore("Test integracji z dostawcą wymaga RUN_LIVE_TESTS=1.");
         var apiKey = ApiKeyHelper.GetOpenRouterApiKey();
         
         _httpClient = new HttpClient
@@ -215,8 +218,16 @@ public class OpenRouterAdvancedTests
 
 [TestFixture]
 [Category("Integration")]
+[Category("Live")]
 public class ApiKeyHelperTests
 {
+    [OneTimeSetUp]
+    public void RequireExplicitOptIn()
+    {
+        if (Environment.GetEnvironmentVariable("RUN_LIVE_TESTS") != "1")
+            Assert.Ignore("Test integracji z dostawcą wymaga RUN_LIVE_TESTS=1.");
+    }
+
     [Test]
     public void ApiKeyHelper_HasOpenRouterApiKey_ReturnsBoolean()
     {

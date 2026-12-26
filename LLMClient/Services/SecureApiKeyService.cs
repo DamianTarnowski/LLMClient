@@ -56,7 +56,7 @@ namespace LLMClient.Services
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Error deleting API key for model {modelId}: {ex.Message}");
+                throw new InvalidOperationException("The saved device setting could not be removed.", ex);
             }
         }
 
@@ -69,7 +69,7 @@ namespace LLMClient.Services
         /// <summary>
         /// Migruje API keys z SQLite do SecureStorage
         /// </summary>
-        public async Task MigrateApiKeysFromDatabase(List<LLMClient.Models.AiModel> models)
+        public async Task MigrateApiKeysFromDatabase(List<AiModel> models)
         {
             foreach (var model in models)
             {

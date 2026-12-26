@@ -17,7 +17,8 @@ public class TranslateExtension : IMarkupExtension<BindingBase>
         {
             Mode = BindingMode.OneWay,
             Path = $"[{Key}]",
-            Source = Application.Current?.Handler?.MauiContext?.Services.GetService<ILocalizationService>()
+            Source = (Application.Current?.Handler?.MauiContext?.Services ??
+                IPlatformApplication.Current?.Services)?.GetService<ILocalizationService>()
         };
     }
 

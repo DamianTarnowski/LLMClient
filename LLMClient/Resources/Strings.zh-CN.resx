@@ -186,7 +186,7 @@
     <value>选择模型</value>
   </data>
   <data name="SelectAPIModel" xml:space="preserve">
-    <value>选择API模型</value>
+    <value>选择 API 模型</value>
   </data>
   <data name="DeleteConversation" xml:space="preserve">
     <value>删除对话</value>
@@ -289,5 +289,527 @@
   </data>
   <data name="HelpVersion" xml:space="preserve">
     <value>LLMClient v1.0 - 您的私人AI伙伴</value>
+  </data>
+  <data name="HistoryOpening" xml:space="preserve">
+    <value>正在打开对话…</value>
+  </data>
+  <data name="HistoryUnavailable" xml:space="preserve">
+    <value>无法打开对话记录</value>
+  </data>
+  <data name="HistoryRecovery" xml:space="preserve">
+    <value>请检查设备存储空间的访问权限，然后重试。启动失败不会删除你的对话。</value>
+  </data>
+  <data name="HistoryRetry" xml:space="preserve">
+    <value>重试</value>
+  </data>
+  <data name="SearchAuthorUser" xml:space="preserve">
+    <value>你</value>
+  </data>
+  <data name="SearchAuthorAssistant" xml:space="preserve">
+    <value>助手</value>
+  </data>
+  <data name="RefreshVectorStats" xml:space="preserve">
+    <value>刷新向量统计</value>
+  </data>
+  <data name="VectorCoverage" xml:space="preserve">
+    <value>已索引片段</value>
+  </data>
+  <data name="TokenLabTitle" xml:space="preserve">
+    <value>词元实验室</value>
+  </data>
+  <data name="TokenOffline" xml:space="preserve">
+    <value>离线</value>
+  </data>
+  <data name="TokenInput" xml:space="preserve">
+    <value>待分析文本</value>
+  </data>
+  <data name="TokenExample" xml:space="preserve">
+    <value>下一个示例</value>
+  </data>
+  <data name="TokenSplit" xml:space="preserve">
+    <value>拆分文本</value>
+  </data>
+  <data name="TokenTotal" xml:space="preserve">
+    <value>词元</value>
+  </data>
+  <data name="TokenCharacters" xml:space="preserve">
+    <value>字符</value>
+  </data>
+  <data name="TokenBytes" xml:space="preserve">
+    <value>UTF-8 字节</value>
+  </data>
+  <data name="TokenPick" xml:space="preserve">
+    <value>选择一个词元</value>
+  </data>
+  <data name="TokenMore" xml:space="preserve">
+    <value>显示更多词元</value>
+  </data>
+  <data name="TokenExact" xml:space="preserve">
+    <value>解码文本与原文相同。</value>
+  </data>
+  <data name="TokenDifferent" xml:space="preserve">
+    <value>解码文本与原文不同。</value>
+  </data>
+  <data name="TokenBoundary" xml:space="preserve">
+    <value>附加标记</value>
+  </data>
+  <data name="TokenRange" xml:space="preserve">
+    <value>字符范围</value>
+  </data>
+  <data name="TokenFootnote" xml:space="preserve">
+    <value>灰色块表示标记。计数采用内置的 Unigram 分词器，聊天模型的分词结果可能不同。</value>
+  </data>
+  <data name="TokenInputUnsupported" xml:space="preserve">
+    <value>请尝试不含控制字符的短文本。</value>
+  </data>
+  <data name="TokenizerUnavailable" xml:space="preserve">
+    <value>本地分词器不可用。请检查应用的原生库。</value>
+  </data>
+  <data name="LocalModel" xml:space="preserve">
+    <value>在此设备上</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="LoadModel" xml:space="preserve">
+    <value>加载</value>
+  </data>
+  <data name="UnloadModel" xml:space="preserve">
+    <value>卸载</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>更改</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>加载中…</value>
+  </data>
+  <data name="LoadingModel" xml:space="preserve">
+    <value>正在加载模型…</value>
+  </data>
+  <data name="DownloadingModel" xml:space="preserve">
+    <value>下载中</value>
+  </data>
+  <data name="RetryDownload" xml:space="preserve">
+    <value>重试</value>
+  </data>
+  <data name="LocalMissing" xml:space="preserve">
+    <value>下载一次模型即可离线聊天。</value>
+  </data>
+  <data name="LocalStored" xml:space="preserve">
+    <value>模型已就绪，可以加载。</value>
+  </data>
+  <data name="LocalRunning" xml:space="preserve">
+    <value>模型正在此设备上运行。</value>
+  </data>
+  <data name="LocalModelError" xml:space="preserve">
+    <value>请检查模型文件或重试。</value>
+  </data>
+  <data name="ModelMemory" xml:space="preserve">
+    <value>所需内存</value>
+  </data>
+  <data name="MemoryWarning" xml:space="preserve">
+    <value>此设备内存不足</value>
+  </data>
+  <data name="DownloadModel" xml:space="preserve">
+    <value>下载模型</value>
+  </data>
+  <data name="GoBack" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="StartConversation" xml:space="preserve">
+    <value>开始对话</value>
+  </data>
+  <data name="ChooseChatModel" xml:space="preserve">
+    <value>请选择设备上的模型或连接 API。</value>
+  </data>
+  <data name="WriteMessageBelow" xml:space="preserve">
+    <value>模型已就绪。请在下方输入消息。</value>
+  </data>
+  <data name="ApiProfiles" xml:space="preserve">
+    <value>API 配置</value>
+  </data>
+  <data name="LabIntro" xml:space="preserve">
+    <value>无需账户或下载模型，查看句子如何拆分为词元。</value>
+  </data>
+  <data name="LabLaunch" xml:space="preserve">
+    <value>查看词元</value>
+  </data>
+  <data name="Tools" xml:space="preserve">
+    <value>工具</value>
+  </data>
+  <data name="ModelSettings" xml:space="preserve">
+    <value>模型设置</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>浅色主题</value>
+  </data>
+  <data name="RAGDocuments" xml:space="preserve">
+    <value>文档</value>
+  </data>
+  <data name="DebugDiagnostics" xml:space="preserve">
+    <value>诊断</value>
+  </data>
+  <data name="ExportChat" xml:space="preserve">
+    <value>导出对话</value>
+  </data>
+  <data name="LocalHistory" xml:space="preserve">
+    <value>对话历史保存在此设备上。</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="ChooseImage" xml:space="preserve">
+    <value>选择图片</value>
+  </data>
+  <data name="AttachedImage" xml:space="preserve">
+    <value>已附加图片</value>
+  </data>
+  <data name="ImageLimit" xml:space="preserve">
+    <value>请选择不超过 5 MB 的图片。</value>
+  </data>
+  <data name="ImageReadFailed" xml:space="preserve">
+    <value>无法读取图片。</value>
+  </data>
+  <data name="ImageUnsupported" xml:space="preserve">
+    <value>此模型不支持图片。请删除图片或切换模型。</value>
+  </data>
+  <data name="MessageLimit" xml:space="preserve">
+    <value>请将消息限制在 {0} 个字符内。</value>
+  </data>
+  <data name="RemoveMessagePrompt" xml:space="preserve">
+    <value>从对话中删除此消息？</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>无法复制文本。</value>
+  </data>
+  <data name="PageUnavailable" xml:space="preserve">
+    <value>无法打开此页面。</value>
+  </data>
+  <data name="ProfileUnavailable" xml:space="preserve">
+    <value>请检查模型设置后重试。</value>
+  </data>
+  <data name="MessageChanged" xml:space="preserve">
+    <value>消息已更改。对话已重新加载。</value>
+  </data>
+  <data name="ReplyMissing" xml:space="preserve">
+    <value>模型未返回文本。</value>
+  </data>
+  <data name="MessageInterrupted" xml:space="preserve">
+    <value>发送中断。请先查看对话再重试。</value>
+  </data>
+  <data name="AIModelConfiguration" xml:space="preserve">
+    <value>API 配置</value>
+  </data>
+  <data name="Streaming" xml:space="preserve">
+    <value>流式回复</value>
+  </data>
+  <data name="AvailableModels" xml:space="preserve">
+    <value>已保存的配置</value>
+  </data>
+  <data name="NoAIModels" xml:space="preserve">
+    <value>还没有 API 配置</value>
+  </data>
+  <data name="AddFirstModel" xml:space="preserve">
+    <value>添加配置以使用服务提供商。</value>
+  </data>
+  <data name="NewModel" xml:space="preserve">
+    <value>添加配置</value>
+  </data>
+  <data name="EditModel" xml:space="preserve">
+    <value>编辑配置</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>显示名称</value>
+  </data>
+  <data name="ModelId" xml:space="preserve">
+    <value>模型 ID</value>
+  </data>
+  <data name="EndpointUrl" xml:space="preserve">
+    <value>服务地址</value>
+  </data>
+  <data name="SupportsImages" xml:space="preserve">
+    <value>图片</value>
+  </data>
+  <data name="Test" xml:space="preserve">
+    <value>测试 API</value>
+  </data>
+  <data name="List" xml:space="preserve">
+    <value>配置</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>首选</value>
+  </data>
+  <data name="FieldRequired" xml:space="preserve">
+    <value>请填写“{0}”。</value>
+  </data>
+  <data name="ProfileSaved" xml:space="preserve">
+    <value>配置已保存。</value>
+  </data>
+  <data name="ProfileMissing" xml:space="preserve">
+    <value>该配置已不存在。</value>
+  </data>
+  <data name="ProfilePending" xml:space="preserve">
+    <value>请重新输入密钥以完成保存。</value>
+  </data>
+  <data name="InvalidEndpoint" xml:space="preserve">
+    <value>请输入完整的 HTTP 或 HTTPS 地址。</value>
+  </data>
+  <data name="KeepSetting" xml:space="preserve">
+    <value>留空以保留原密钥。</value>
+  </data>
+  <data name="ProfileRemoved" xml:space="preserve">
+    <value>配置已删除。</value>
+  </data>
+  <data name="TestInProgress" xml:space="preserve">
+    <value>正在等待服务商响应…</value>
+  </data>
+  <data name="TestSucceeded" xml:space="preserve">
+    <value>服务商已响应。</value>
+  </data>
+  <data name="TestFailed" xml:space="preserve">
+    <value>未收到有效响应。</value>
+  </data>
+  <data name="ProfileReadFailed" xml:space="preserve">
+    <value>无法加载配置。请重试。</value>
+  </data>
+  <data name="DeleteProfile" xml:space="preserve">
+    <value>删除此配置？</value>
+  </data>
+  <data name="TextMode" xml:space="preserve">
+    <value>文本</value>
+  </data>
+  <data name="HybridMode" xml:space="preserve">
+    <value>混合</value>
+  </data>
+  <data name="VectorMode" xml:space="preserve">
+    <value>向量</value>
+  </data>
+  <data name="LiteralHelp" xml:space="preserve">
+    <value>搜索所有历史消息，包括标点符号。无需下载模型，可离线使用。</value>
+  </data>
+  <data name="Threshold" xml:space="preserve">
+    <value>相似度阈值</value>
+  </data>
+  <data name="Limit" xml:space="preserve">
+    <value>上限</value>
+  </data>
+  <data name="SearchResults" xml:space="preserve">
+    <value>结果</value>
+  </data>
+  <data name="NoResults" xml:space="preserve">
+    <value>没有匹配项。</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>搜索中…</value>
+  </data>
+  <data name="MatchScore" xml:space="preserve">
+    <value>分数</value>
+  </data>
+  <data name="OpenThread" xml:space="preserve">
+    <value>打开对话</value>
+  </data>
+  <data name="MessageCoverage" xml:space="preserve">
+    <value>已索引消息</value>
+  </data>
+  <data name="IndexMessages" xml:space="preserve">
+    <value>建立消息索引</value>
+  </data>
+  <data name="SearchUnavailable" xml:space="preserve">
+    <value>搜索失败。请检查模型或使用文本搜索。</value>
+  </data>
+  <data name="IndexIncomplete" xml:space="preserve">
+    <value>部分消息尚未建立索引。</value>
+  </data>
+  <data name="MemoryChanges" xml:space="preserve">
+    <value>AI 更改</value>
+  </data>
+  <data name="MemorySettingsSaved" xml:space="preserve">
+    <value>内存设置已保存。</value>
+  </data>
+  <data name="MemoryConflict" xml:space="preserve">
+    <value>条目已存在或已更改。请检查当前值。</value>
+  </data>
+  <data name="MemoryUnavailable" xml:space="preserve">
+    <value>无法更新内存。请重试。</value>
+  </data>
+  <data name="MemoryChanged" xml:space="preserve">
+    <value>内存已更新。</value>
+  </data>
+  <data name="Tags" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>拒绝</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>撤销</value>
+  </data>
+  <data name="HistoryHeader" xml:space="preserve">
+    <value>最近操作</value>
+  </data>
+  <data name="NoMemoryActivity" xml:space="preserve">
+    <value>尚无 AI 更改。</value>
+  </data>
+  <data name="AnalyzeReplies" xml:space="preserve">
+    <value>从对话中提取笔记</value>
+  </data>
+  <data name="AutoExecute" xml:space="preserve">
+    <value>自动保存</value>
+  </data>
+  <data name="Suggest" xml:space="preserve">
+    <value>建议</value>
+  </data>
+  <data name="AnalysisCost" xml:space="preserve">
+    <value>收到云端回复后，应用会将最近的消息发送给服务商进行分析。此额外请求可能会收费。</value>
+  </data>
+  <data name="AutoExplanation" xml:space="preserve">
+    <value>更改立即生效。可在此撤销。</value>
+  </data>
+  <data name="SuggestExplanation" xml:space="preserve">
+    <value>请先查看建议，再将其保存到记忆中。</value>
+  </data>
+  <data name="AuditSuggested" xml:space="preserve">
+    <value>已建议</value>
+  </data>
+  <data name="AuditApplied" xml:space="preserve">
+    <value>已应用</value>
+  </data>
+  <data name="AuditUndone" xml:space="preserve">
+    <value>已撤销</value>
+  </data>
+  <data name="AuditConflict" xml:space="preserve">
+    <value>冲突</value>
+  </data>
+  <data name="AuditDismissed" xml:space="preserve">
+    <value>已拒绝</value>
+  </data>
+  <data name="AuditSuperseded" xml:space="preserve">
+    <value>已替换</value>
+  </data>
+  <data name="CurrentModel" xml:space="preserve">
+    <value>当前对话模型</value>
+  </data>
+  <data name="NoActiveProfile" xml:space="preserve">
+    <value>没有启用的模型</value>
+  </data>
+  <data name="LocalEngine" xml:space="preserve">
+    <value>本地引擎</value>
+  </data>
+  <data name="SearchModel" xml:space="preserve">
+    <value>搜索模型</value>
+  </data>
+  <data name="IndexChange" xml:space="preserve">
+    <value>更换模型后需重新建立索引。笔记和对话将保留。</value>
+  </data>
+  <data name="EncoderReady" xml:space="preserve">
+    <value>模型已就绪。请在搜索和文档中更新索引。</value>
+  </data>
+  <data name="SystemPrompt" xml:space="preserve">
+    <value>系统指令</value>
+  </data>
+  <data name="AttachMemory" xml:space="preserve">
+    <value>云端请求包含记忆</value>
+  </data>
+  <data name="LocalSettings" xml:space="preserve">
+    <value>本地生成</value>
+  </data>
+  <data name="Temperature" xml:space="preserve">
+    <value>温度</value>
+  </data>
+  <data name="ReplyLimit" xml:space="preserve">
+    <value>回复词元数</value>
+  </data>
+  <data name="RepeatPenalty" xml:space="preserve">
+    <value>重复惩罚</value>
+  </data>
+  <data name="TextSize" xml:space="preserve">
+    <value>对话文字大小</value>
+  </data>
+  <data name="ResetForm" xml:space="preserve">
+    <value>重置</value>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>设置已保存。</value>
+  </data>
+  <data name="PreparingModel" xml:space="preserve">
+    <value>正在准备模型</value>
+  </data>
+  <data name="StopReply" xml:space="preserve">
+    <value>停止回复</value>
+  </data>
+  <data name="GGUFModels" xml:space="preserve">
+    <value>GGUF 模型</value>
+  </data>
+  <data name="DeleteModel" xml:space="preserve">
+    <value>删除此模型</value>
+  </data>
+  <data name="ChooseDevice" xml:space="preserve">
+    <value>在此选择模型。请在对话界面单独启动下载。</value>
+  </data>
+  <data name="Chosen" xml:space="preserve">
+    <value>已选择</value>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>选择</value>
+  </data>
+  <data name="SourceLibrary" xml:space="preserve">
+    <value>资料库</value>
+  </data>
+  <data name="LocalFiles" xml:space="preserve">
+    <value>添加 PDF、DOCX、Markdown、CSV 或纯文本。搜索在本设备上进行。</value>
+  </data>
+  <data name="AddDocuments" xml:space="preserve">
+    <value>添加文件</value>
+  </data>
+  <data name="PasteNote" xml:space="preserve">
+    <value>粘贴文本</value>
+  </data>
+  <data name="DocumentTitle" xml:space="preserve">
+    <value>文档标题</value>
+  </data>
+  <data name="DocumentBody" xml:space="preserve">
+    <value>文档内容</value>
+  </data>
+  <data name="DocumentSaved" xml:space="preserve">
+    <value>文档已保存。</value>
+  </data>
+  <data name="ReadFailed" xml:space="preserve">
+    <value>无法读取</value>
+  </data>
+  <data name="Added" xml:space="preserve">
+    <value>已添加</value>
+  </data>
+  <data name="FindPassages" xml:space="preserve">
+    <value>搜索段落</value>
+  </data>
+  <data name="Passage" xml:space="preserve">
+    <value>段落</value>
+  </data>
+  <data name="NoPassages" xml:space="preserve">
+    <value>没有匹配的段落。</value>
+  </data>
+  <data name="NoDocuments" xml:space="preserve">
+    <value>资料库为空。</value>
+  </data>
+  <data name="DeleteDocument" xml:space="preserve">
+    <value>删除文档？</value>
+  </data>
+  <data name="GenerateEmbeddings" xml:space="preserve">
+    <value>建立段落索引</value>
+  </data>
+  <data name="Stopped" xml:space="preserve">
+    <value>已停止，已保存项目仍然可用。</value>
+  </data>
+  <data name="DocumentFailure" xml:space="preserve">
+    <value>操作失败，请检查文档或模型。</value>
+  </data>
+  <data name="SearchInMemory" xml:space="preserve">
+    <value>搜索记忆</value>
+  </data>
+  <data name="LegacyEncoding" xml:space="preserve">
+    <value>部分文件并非 UTF-8。是否使用 Windows-1250 重试本批次无法读取的 TXT 和 CSV 文件？</value>
   </data>
 </root>

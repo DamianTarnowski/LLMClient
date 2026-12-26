@@ -9,12 +9,12 @@ public partial class HelpPage : ContentPage
         InitializeComponent();
     }
     
-    private async void OnLicensesClicked(object sender, EventArgs e)
+    private async void OnLicensesClicked(object? sender, EventArgs e)
     {
         await Shell.Current.GoToAsync(nameof(LicensesPage));
     }
     
-    private async void OnPrivacyPolicyClicked(object sender, EventArgs e)
+    private async void OnPrivacyPolicyClicked(object? sender, EventArgs e)
     {
         try
         {

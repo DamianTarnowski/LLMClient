@@ -1,5 +1,8 @@
 # Analiza Modeli Embeddingowych dla Cross-Platform MAUI
 
+To historyczna analiza wariantów. Aktualne pliki, wymiary, sposób weryfikacji i wyniki małej próby opisuje [przewodnik po wyszukiwaniu](SEARCH.md). Tabele poniżej powstały przed obecną implementacją i nie są pomiarami tej aplikacji.
+
+
 > Data: 2025-01-04
 > Platformy docelowe: Windows, macOS, Android, iOS
 
@@ -274,7 +277,7 @@ Jeśli używamy różnych modeli na różnych platformach, embeddingi nie są ko
 
 ---
 
-## Obecne modele w projekcie
+## Warianty rozważane w pierwotnym projekcie
 
 ```
 %LocalAppData%\User Name\com.companyname.llmclient\Data\models\

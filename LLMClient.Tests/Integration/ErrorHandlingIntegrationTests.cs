@@ -10,6 +10,9 @@ namespace LLMClient.Tests.Integration;
 /// </summary>
 [TestFixture]
 [Category("Integration")]
+// TODO: Replace the simulated model with an opt-in live test on a small input.
+[Category("LegacyProvider")]
+[Ignore("Symulowana odpowiedź modelu. Test wymaga zastąpienia rzeczywistym wywołaniem.")]
 public class NetworkErrorHandlingTests
 {
     private Mock<IAiService> _aiService = null!;

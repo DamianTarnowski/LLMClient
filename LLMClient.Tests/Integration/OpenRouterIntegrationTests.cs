@@ -19,6 +19,7 @@ public static class IntegrationTestConstants
 /// </summary>
 [TestFixture]
 [Category("Integration")]
+[Category("Live")]
 public class OpenRouterIntegrationTests
 {
     private HttpClient _httpClient = null!;
@@ -27,6 +28,8 @@ public class OpenRouterIntegrationTests
     [OneTimeSetUp]
     public void OneTimeSetup()
     {
+        if (Environment.GetEnvironmentVariable("RUN_LIVE_TESTS") != "1")
+            Assert.Ignore("Test integracji z dostawcą wymaga RUN_LIVE_TESTS=1.");
         _apiKey = ApiKeyHelper.GetOpenRouterApiKey();
         
         _httpClient = new HttpClient

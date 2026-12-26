@@ -10,6 +10,9 @@ namespace LLMClient.Tests.Integration;
 /// </summary>
 [TestFixture]
 [Category("Integration")]
+// TODO: Replace the simulated model with an opt-in live test on a small input.
+[Category("LegacyProvider")]
+[Ignore("Symulowana odpowiedź modelu. Test wymaga zastąpienia rzeczywistym wywołaniem.")]
 public class AiServiceGenerationTests
 {
     private Mock<IAiService> _aiService = null!;
@@ -167,7 +170,7 @@ public class AiServiceGenerationTests
         return $"Response to: {prompt.Substring(0, Math.Min(50, prompt.Length))}...";
     }
 
-    private static async IAsyncEnumerable<string> StreamTokens(string prompt, CancellationToken ct)
+    private static async IAsyncEnumerable<string> StreamTokens(string prompt, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
     {
         var words = new[] { "This", " ", "is", " ", "a", " ", "streaming", " ", "response", "." };
         

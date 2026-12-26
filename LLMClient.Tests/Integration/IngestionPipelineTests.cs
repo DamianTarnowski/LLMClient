@@ -180,9 +180,8 @@ public class IngestionPauseResumeTests
     [Test]
     public async Task PauseResume_PausesProcessing()
     {
-        var semaphore = new SemaphoreSlim(1, 1);
+        using var semaphore = new SemaphoreSlim(1, 1);
         var isPaused = false;
-        var processed = 0;
         
         // Simulate pause
         await semaphore.WaitAsync();
@@ -218,11 +217,12 @@ public class IngestionPauseResumeTests
         
         // Pause
         isPaused = true;
+        Assert.That(isPaused, Is.True);
         Assert.That(queue.Count, Is.EqualTo(2));
         
         // Resume and process rest
         isPaused = false;
-        while (queue.Count > 0)
+        while (!isPaused && queue.Count > 0)
         {
             processed.Add(queue.Dequeue());
         }

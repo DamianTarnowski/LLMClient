@@ -241,6 +241,64 @@ pub extern "C" fn tokenizer_decode_named(
     decoded_string(text)
 }
 
+/// Inspect a named Hugging Face tokenizer without mutating its state.
+/// Offsets refer to UTF-16 code units in the original .NET string.
+///
+/// # Safety
+/// Both pointers must reference NUL-terminated UTF-8 strings for the duration
+/// of the call. Release a non-null result once with tokenizer_free_string.
+#[no_mangle]
+pub unsafe extern "C" fn tokenizer_inspect_named(
+    name: *const c_char,
+    text: *const c_char,
+) -> *mut c_char {
+    if name.is_null() || text.is_null() {
+        return ptr::null_mut();
+    }
+
+    std::panic::catch_unwind(|| {
+        let name = unsafe { CStr::from_ptr(name) }.to_str().ok()?;
+        let text = unsafe { CStr::from_ptr(text) }.to_str().ok()?;
+        if text.len() > 16_384 {
+            return None;
+        }
+        let guard = TOKENIZERS.read().ok()?;
+        let TokenizerType::HuggingFace(model) = guard.get(name)? else {
+            // The alternate engine has no source-offset contract here.
+            return None;
+        };
+        let encoding = model.encode_char_offsets(text, true).ok()?;
+        let ids = encoding.get_ids();
+        let decoded = model.decode(ids, true).ok()?;
+        let mut offsets = Vec::with_capacity(text.len() + 1);
+        offsets.push(0usize);
+        let mut position = 0;
+        for scalar in text.chars() {
+            position += scalar.len_utf16();
+            offsets.push(position);
+        }
+
+        let mut rows = Vec::with_capacity(ids.len());
+        for (index, id) in ids.iter().enumerate() {
+            let (start, end) = *encoding.get_offsets().get(index)?;
+            let piece = encoding.get_tokens().get(index)?;
+            let special = *encoding.get_special_tokens_mask().get(index)? != 0;
+            rows.push(serde_json::json!({
+                "id": id, "piece": piece, "special": special,
+                "start": offsets.get(start)?, "end": offsets.get(end)?,
+            }));
+        }
+        let report = serde_json::json!({
+            "tokens": rows, "decoded": decoded,
+            "truncated": !encoding.get_overflowing().is_empty(),
+        });
+        serde_json::to_string(&report).ok().map(decoded_string)
+    })
+    .ok()
+    .flatten()
+    .unwrap_or(ptr::null_mut())
+}
+
 fn decoded_string(text: String) -> *mut c_char {
     // A C string cannot represent an embedded NUL. Keep the existing error convention.
     CString::new(text).map(CString::into_raw).unwrap_or(ptr::null_mut())

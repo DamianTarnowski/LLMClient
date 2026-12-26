@@ -108,3 +108,7 @@ mlc-chat-extracted/
 mlc-chat-official-extracted/
 *.backup
 nul
+
+# Generated Android libraries, toolchain build directories and packaging reports
+/artifacts/android/
+/artifacts/encoders/

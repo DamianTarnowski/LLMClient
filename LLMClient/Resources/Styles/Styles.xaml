@@ -132,13 +132,6 @@
         </Setter>
     </Style>
 
-    <Style TargetType="Frame">
-        <Setter Property="HasShadow" Value="False" />
-        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray950}}" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Black}}" />
-    </Style>
-
     <Style TargetType="ImageButton">
         <Setter Property="Opacity" Value="1" />
         <Setter Property="BorderColor" Value="Transparent"/>
@@ -196,11 +189,6 @@
         <Setter Property="FontSize" Value="24" />
         <Setter Property="HorizontalOptions" Value="Center" />
         <Setter Property="HorizontalTextAlignment" Value="Center" />
-    </Style>
-
-    <Style TargetType="ListView">
-        <Setter Property="SeparatorColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}" />
-        <Setter Property="RefreshControlColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray200}}" />
     </Style>
 
     <Style TargetType="Picker">
@@ -447,6 +435,44 @@
         <Setter Property="BarTextColor" Value="{AppThemeBinding Light={StaticResource Magenta}, Dark={StaticResource White}}" />
         <Setter Property="UnselectedTabColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray950}}" />
         <Setter Property="SelectedTabColor" Value="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource Gray200}}" />
+    </Style>
+
+    <Style x:Key="PanelCard" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 19" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light=#DFE3F0, Dark=#343E56}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#1B2435}" />
+        <Setter Property="Padding" Value="16,14" />
+    </Style>
+    <Style x:Key="PanelAction" TargetType="Button">
+        <Setter Property="MinimumHeightRequest" Value="48" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="CornerRadius" Value="15" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="White" />
+        <Setter Property="BackgroundColor" Value="#5144CC" />
+    </Style>
+    <Style x:Key="PanelQuiet" TargetType="Button" BasedOn="{StaticResource PanelAction}">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#EDEBFF, Dark=#34365C}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light=#3D309F, Dark=#EFECFF}" />
+    </Style>
+    <Style x:Key="PanelCaption" TargetType="Label">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light=#465575, Dark=#C1CADF}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="LineHeight" Value="1.2" />
+    </Style>
+    <Style x:Key="PanelTitle" TargetType="Label">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light=#202845, Dark=#F4F6FE}" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontAttributes" Value="Bold" />
+    </Style>
+    <Style x:Key="PanelEntry" TargetType="Entry">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light=#192138, Dark=#F4F6FE}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light=#626C85, Dark=#BFCBE3}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
+        <Setter Property="FontSize" Value="16" />
     </Style>
 
 </ResourceDictionary>

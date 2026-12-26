@@ -1,63 +1,101 @@
-﻿using LLMClient.ViewModels;
+using LLMClient.ViewModels;
 
-namespace LLMClient.Views
+namespace LLMClient.Views;
+
+public partial class ModelConfigurationPage : ContentPage
 {
-    public partial class ModelConfigurationPage : ContentPage
+    private readonly ModelConfigurationViewModel _vm;
+    private bool _leaving;
+
+    public ModelConfigurationPage(ModelConfigurationViewModel viewModel)
     {
-        public ModelConfigurationPage(ModelConfigurationViewModel viewModel)
+        _vm = viewModel;
+        InitializeComponent();
+        BindingContext = viewModel;
+        viewModel.PropertyChanged += (_, e) =>
         {
-            InitializeComponent();
-            BindingContext = viewModel;
-            
-            // Subscribe to changes in SelectedModelForEdit for mobile navigation
-            if (viewModel != null)
+            if (e.PropertyName == nameof(ModelConfigurationViewModel.IsEditing))
             {
-                viewModel.PropertyChanged += OnViewModelPropertyChanged;
+                UpdatePanels();
+                if (viewModel.IsEditing) ResetScroll();
             }
-        }
+            if (e.PropertyName == nameof(ModelConfigurationViewModel.StatusMessage) && viewModel.FeedbackVisible)
+                SemanticScreenReader.Default.Announce(viewModel.StatusMessage);
+        };
+    }
 
-        private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    private async void ResetScroll()
+    {
+        try { await EditorScroll.ScrollToAsync(0, 0, false); }
+        catch (Exception ex)
         {
-            if (e.PropertyName == nameof(ModelConfigurationViewModel.SelectedModelForEdit))
-            {
-                UpdateMobileLayout();
-            }
+            System.Diagnostics.Debug.WriteLine($"Scroll reset unavailable ({ex.GetType().Name}).");
         }
+    }
 
-        private void UpdateMobileLayout()
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        _leaving = false;
+        UpdatePanels();
+        await _vm.OpenAsync();
+    }
+
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+        if (Panels is not null) UpdatePanels();
+    }
+
+    private void UpdatePanels()
+    {
+        var both = Width >= 760 && _vm.IsEditing;
+        Panels.ColumnDefinitions[0].Width = new GridLength(both ? 2 : 1, GridUnitType.Star);
+        Panels.ColumnDefinitions[1].Width = both ? new GridLength(3, GridUnitType.Star) : new GridLength(0);
+        Panels.ColumnSpacing = both ? 16 : 0;
+        Grid.SetColumn(EditPanel, both ? 1 : 0);
+        ListPanel.IsVisible = !_vm.IsEditing || both;
+        EditPanel.IsVisible = _vm.IsEditing;
+    }
+
+    private void SelectProfile(object? sender, EventArgs e)
+    {
+        if (sender is Button { BindingContext: AiModel row }) _vm.BeginEdit(row);
+    }
+
+    private void ProfileTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is Grid { BindingContext: AiModel row }) _vm.BeginEdit(row);
+    }
+
+    private async void Retry(object? sender, EventArgs e) => await _vm.OpenAsync();
+    private void CancelEdit(object? sender, EventArgs e) => _vm.CancelEdit();
+
+    protected override bool OnBackButtonPressed()
+    {
+        if (_vm.Working) return true;
+        if (!_vm.IsEditing) return base.OnBackButtonPressed();
+        _vm.CancelEdit();
+        return true;
+    }
+
+    private async void GoBack(object? sender, EventArgs e)
+    {
+        if (_leaving || _vm.Working || Shell.Current is not { } shell) return;
+        if (_vm.IsEditing)
         {
-            // Na mobile (screen width < 700) zarządzaj widocznością paneli
-            if (Width < 700 && Width > 0) // Width > 0 zapewnia że layout jest zainicjalizowany
-            {
-                var hasSelectedModel = (BindingContext as ModelConfigurationViewModel)?.SelectedModelForEdit != null;
-                
-                // Na mobile: pokaż tylko jeden panel na raz
-                ModelsPanel.IsVisible = !hasSelectedModel;
-                FormPanel.IsVisible = hasSelectedModel;
-                MobileHeader.IsVisible = hasSelectedModel;
-            }
-            else
-            {
-                // Na desktop/tablet: pokaż oba panele
-                ModelsPanel.IsVisible = true;
-                FormPanel.IsVisible = true;
-                MobileHeader.IsVisible = false;
-            }
+            _vm.CancelEdit();
+            return;
         }
-
-        private void MobileBackButton_Clicked(object sender, EventArgs e)
+        try
         {
-            // Na mobile: wróć do listy modeli
-            if (BindingContext is ModelConfigurationViewModel viewModel)
-            {
-                viewModel.SelectedModelForEdit = null;
-            }
+            _leaving = true;
+            await shell.GoToAsync("..");
         }
-
-        protected override void OnSizeAllocated(double width, double height)
+        catch (Exception ex)
         {
-            base.OnSizeAllocated(width, height);
-            UpdateMobileLayout();
+            System.Diagnostics.Debug.WriteLine($"Profile navigation failed ({ex.GetType().Name}).");
+            _leaving = false;
         }
     }
 }

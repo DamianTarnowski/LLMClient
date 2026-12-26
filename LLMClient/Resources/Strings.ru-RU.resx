@@ -286,4 +286,529 @@
   <data name="HelpVersion" xml:space="preserve">
     <value>LLMClient v1.0 - Ваш личный ИИ-компаньон</value>
   </data>
+  <data name="HistoryOpening" xml:space="preserve">
+    <value>Открываем переписку…</value>
+  </data>
+  <data name="HistoryUnavailable" xml:space="preserve">
+    <value>Не удалось открыть историю разговоров</value>
+  </data>
+  <data name="HistoryRecovery" xml:space="preserve">
+    <value>Проверьте доступ к памяти устройства и повторите попытку. Ошибка при запуске не приведёт к удалению разговоров.</value>
+  </data>
+  <data name="HistoryRetry" xml:space="preserve">
+    <value>Повторить попытку</value>
+  </data>
+  <data name="SearchAuthorUser" xml:space="preserve">
+    <value>Вы</value>
+  </data>
+  <data name="SearchAuthorAssistant" xml:space="preserve">
+    <value>Ассистент</value>
+  </data>
+  <data name="RefreshVectorStats" xml:space="preserve">
+    <value>Обновить статистику векторов</value>
+  </data>
+  <data name="VectorCoverage" xml:space="preserve">
+    <value>Фрагменты с векторами</value>
+  </data>
+  <data name="TokenLabTitle" xml:space="preserve">
+    <value>Лаборатория токенов</value>
+  </data>
+  <data name="TokenOffline" xml:space="preserve">
+    <value>Офлайн</value>
+  </data>
+  <data name="TokenInput" xml:space="preserve">
+    <value>Текст для анализа</value>
+  </data>
+  <data name="TokenExample" xml:space="preserve">
+    <value>Другой пример</value>
+  </data>
+  <data name="TokenSplit" xml:space="preserve">
+    <value>Разбить текст</value>
+  </data>
+  <data name="TokenTotal" xml:space="preserve">
+    <value>Токены</value>
+  </data>
+  <data name="TokenCharacters" xml:space="preserve">
+    <value>Символы</value>
+  </data>
+  <data name="TokenBytes" xml:space="preserve">
+    <value>Байты UTF-8</value>
+  </data>
+  <data name="TokenPick" xml:space="preserve">
+    <value>Выберите токен</value>
+  </data>
+  <data name="TokenMore" xml:space="preserve">
+    <value>Ещё токены</value>
+  </data>
+  <data name="TokenExact" xml:space="preserve">
+    <value>Декодированный текст совпадает с исходным.</value>
+  </data>
+  <data name="TokenDifferent" xml:space="preserve">
+    <value>Декодированный текст отличается от исходного.</value>
+  </data>
+  <data name="TokenBoundary" xml:space="preserve">
+    <value>Добавленный маркер</value>
+  </data>
+  <data name="TokenRange" xml:space="preserve">
+    <value>Диапазон символов</value>
+  </data>
+  <data name="TokenFootnote" xml:space="preserve">
+    <value>Серые поля обозначают маркеры. Для подсчёта используется встроенный токенизатор Unigram. Модель чата может разделять текст иначе.</value>
+  </data>
+  <data name="TokenInputUnsupported" xml:space="preserve">
+    <value>Попробуйте более короткий текст без управляющих символов.</value>
+  </data>
+  <data name="TokenizerUnavailable" xml:space="preserve">
+    <value>Локальный токенизатор недоступен. Проверьте нативные библиотеки приложения.</value>
+  </data>
+  <data name="LocalModel" xml:space="preserve">
+    <value>На устройстве</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Скачать</value>
+  </data>
+  <data name="LoadModel" xml:space="preserve">
+    <value>Запустить</value>
+  </data>
+  <data name="UnloadModel" xml:space="preserve">
+    <value>Выгрузить</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Изменить</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Загрузка…</value>
+  </data>
+  <data name="LoadingModel" xml:space="preserve">
+    <value>Загрузка модели…</value>
+  </data>
+  <data name="DownloadingModel" xml:space="preserve">
+    <value>Скачивание</value>
+  </data>
+  <data name="RetryDownload" xml:space="preserve">
+    <value>Повторить</value>
+  </data>
+  <data name="LocalMissing" xml:space="preserve">
+    <value>Скачайте модель один раз для работы без сети.</value>
+  </data>
+  <data name="LocalStored" xml:space="preserve">
+    <value>Модель готова к запуску.</value>
+  </data>
+  <data name="LocalRunning" xml:space="preserve">
+    <value>Модель работает на этом устройстве.</value>
+  </data>
+  <data name="LocalModelError" xml:space="preserve">
+    <value>Проверьте файлы модели или повторите попытку.</value>
+  </data>
+  <data name="ModelMemory" xml:space="preserve">
+    <value>Требуется ОЗУ</value>
+  </data>
+  <data name="MemoryWarning" xml:space="preserve">
+    <value>На устройстве меньше ОЗУ</value>
+  </data>
+  <data name="DownloadModel" xml:space="preserve">
+    <value>Скачать модель</value>
+  </data>
+  <data name="GoBack" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="StartConversation" xml:space="preserve">
+    <value>Начать разговор</value>
+  </data>
+  <data name="ChooseChatModel" xml:space="preserve">
+    <value>Выберите модель на устройстве или подключите API.</value>
+  </data>
+  <data name="WriteMessageBelow" xml:space="preserve">
+    <value>Модель готова. Напишите сообщение ниже.</value>
+  </data>
+  <data name="ApiProfiles" xml:space="preserve">
+    <value>Профили API</value>
+  </data>
+  <data name="LabIntro" xml:space="preserve">
+    <value>Разберите предложение на токены без регистрации и скачивания модели.</value>
+  </data>
+  <data name="LabLaunch" xml:space="preserve">
+    <value>Изучить токены</value>
+  </data>
+  <data name="Tools" xml:space="preserve">
+    <value>Инструменты</value>
+  </data>
+  <data name="ModelSettings" xml:space="preserve">
+    <value>Настройки модели</value>
+  </data>
+  <data name="LightTheme" xml:space="preserve">
+    <value>Светлая тема</value>
+  </data>
+  <data name="RAGDocuments" xml:space="preserve">
+    <value>Документы</value>
+  </data>
+  <data name="DebugDiagnostics" xml:space="preserve">
+    <value>Диагностика</value>
+  </data>
+  <data name="ExportChat" xml:space="preserve">
+    <value>Экспорт чата</value>
+  </data>
+  <data name="LocalHistory" xml:space="preserve">
+    <value>История чатов сохраняется на этом устройстве.</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="SelectAPIModel" xml:space="preserve">
+    <value>Выбрать модель API</value>
+  </data>
+  <data name="ChooseImage" xml:space="preserve">
+    <value>Выбрать изображение</value>
+  </data>
+  <data name="AttachedImage" xml:space="preserve">
+    <value>Изображение прикреплено</value>
+  </data>
+  <data name="ImageLimit" xml:space="preserve">
+    <value>Выберите изображение до 5 МБ.</value>
+  </data>
+  <data name="ImageReadFailed" xml:space="preserve">
+    <value>Не удалось прочитать изображение.</value>
+  </data>
+  <data name="ImageUnsupported" xml:space="preserve">
+    <value>Модель не поддерживает изображения. Удалите изображение или смените модель.</value>
+  </data>
+  <data name="MessageLimit" xml:space="preserve">
+    <value>Сократите сообщение до {0} символов.</value>
+  </data>
+  <data name="RemoveMessagePrompt" xml:space="preserve">
+    <value>Удалить это сообщение из чата?</value>
+  </data>
+  <data name="CopyFailed" xml:space="preserve">
+    <value>Не удалось скопировать текст.</value>
+  </data>
+  <data name="PageUnavailable" xml:space="preserve">
+    <value>Не удалось открыть страницу.</value>
+  </data>
+  <data name="ProfileUnavailable" xml:space="preserve">
+    <value>Проверьте настройки модели и повторите попытку.</value>
+  </data>
+  <data name="MessageChanged" xml:space="preserve">
+    <value>Сообщение изменилось. Чат обновлён.</value>
+  </data>
+  <data name="ReplyMissing" xml:space="preserve">
+    <value>Модель не вернула текст.</value>
+  </data>
+  <data name="MessageInterrupted" xml:space="preserve">
+    <value>Отправка прервана. Проверьте чат перед новой попыткой.</value>
+  </data>
+  <data name="AIModelConfiguration" xml:space="preserve">
+    <value>Профили API</value>
+  </data>
+  <data name="Streaming" xml:space="preserve">
+    <value>Потоковые ответы</value>
+  </data>
+  <data name="AvailableModels" xml:space="preserve">
+    <value>Сохранённые профили</value>
+  </data>
+  <data name="NoAIModels" xml:space="preserve">
+    <value>Нет профилей API</value>
+  </data>
+  <data name="AddFirstModel" xml:space="preserve">
+    <value>Добавьте профиль для подключения к провайдеру.</value>
+  </data>
+  <data name="NewModel" xml:space="preserve">
+    <value>Добавить профиль</value>
+  </data>
+  <data name="EditModel" xml:space="preserve">
+    <value>Изменить профиль</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Имя профиля</value>
+  </data>
+  <data name="ModelId" xml:space="preserve">
+    <value>ID модели</value>
+  </data>
+  <data name="EndpointUrl" xml:space="preserve">
+    <value>Адрес сервиса</value>
+  </data>
+  <data name="SupportsImages" xml:space="preserve">
+    <value>Изображения</value>
+  </data>
+  <data name="Test" xml:space="preserve">
+    <value>Проверить API</value>
+  </data>
+  <data name="List" xml:space="preserve">
+    <value>Профили</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Предпочтительный</value>
+  </data>
+  <data name="FieldRequired" xml:space="preserve">
+    <value>Заполните поле «{0}».</value>
+  </data>
+  <data name="ProfileSaved" xml:space="preserve">
+    <value>Профиль сохранён.</value>
+  </data>
+  <data name="ProfileMissing" xml:space="preserve">
+    <value>Профиль больше не существует.</value>
+  </data>
+  <data name="ProfilePending" xml:space="preserve">
+    <value>Введите ключ ещё раз для сохранения.</value>
+  </data>
+  <data name="InvalidEndpoint" xml:space="preserve">
+    <value>Введите полный адрес HTTP или HTTPS.</value>
+  </data>
+  <data name="KeepSetting" xml:space="preserve">
+    <value>Оставьте поле пустым, чтобы сохранить ключ.</value>
+  </data>
+  <data name="ProfileRemoved" xml:space="preserve">
+    <value>Профиль удалён.</value>
+  </data>
+  <data name="TestInProgress" xml:space="preserve">
+    <value>Ожидание ответа…</value>
+  </data>
+  <data name="TestSucceeded" xml:space="preserve">
+    <value>Провайдер ответил.</value>
+  </data>
+  <data name="TestFailed" xml:space="preserve">
+    <value>Нет корректного ответа от провайдера.</value>
+  </data>
+  <data name="ProfileReadFailed" xml:space="preserve">
+    <value>Не удалось загрузить профили. Повторите попытку.</value>
+  </data>
+  <data name="DeleteProfile" xml:space="preserve">
+    <value>Удалить профиль?</value>
+  </data>
+  <data name="TextMode" xml:space="preserve">
+    <value>Текст</value>
+  </data>
+  <data name="HybridMode" xml:space="preserve">
+    <value>Смешанный</value>
+  </data>
+  <data name="VectorMode" xml:space="preserve">
+    <value>Вектор</value>
+  </data>
+  <data name="LiteralHelp" xml:space="preserve">
+    <value>Поиск по всей истории, включая знаки препинания. Работает без сети и загрузки модели.</value>
+  </data>
+  <data name="Threshold" xml:space="preserve">
+    <value>Порог сходства</value>
+  </data>
+  <data name="Limit" xml:space="preserve">
+    <value>Лимит</value>
+  </data>
+  <data name="SearchResults" xml:space="preserve">
+    <value>Результаты</value>
+  </data>
+  <data name="NoResults" xml:space="preserve">
+    <value>Совпадений нет.</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>Поиск…</value>
+  </data>
+  <data name="MatchScore" xml:space="preserve">
+    <value>Оценка</value>
+  </data>
+  <data name="OpenThread" xml:space="preserve">
+    <value>Открыть чат</value>
+  </data>
+  <data name="MessageCoverage" xml:space="preserve">
+    <value>В индексе</value>
+  </data>
+  <data name="IndexMessages" xml:space="preserve">
+    <value>Создать индекс</value>
+  </data>
+  <data name="SearchUnavailable" xml:space="preserve">
+    <value>Поиск не удался. Проверьте модель или используйте поиск по тексту.</value>
+  </data>
+  <data name="IndexIncomplete" xml:space="preserve">
+    <value>Часть сообщений ещё не в индексе.</value>
+  </data>
+  <data name="MemoryChanges" xml:space="preserve">
+    <value>Изменения ИИ</value>
+  </data>
+  <data name="MemorySettingsSaved" xml:space="preserve">
+    <value>Настройки памяти сохранены.</value>
+  </data>
+  <data name="MemoryConflict" xml:space="preserve">
+    <value>Запись уже существует или изменилась. Проверьте её значение.</value>
+  </data>
+  <data name="MemoryUnavailable" xml:space="preserve">
+    <value>Не удалось обновить память. Повторите попытку.</value>
+  </data>
+  <data name="MemoryChanged" xml:space="preserve">
+    <value>Память обновлена.</value>
+  </data>
+  <data name="Tags" xml:space="preserve">
+    <value>Метки</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Применить</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Отклонить</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Отменить</value>
+  </data>
+  <data name="HistoryHeader" xml:space="preserve">
+    <value>Последние действия</value>
+  </data>
+  <data name="NoMemoryActivity" xml:space="preserve">
+    <value>Нет записей о действиях ИИ.</value>
+  </data>
+  <data name="AnalyzeReplies" xml:space="preserve">
+    <value>Извлекать заметки из чатов</value>
+  </data>
+  <data name="AutoExecute" xml:space="preserve">
+    <value>Сохранять автоматически</value>
+  </data>
+  <data name="Suggest" xml:space="preserve">
+    <value>Предлагать</value>
+  </data>
+  <data name="AnalysisCost" xml:space="preserve">
+    <value>После ответа из облака приложение отправит провайдеру последние сообщения для анализа. Возможна дополнительная оплата.</value>
+  </data>
+  <data name="AutoExplanation" xml:space="preserve">
+    <value>Изменения вступают в силу сразу. Здесь их можно отменить.</value>
+  </data>
+  <data name="SuggestExplanation" xml:space="preserve">
+    <value>Проверьте предложения перед добавлением в память.</value>
+  </data>
+  <data name="AuditSuggested" xml:space="preserve">
+    <value>Предложено</value>
+  </data>
+  <data name="AuditApplied" xml:space="preserve">
+    <value>Применено</value>
+  </data>
+  <data name="AuditUndone" xml:space="preserve">
+    <value>Отменено</value>
+  </data>
+  <data name="AuditConflict" xml:space="preserve">
+    <value>Конфликт</value>
+  </data>
+  <data name="AuditDismissed" xml:space="preserve">
+    <value>Отклонено</value>
+  </data>
+  <data name="AuditSuperseded" xml:space="preserve">
+    <value>Заменено</value>
+  </data>
+  <data name="CurrentModel" xml:space="preserve">
+    <value>Модель чата</value>
+  </data>
+  <data name="NoActiveProfile" xml:space="preserve">
+    <value>Нет активной модели</value>
+  </data>
+  <data name="LocalEngine" xml:space="preserve">
+    <value>Локальный движок</value>
+  </data>
+  <data name="SearchModel" xml:space="preserve">
+    <value>Модель поиска</value>
+  </data>
+  <data name="IndexChange" xml:space="preserve">
+    <value>При смене модели нужен новый индекс. Заметки и чаты сохранятся.</value>
+  </data>
+  <data name="EncoderReady" xml:space="preserve">
+    <value>Модель готова. Обновите индекс в поиске и документах.</value>
+  </data>
+  <data name="SystemPrompt" xml:space="preserve">
+    <value>Системная инструкция</value>
+  </data>
+  <data name="AttachMemory" xml:space="preserve">
+    <value>Включать память в облачные запросы</value>
+  </data>
+  <data name="LocalSettings" xml:space="preserve">
+    <value>Локальная генерация</value>
+  </data>
+  <data name="Temperature" xml:space="preserve">
+    <value>Температура</value>
+  </data>
+  <data name="ReplyLimit" xml:space="preserve">
+    <value>Длина ответа в токенах</value>
+  </data>
+  <data name="RepeatPenalty" xml:space="preserve">
+    <value>Штраф за повторы</value>
+  </data>
+  <data name="TextSize" xml:space="preserve">
+    <value>Размер текста в чате</value>
+  </data>
+  <data name="ResetForm" xml:space="preserve">
+    <value>Сбросить</value>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Настройки сохранены.</value>
+  </data>
+  <data name="PreparingModel" xml:space="preserve">
+    <value>Подготовка модели</value>
+  </data>
+  <data name="StopReply" xml:space="preserve">
+    <value>Остановить ответ</value>
+  </data>
+  <data name="GGUFModels" xml:space="preserve">
+    <value>Модели GGUF</value>
+  </data>
+  <data name="DeleteModel" xml:space="preserve">
+    <value>Удалить эту модель</value>
+  </data>
+  <data name="ChooseDevice" xml:space="preserve">
+    <value>Выберите модель. Загрузка запускается отдельно на экране чата.</value>
+  </data>
+  <data name="Chosen" xml:space="preserve">
+    <value>Выбрано</value>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Выбрать</value>
+  </data>
+  <data name="SourceLibrary" xml:space="preserve">
+    <value>Ваши источники</value>
+  </data>
+  <data name="LocalFiles" xml:space="preserve">
+    <value>Добавьте PDF, DOCX, Markdown, CSV или текст. Поиск выполняется на устройстве.</value>
+  </data>
+  <data name="AddDocuments" xml:space="preserve">
+    <value>Добавить файлы</value>
+  </data>
+  <data name="PasteNote" xml:space="preserve">
+    <value>Вставить текст</value>
+  </data>
+  <data name="DocumentTitle" xml:space="preserve">
+    <value>Заголовок</value>
+  </data>
+  <data name="DocumentBody" xml:space="preserve">
+    <value>Текст документа</value>
+  </data>
+  <data name="DocumentSaved" xml:space="preserve">
+    <value>Документ сохранён.</value>
+  </data>
+  <data name="ReadFailed" xml:space="preserve">
+    <value>Не удалось прочитать</value>
+  </data>
+  <data name="Added" xml:space="preserve">
+    <value>Добавлено</value>
+  </data>
+  <data name="FindPassages" xml:space="preserve">
+    <value>Найти фрагмент</value>
+  </data>
+  <data name="Passage" xml:space="preserve">
+    <value>Фрагмент</value>
+  </data>
+  <data name="NoPassages" xml:space="preserve">
+    <value>Фрагменты не найдены.</value>
+  </data>
+  <data name="NoDocuments" xml:space="preserve">
+    <value>Библиотека пуста.</value>
+  </data>
+  <data name="DeleteDocument" xml:space="preserve">
+    <value>Удалить документ?</value>
+  </data>
+  <data name="GenerateEmbeddings" xml:space="preserve">
+    <value>Индексировать</value>
+  </data>
+  <data name="Stopped" xml:space="preserve">
+    <value>Остановлено. Сохранённые элементы доступны.</value>
+  </data>
+  <data name="DocumentFailure" xml:space="preserve">
+    <value>Проверьте документ или модель и повторите попытку.</value>
+  </data>
+  <data name="SearchInMemory" xml:space="preserve">
+    <value>Поиск в памяти</value>
+  </data>
+  <data name="LegacyEncoding" xml:space="preserve">
+    <value>Часть файлов не в UTF-8. Повторить чтение недоступных файлов TXT и CSV в Windows-1250?</value>
+  </data>
 </root>

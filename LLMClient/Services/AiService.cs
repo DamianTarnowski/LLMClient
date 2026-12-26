@@ -15,6 +15,7 @@ namespace LLMClient.Services
         IAsyncEnumerable<string> GetStreamingResponseAsync(string message, string? imageBase64, List<Message> conversationHistory, CancellationToken cancellationToken = default);
         bool IsConfigured { get; }
         Task UpdateConfiguration(AiModel model);
+        void ClearConfiguration();
     }
 
     public class AiService : IAiService
@@ -37,7 +38,7 @@ namespace LLMClient.Services
         {
             get
             {
-                var cloudConfigured = _kernel != null && _chatService != null && _currentModel != null;
+                var cloudConfigured = _kernel != null && _chatService != null && _currentModel?.IsLocalModel == false;
                 var localConfigured = _currentModel?.IsLocalModel == true && _localModelService?.IsLoaded == true;
                 var result = cloudConfigured || localConfigured;
                 
@@ -49,10 +50,16 @@ namespace LLMClient.Services
         
         public bool IsUsingLocalModel => _currentModel?.IsLocalModel == true && _localModelService?.IsLoaded == true;
 
+        public void ClearConfiguration()
+        {
+            _currentModel = null;
+            _kernel = null;
+            _chatService = null;
+        }
+
         public async Task UpdateConfiguration(AiModel model)
         {
-            System.Diagnostics.Debug.WriteLine($"[AiService] UpdateConfiguration called for model: {model.Name}, Provider: {model.Provider}, IsLocalModel: {model.IsLocalModel}");
-            _currentModel = model;
+            ClearConfiguration();
 
             var builder = Kernel.CreateBuilder();
 
@@ -120,18 +127,19 @@ namespace LLMClient.Services
                         }
                         
                         // Clear kernel and chat service for local models
-                        _kernel = null;
-                        _chatService = null;
+                        _currentModel = model;
                         return; // Exit early, no need to build kernel
                 }
 
                 _kernel = builder.Build();
                 
                 _chatService = _kernel.GetRequiredService<IChatCompletionService>();
+                _currentModel = model;
             }
             catch (Exception ex)
             {
-                throw new InvalidOperationException($"Nie udało się skonfigurować modelu {model.Name}: {ex.Message}", ex);
+                ClearConfiguration();
+                throw new InvalidOperationException("The selected provider could not be configured.", ex);
             }
         }
 
@@ -155,7 +163,8 @@ namespace LLMClient.Services
                 if (!string.IsNullOrEmpty(imageBase64))
                     throw new NotSupportedException("Local models don't support images yet");
 
-                return await _localModelService.GenerateResponseAsync(conversationHistory, message, cancellationToken);
+                return await _localModelService.GenerateResponseAsync(
+                    await BuildLocalModelPromptAsync(conversationHistory, message), cancellationToken);
             }
 
             var chatHistory = await CreateChatHistoryAsync(conversationHistory);
@@ -186,7 +195,7 @@ namespace LLMClient.Services
                 kernel: _kernel,
                 cancellationToken: cancellationToken);
 
-            return result.Content ?? "Brak odpowiedzi";
+            return result.Content ?? string.Empty;
         }
 
         public async IAsyncEnumerable<string> GetStreamingResponseAsync(
