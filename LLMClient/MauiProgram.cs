@@ -246,6 +246,7 @@ namespace LLMClient
 
             // Rejestracja Pages
             builder.Services.AddTransient<LLMClient.Views.TokenLabPage>();
+            builder.Services.AddTransient<LLMClient.Views.SourceCheckPage>();
             builder.Services.AddTransient<MainPage>();
             builder.Services.AddTransient<ModelConfigurationPage>();
             builder.Services.AddTransient<SemanticSearchPage>();

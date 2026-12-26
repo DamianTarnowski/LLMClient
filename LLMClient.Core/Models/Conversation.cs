@@ -55,9 +55,26 @@ namespace LLMClient.Core.Models
             }
         }
 
-        public string LastMessage => _last?.Content ?? _preview ?? "Brak wiadomości";
+        public string LastMessage
+        {
+            get
+            {
+                if (!HasPreview) return "Brak wiadomości";
+                var text = _last?.Content ?? _preview;
+                if (!string.IsNullOrWhiteSpace(text)) return text;
+                // Keep the question visible while the reply is only a spinner.
+                if (_last is { IsBot: true, HasImage: false } && _messages.Count > 1 &&
+                    !string.IsNullOrWhiteSpace(_messages[^2].Content)) return _messages[^2].Content;
+                return string.IsNullOrWhiteSpace(Title) ? "…" : Title;
+            }
+        }
         public DateTime LastMessageTime => _last?.Timestamp ?? _lastAt ?? CreatedAt;
         public bool HasPreview => _last is not null || _lastAt.HasValue;
+
+        // A thread's local timeline must not put an answer before its question
+        // if the clock moves back. Equal timestamps sort by insertion ID.
+        public DateTime TimeForAppend(DateTime observed) =>
+            HasPreview && LastMessageTime > observed ? LastMessageTime : observed;
 
         [Ignore]
         public bool IsSelected
@@ -88,12 +105,13 @@ namespace LLMClient.Core.Models
         public void ReleaseTimeline()
         {
             if (_last is not { } last) return;
+            var preview = LastMessage;
             _messages.CollectionChanged -= TimelineChanged;
             _messages = [];
             _messages.CollectionChanged += TimelineChanged;
             last.PropertyChanged -= LastChanged;
             _last = null;
-            SetPreview(last.Content, last.Timestamp);
+            SetPreview(preview, last.Timestamp);
             OnPropertyChanged(nameof(Messages));
         }
 
@@ -109,7 +127,8 @@ namespace LLMClient.Core.Models
 
         private void LastChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(Message.Content)) OnPropertyChanged(nameof(LastMessage));
+            if (e.PropertyName is nameof(Message.Content) or nameof(Message.HasImage))
+                OnPropertyChanged(nameof(LastMessage));
             if (e.PropertyName == nameof(Message.Timestamp)) OnPropertyChanged(nameof(LastMessageTime));
         }
 

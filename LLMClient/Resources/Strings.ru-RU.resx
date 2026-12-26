@@ -811,4 +811,52 @@
   <data name="LegacyEncoding" xml:space="preserve">
     <value>Часть файлов не в UTF-8. Повторить чтение недоступных файлов TXT и CSV в Windows-1250?</value>
   </data>
+  <data name="CheckSources" xml:space="preserve">
+    <value>Сравнить с источниками</value>
+  </data>
+  <data name="YourQuestion" xml:space="preserve">
+    <value>Ваш вопрос</value>
+  </data>
+  <data name="EarlierText" xml:space="preserve">
+    <value>Предыдущее сообщение</value>
+  </data>
+  <data name="ModelReply" xml:space="preserve">
+    <value>Ответ модели</value>
+  </data>
+  <data name="LocalComparison" xml:space="preserve">
+    <value>Сравните ответ с документами на устройстве. Совпадения выделены жирным шрифтом. Поиск выполняется без обращения к модели.</value>
+  </data>
+  <data name="SearchWords" xml:space="preserve">
+    <value>Слова для поиска</value>
+  </data>
+  <data name="ChooseTerms" xml:space="preserve">
+    <value>Введите несколько слов для поиска в документах.</value>
+  </data>
+  <data name="SourceTerms" xml:space="preserve">
+    <value>Фрагмент {0} · найдено слов {1} из {2}</value>
+  </data>
+  <data name="ExpandContext" xml:space="preserve">
+    <value>Показать контекст</value>
+  </data>
+  <data name="HideContext" xml:space="preserve">
+    <value>Скрыть контекст</value>
+  </data>
+  <data name="AddSource" xml:space="preserve">
+    <value>Добавить источник</value>
+  </data>
+  <data name="NoteHint" xml:space="preserve">
+    <value>Вставьте отрывок из надёжного источника. После сохранения он появится в документах на этом устройстве, и поиск повторится.</value>
+  </data>
+  <data name="TurnGone" xml:space="preserve">
+    <value>Этот ответ больше недоступен.</value>
+  </data>
+  <data name="SourceChanged" xml:space="preserve">
+    <value>Фрагмент изменился. Результаты поиска обновлены.</value>
+  </data>
+  <data name="SourceError" xml:space="preserve">
+    <value>Не удалось прочитать или сохранить локальный источник. Повторите попытку.</value>
+  </data>
+  <data name="SearchIncomplete" xml:space="preserve">
+    <value>Поиск не завершён. Можно повторить попытку.</value>
+  </data>
 </root>

@@ -42,6 +42,8 @@ public sealed class RagTrace
 
     /// <summary>Total pipeline time</summary>
     public long TotalTimeMs => Timings.Sum(t => t.ElapsedMs);
+    public int QueryTermCount { get; set; }
+
 
     /// <summary>Number of chunks included in context</summary>
     public int IncludedChunks => Candidates.Count(c => c.Included);
@@ -134,4 +136,5 @@ public class RetrievedChunk
     public string Content { get; set; } = string.Empty;
     public float Score { get; set; }
     public int ChunkIndex { get; set; }
+    public bool HasNeighbours { get; set; }
 }

@@ -811,4 +811,52 @@
   <data name="LegacyEncoding" xml:space="preserve">
     <value>UTF-8 以外のファイルがあります。読み込めなかった TXT と CSV を Windows-1250 で開き直しますか？</value>
   </data>
+  <data name="CheckSources" xml:space="preserve">
+    <value>資料と比較</value>
+  </data>
+  <data name="YourQuestion" xml:space="preserve">
+    <value>質問</value>
+  </data>
+  <data name="EarlierText" xml:space="preserve">
+    <value>直前のメッセージ</value>
+  </data>
+  <data name="ModelReply" xml:space="preserve">
+    <value>モデルの回答</value>
+  </data>
+  <data name="LocalComparison" xml:space="preserve">
+    <value>回答を端末内の資料と比較してください。検索語に一致した部分が太字で表示されます。検索にモデルは使いません。</value>
+  </data>
+  <data name="SearchWords" xml:space="preserve">
+    <value>検索する語句</value>
+  </data>
+  <data name="ChooseTerms" xml:space="preserve">
+    <value>資料内を検索する語句を入力してください。</value>
+  </data>
+  <data name="SourceTerms" xml:space="preserve">
+    <value>抜粋 {0} ・ {2} 語のうち {1} 語が一致</value>
+  </data>
+  <data name="ExpandContext" xml:space="preserve">
+    <value>前後の文章を表示</value>
+  </data>
+  <data name="HideContext" xml:space="preserve">
+    <value>前後の文章を隠す</value>
+  </data>
+  <data name="AddSource" xml:space="preserve">
+    <value>資料を追加</value>
+  </data>
+  <data name="NoteHint" xml:space="preserve">
+    <value>信頼できる資料の一部を貼り付けてください。保存すると端末の「ドキュメント」に追加され、再検索されます。</value>
+  </data>
+  <data name="TurnGone" xml:space="preserve">
+    <value>この回答はもう利用できません。</value>
+  </data>
+  <data name="SourceChanged" xml:space="preserve">
+    <value>抜粋が変更されたため、検索結果を更新しました。</value>
+  </data>
+  <data name="SourceError" xml:space="preserve">
+    <value>端末内の資料の読み込みまたは保存ができませんでした。もう一度お試しください。</value>
+  </data>
+  <data name="SearchIncomplete" xml:space="preserve">
+    <value>検索が完了しませんでした。もう一度お試しください。</value>
+  </data>
 </root>

@@ -812,4 +812,52 @@
   <data name="LegacyEncoding" xml:space="preserve">
     <value>Einige Dateien sind nicht UTF-8. Unlesbare TXT- und CSV-Dateien mit Windows-1250 einlesen?</value>
   </data>
+  <data name="CheckSources" xml:space="preserve">
+    <value>Mit Quellen vergleichen</value>
+  </data>
+  <data name="YourQuestion" xml:space="preserve">
+    <value>Deine Frage</value>
+  </data>
+  <data name="EarlierText" xml:space="preserve">
+    <value>Vorherige Nachricht</value>
+  </data>
+  <data name="ModelReply" xml:space="preserve">
+    <value>Antwort des Modells</value>
+  </data>
+  <data name="LocalComparison" xml:space="preserve">
+    <value>Vergleiche die Antwort mit deinen lokalen Dokumenten. Suchtreffer sind fett markiert. Die Suche läuft ohne Modell.</value>
+  </data>
+  <data name="SearchWords" xml:space="preserve">
+    <value>Suchbegriffe</value>
+  </data>
+  <data name="ChooseTerms" xml:space="preserve">
+    <value>Gib einige Suchbegriffe für deine Dokumente ein.</value>
+  </data>
+  <data name="SourceTerms" xml:space="preserve">
+    <value>Abschnitt {0} · {1} von {2} Wörtern gefunden</value>
+  </data>
+  <data name="ExpandContext" xml:space="preserve">
+    <value>Kontext anzeigen</value>
+  </data>
+  <data name="HideContext" xml:space="preserve">
+    <value>Kontext ausblenden</value>
+  </data>
+  <data name="AddSource" xml:space="preserve">
+    <value>Quelle hinzufügen</value>
+  </data>
+  <data name="NoteHint" xml:space="preserve">
+    <value>Füge einen verlässlichen Textauszug ein. Er wird lokal unter „Dokumente“ gespeichert und die Suche wird wiederholt.</value>
+  </data>
+  <data name="TurnGone" xml:space="preserve">
+    <value>Diese Antwort ist nicht mehr verfügbar.</value>
+  </data>
+  <data name="SourceChanged" xml:space="preserve">
+    <value>Der Abschnitt wurde geändert. Die Suche wurde aktualisiert.</value>
+  </data>
+  <data name="SourceError" xml:space="preserve">
+    <value>Die lokale Quelle konnte nicht gelesen oder gespeichert werden. Versuche es erneut.</value>
+  </data>
+  <data name="SearchIncomplete" xml:space="preserve">
+    <value>Die Suche wurde nicht abgeschlossen. Versuche es erneut.</value>
+  </data>
 </root>

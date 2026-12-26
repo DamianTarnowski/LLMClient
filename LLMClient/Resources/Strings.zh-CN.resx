@@ -812,4 +812,52 @@
   <data name="LegacyEncoding" xml:space="preserve">
     <value>部分文件并非 UTF-8。是否使用 Windows-1250 重试本批次无法读取的 TXT 和 CSV 文件？</value>
   </data>
+  <data name="CheckSources" xml:space="preserve">
+    <value>与资料对照</value>
+  </data>
+  <data name="YourQuestion" xml:space="preserve">
+    <value>你的问题</value>
+  </data>
+  <data name="EarlierText" xml:space="preserve">
+    <value>上一条消息</value>
+  </data>
+  <data name="ModelReply" xml:space="preserve">
+    <value>模型回答</value>
+  </data>
+  <data name="LocalComparison" xml:space="preserve">
+    <value>将回答与本机文档进行对照。匹配的词会以粗体显示。搜索过程不会调用模型。</value>
+  </data>
+  <data name="SearchWords" xml:space="preserve">
+    <value>搜索词</value>
+  </data>
+  <data name="ChooseTerms" xml:space="preserve">
+    <value>输入要在文档中查找的词。</value>
+  </data>
+  <data name="SourceTerms" xml:space="preserve">
+    <value>片段 {0} · {2} 个词中有 {1} 个匹配</value>
+  </data>
+  <data name="ExpandContext" xml:space="preserve">
+    <value>显示上下文</value>
+  </data>
+  <data name="HideContext" xml:space="preserve">
+    <value>收起上下文</value>
+  </data>
+  <data name="AddSource" xml:space="preserve">
+    <value>添加资料</value>
+  </data>
+  <data name="NoteHint" xml:space="preserve">
+    <value>粘贴来自可靠来源的片段。保存后，该片段将加入本机的文档，并再次搜索。</value>
+  </data>
+  <data name="TurnGone" xml:space="preserve">
+    <value>该回答已不可用。</value>
+  </data>
+  <data name="SourceChanged" xml:space="preserve">
+    <value>片段已更改，搜索结果已刷新。</value>
+  </data>
+  <data name="SourceError" xml:space="preserve">
+    <value>无法读取或保存本地资料，请重试。</value>
+  </data>
+  <data name="SearchIncomplete" xml:space="preserve">
+    <value>搜索未完成。可以重试。</value>
+  </data>
 </root>

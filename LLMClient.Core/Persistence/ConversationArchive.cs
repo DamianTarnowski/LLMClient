@@ -6,6 +6,10 @@ namespace LLMClient.Core.Persistence;
 /// <summary>Keep only thread previews and the active text timeline in the conversation browser.</summary>
 public sealed partial class ConversationArchive(LocalDatabase store)
 {
+    // White space accepted by string.IsNullOrWhiteSpace, including NBSP.
+    private const string Blanks = "\t\n\v\f\r \u0085\u00A0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006" +
+                                  "\u2007\u2008\u2009\u200A\u2028\u2029\u202F\u205F\u3000";
+
     public static void Migrate(SQLiteConnection db)
     {
         db.CreateTable<Conversation>();
@@ -13,6 +17,18 @@ public sealed partial class ConversationArchive(LocalDatabase store)
         db.Execute("""
             CREATE INDEX IF NOT EXISTS IX_Message_Conversation_Timeline
             ON Message (ConversationId, Timestamp, Id)
+            """);
+        // A legacy reply can only refer to an earlier insertion. Local
+        // timestamps may repeat or move backwards during a clock change.
+        db.Execute("""
+            CREATE INDEX IF NOT EXISTS IX_Message_Conversation_Insertion
+            ON Message (ConversationId, Id)
+            """);
+        // One small index entry per saved attachment. An empty string in
+        // an older row is not a picture. The timeline only needs the IDs.
+        db.Execute("""
+            CREATE INDEX IF NOT EXISTS IX_Message_StoredImage
+            ON Message (ConversationId, Id) WHERE ImageBase64 <> ''
             """);
         // Cover counts without reading the full text or binary columns.
         db.Execute("""
@@ -42,10 +58,11 @@ public sealed partial class ConversationArchive(LocalDatabase store)
               FROM Conversation c
               LEFT JOIN Message m ON m.Id = (
                   SELECT Id FROM Message WHERE ConversationId = c.Id
+                   AND (IsUser = 1 OR trim(Content, ?) <> '' OR ImagePath <> '' OR ImageBase64 <> '')
                    ORDER BY Timestamp DESC, Id DESC LIMIT 1
               )
              ORDER BY COALESCE(m.Timestamp, c.CreatedAt) DESC, c.Id DESC
-            """).ConfigureAwait(false);
+            """, Blanks).ConfigureAwait(false);
 
         List<Conversation> result = new(rows.Count);
         foreach (var row in rows)
@@ -65,6 +82,7 @@ public sealed partial class ConversationArchive(LocalDatabase store)
         public TimelineRow() { }
         public int Id { get; set; }
         public int ConversationId { get; set; }
+        public int? ReplyToId { get; set; }
         public string Content { get; set; } = "";
         public bool IsUser { get; set; }
         public DateTime Timestamp { get; set; }
@@ -78,14 +96,18 @@ public sealed partial class ConversationArchive(LocalDatabase store)
         using var access = await store.AcquireAsync().ConfigureAwait(false);
         // Keep binary payloads out of the list. A visible image can be read by ID.
         var rows = await access.Connection.QueryAsync<TimelineRow>("""
-            SELECT Id, ConversationId, Content, IsUser, Timestamp, ImagePath, EmbeddingVersion,
-                   ImageBase64 IS NOT NULL AS HasStoredImage
+            SELECT Id, ConversationId, ReplyToId, coalesce(Content, '') AS Content, IsUser, Timestamp, ImagePath, EmbeddingVersion,
+                   Id IN (SELECT Id FROM Message WHERE ConversationId = ? AND ImageBase64 <> '') AS HasStoredImage
               FROM Message WHERE ConversationId = ? ORDER BY Timestamp, Id
-            """, conversationId).ConfigureAwait(false);
+            """, conversationId, conversationId).ConfigureAwait(false);
+        // Keep interrupted, empty checkpoints out of the timeline without
+        // deleting any data or concealing an image-only message.
+        rows.RemoveAll(row => !row.IsUser && string.IsNullOrWhiteSpace(row.Content) &&
+            string.IsNullOrEmpty(row.ImagePath) && !row.HasStoredImage);
         return rows.ConvertAll(row => new Message
         {
-            Id = row.Id, ConversationId = row.ConversationId, Content = row.Content,
-            IsUser = row.IsUser, Timestamp = row.Timestamp, ImagePath = row.ImagePath,
+            Id = row.Id, ConversationId = row.ConversationId, ReplyToId = row.ReplyToId,
+            IsUser = row.IsUser, Content = row.Content, Timestamp = row.Timestamp, ImagePath = row.ImagePath,
             EmbeddingVersion = row.EmbeddingVersion, HasStoredImage = row.HasStoredImage
         });
     }
@@ -199,8 +221,9 @@ public sealed partial class ConversationArchive(LocalDatabase store)
         using var access = await store.AcquireAsync().ConfigureAwait(false);
         var changed = await access.Connection.ExecuteAsync("""
             DELETE FROM Message WHERE ConversationId = ? AND Id = ?
-             AND IsUser = 0 AND trim(Content, ?)= ''
-            """, conversationId, id, " \t\r\n").ConfigureAwait(false);
+             AND IsUser = 0 AND trim(coalesce(Content, ''), ?) = ''
+             AND coalesce(ImagePath, '') = '' AND coalesce(ImageBase64, '') = ''
+            """, conversationId, id, Blanks).ConfigureAwait(false);
         return changed == 1;
     }
 }

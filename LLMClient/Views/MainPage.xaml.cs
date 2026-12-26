@@ -1,4 +1,5 @@
 using System.Linq;
+using LLMClient.Core.Persistence;
 using LLMClient.ViewModels;
 using LLMClient.Services;
 using CommunityToolkit.Mvvm.Messaging;
@@ -199,14 +200,32 @@ public partial class MainPage : ContentPage
     private async void OpenLab(object? sender, EventArgs e) => await NavigateAsync(nameof(Views.TokenLabPage));
     private async void ShowHelp(object? sender, EventArgs e) => await NavigateAsync(nameof(Views.HelpPage));
 
-    private async Task NavigateAsync(string route)
+    private async void CheckSources(object? sender, EventArgs e)
+    {
+        if (_navigating || sender is not Button { BindingContext: Message { CanCheckSources: true } reply } ||
+            BindingContext is not MainPageViewModel { CanBrowse: true, SelectedConversation: { } thread } vm ||
+            thread.Id != reply.ConversationId || !thread.Messages.Contains(reply)) return;
+
+        vm.FocusedHit = reply;
+        await NavigateAsync(nameof(Views.SourceCheckPage), new ShellNavigationQueryParameters
+        {
+            [nameof(ReplyReference)] = new ReplyReference(thread.Id, reply.Id)
+        });
+    }
+
+    private async Task NavigateAsync(string route, ShellNavigationQueryParameters? parameters = null)
     {
         if (_navigating || Shell.Current is not { } shell || BindingContext is not MainPageViewModel vm) return;
         _navigating = true;
         DismissDrawer(null, EventArgs.Empty);
-        try { await shell.GoToAsync(route); }
+        try
+        {
+            if (parameters is null) await shell.GoToAsync(route);
+            else await shell.GoToAsync(route, parameters);
+        }
         catch (Exception ex)
         {
+            if (parameters is not null) vm.FocusedHit = null;
             System.Diagnostics.Debug.WriteLine($"Navigation failed ({ex.GetType().Name}).");
             await DisplayAlertAsync(vm.L["Error"], vm.L["PageUnavailable"], "OK");
         }

@@ -20,6 +20,12 @@ When a matching index is loaded, the document view uses 70% cosine and 30% term 
 
 The workflow accepts text and Markdown, CSV, PDF with a text layer and DOCX. Tables in DOCX retain cell boundaries. For older TXT and CSV files, the user can choose Windows-1250 after a UTF-8 decoding error. Scanned pages require separate text recognition.
 
+### From a chat reply to a passage
+
+**[Compare with sources](LOCAL_TRIAL.md)** starts a separate local keyword search. It shows up to five hits, their document names and one-based passage numbers. The app counts distinct search terms and highlights each matching word in the original spelling. Changing the query clears old hits. A match does not establish that the text is reliable or that the chat model saw the passage.
+
+The [document reader](../LLMClient.Core/Persistence/DocumentLibrary.cs) checks the selected passage before fetching neighbouring text. If both ranges are known, overlapping characters are shown once when the substrings agree. Older passages without offsets can repeat words.
+
 ## Model files
 
 Open the model cards before downloading weights. They identify the publisher, intended inputs and applicable terms. The chat exercise uses Qwen, while message and document search use a separate encoder.
@@ -51,6 +57,8 @@ The [recorded inputs and scores](measurements/local-search.json) come from [Embe
 The test exercises the input format, vocabulary, graph, ranking and storage. Three hand-written queries are too few to compare overall model quality. Different models also have different score distributions.
 
 ## Po polsku
+
+Przycisk [Porównaj ze źródłami](LOCAL_TRIAL.md#florencja-czy-rzym) uruchamia wyszukiwanie słów z pytania. Licznik pokazuje, ile różnych słów udało się odnaleźć w danym fragmencie. Model mógł nigdy nie widzieć tego dokumentu.
 
 Wiadomości można znaleźć po dosłownej frazie lub po znaczeniu. W trybie hybrydowym ustawiasz udział wektora. Dla dokumentów liczą się trafione słowa oraz podobieństwo do pytania. Po zmianie modelu odśwież indeks osobno dla rozmów i dokumentów. Starsze wpisy pozostają w bazie, ale aplikacja pomija niezgodne wektory.
 

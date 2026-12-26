@@ -262,12 +262,17 @@
                                                    SemanticProperties.Description="{helpers:Translate AttachedImage}"
                                                    HeightRequest="160" MaximumWidthRequest="245" />
 
-                                    <ActivityIndicator IsVisible="{Binding IsAwaitingText}" IsRunning="{Binding IsAwaitingText}"
-                                                       Color="{AppThemeBinding Light=#5144CC, Dark=#BBB6FF}" />
+                                            <ActivityIndicator IsVisible="{Binding IsAwaitingText}" IsRunning="{Binding IsAwaitingText}"
+                                                               Color="{AppThemeBinding Light=#5144CC, Dark=#BBB6FF}" />
                                             <Label Text="{Binding Content}"
                                                    TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}"
                                                    FontSize="{Binding Source={RelativeSource AncestorType={x:Type vm:MainPageViewModel}}, Path=MessageTextSize, x:DataType=vm:MainPageViewModel}"
                                                    LineHeight="1.35" />
+                                            <Button Style="{StaticResource PanelQuiet}"
+                                                    Text="{helpers:Translate CheckSources}" Clicked="CheckSources"
+                                                    IsVisible="{Binding CanCheckSources}"
+                                                    IsEnabled="{Binding Source={RelativeSource AncestorType={x:Type vm:MainPageViewModel}}, Path=CanBrowse, x:DataType=vm:MainPageViewModel}"
+                                                    HorizontalOptions="Start" FontSize="14" Padding="12,7" />
                                         </StackLayout>
                                     </Border>
                                 </Grid>

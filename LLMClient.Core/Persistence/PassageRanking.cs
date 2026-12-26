@@ -13,8 +13,25 @@ public sealed partial class PassageRanking
     private readonly float _threshold;
     private readonly float _weight;
 
+    public int TermCount => _terms.Length;
+
     [GeneratedRegex(@"[\p{L}\p{M}\p{N}]+", RegexOptions.CultureInvariant)]
     private static partial Regex Words();
+
+    /// <summary>Mark whole words while preserving the original spelling, spacing and accents.</summary>
+    public static IEnumerable<(string Text, bool Matched)> Mark(string text, IEnumerable<string> matchedTerms)
+    {
+        var terms = matchedTerms.Select(ConversationArchive.Compose).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var position = 0;
+        foreach (Match word in Words().Matches(text))
+        {
+            if (!terms.Contains(ConversationArchive.Compose(word.Value))) continue;
+            if (word.Index > position) yield return (text[position..word.Index], false);
+            yield return (word.Value, true);
+            position = word.Index + word.Length;
+        }
+        if (position < text.Length) yield return (text[position..], false);
+    }
 
     public PassageRanking(string input, VectorQuery? query, float threshold, float vectorWeight)
     {
@@ -32,16 +49,19 @@ public sealed partial class PassageRanking
     public PassageMatch? Match(RagChunk chunk)
     {
         if (string.IsNullOrWhiteSpace(chunk.Content)) return null;
+        var cosine = _query?.Score(chunk.EncoderVersion, chunk.Embedding);
+        var vectorHit = _weight > 0 && cosine >= _threshold;
+        if (_weight == 1 && !vectorHit) return null;
+        // A vector-only result can still explain which words matched.
+        // Those words have no influence on selection or ordering here.
         string[] matched = [];
-        if (_weight < 1 && _terms.Length > 0)
+        if (_terms.Length > 0)
         {
             var words = Words().Matches(ConversationArchive.Compose(chunk.Content))
                 .Select(m => m.Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
             matched = [.. _terms.Where(words.Contains)];
         }
         var fraction = _terms.Length == 0 ? 0 : (float)matched.Length / _terms.Length;
-        var cosine = _query?.Score(chunk.EncoderVersion, chunk.Embedding);
-        var vectorHit = _weight > 0 && cosine >= _threshold;
         if (!vectorHit && fraction < .3f) return null;
         // The threshold selects candidates. Within that set a positive
         // similarity must not disappear at the threshold boundary.

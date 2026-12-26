@@ -811,4 +811,52 @@
   <data name="LegacyEncoding" xml:space="preserve">
     <value>Alcuni file non sono in UTF-8. Riprovare a leggere i file TXT e CSV con Windows-1250?</value>
   </data>
+  <data name="CheckSources" xml:space="preserve">
+    <value>Confronta con le fonti</value>
+  </data>
+  <data name="YourQuestion" xml:space="preserve">
+    <value>La tua domanda</value>
+  </data>
+  <data name="EarlierText" xml:space="preserve">
+    <value>Messaggio precedente</value>
+  </data>
+  <data name="ModelReply" xml:space="preserve">
+    <value>Risposta del modello</value>
+  </data>
+  <data name="LocalComparison" xml:space="preserve">
+    <value>Confronta la risposta con i documenti locali. Le parole trovate sono in grassetto. La ricerca avviene senza chiamare il modello.</value>
+  </data>
+  <data name="SearchWords" xml:space="preserve">
+    <value>Parole da cercare</value>
+  </data>
+  <data name="ChooseTerms" xml:space="preserve">
+    <value>Inserisci alcune parole da cercare nei tuoi documenti.</value>
+  </data>
+  <data name="SourceTerms" xml:space="preserve">
+    <value>Brano {0} · corrispondenze {1} su {2} parole</value>
+  </data>
+  <data name="ExpandContext" xml:space="preserve">
+    <value>Mostra contesto</value>
+  </data>
+  <data name="HideContext" xml:space="preserve">
+    <value>Nascondi contesto</value>
+  </data>
+  <data name="AddSource" xml:space="preserve">
+    <value>Aggiungi una fonte</value>
+  </data>
+  <data name="NoteHint" xml:space="preserve">
+    <value>Incolla un brano attendibile. Verrà salvato in Documenti su questo dispositivo e la ricerca verrà ripetuta.</value>
+  </data>
+  <data name="TurnGone" xml:space="preserve">
+    <value>Questa risposta non è più disponibile.</value>
+  </data>
+  <data name="SourceChanged" xml:space="preserve">
+    <value>Il brano è cambiato. La ricerca è stata aggiornata.</value>
+  </data>
+  <data name="SourceError" xml:space="preserve">
+    <value>Impossibile leggere o salvare la fonte locale. Riprova.</value>
+  </data>
+  <data name="SearchIncomplete" xml:space="preserve">
+    <value>La ricerca non si è conclusa. Puoi riprovare.</value>
+  </data>
 </root>

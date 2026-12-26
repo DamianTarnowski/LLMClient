@@ -3,6 +3,10 @@ using SQLite;
 
 namespace LLMClient.Core.Persistence;
 
+public sealed record AdjacentPassages(string Before, string After);
+public sealed record PassageUnavailable;
+public union PassageContext(AdjacentPassages, PassageUnavailable);
+
 public static class DocumentLibrary
 {
     public static async Task<RagDocument> ImportAsync(SQLiteAsyncConnection connection,
@@ -58,6 +62,48 @@ public static class DocumentLibrary
             ChunkCount = row.Total,
             IndexedChunkCount = row.Ready
         })];
+    }
+
+    /// <summary>
+    /// Fetch at most the selected passage and its immediate neighbours.
+    /// Require the same document, title and excerpt before showing more.
+    /// </summary>
+    public static async Task<PassageContext> ReadContextAsync(SQLiteAsyncConnection connection,
+        int documentId, int id, int index, string name, string content, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+        var rows = await connection.QueryAsync<RagChunk>("""
+            SELECT part.Id, part.Content, part.ChunkIndex, part.SourceStart, part.SourceEnd
+            FROM RagChunk part JOIN RagDocument doc ON doc.Id = part.DocumentId
+            WHERE part.DocumentId = ? AND doc.FileName = ?
+              AND part.ChunkIndex BETWEEN ? - 1 AND ? + 1
+            ORDER BY part.ChunkIndex, part.Id LIMIT 4
+            """, documentId, name, index, index).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        if (rows.Select(r => r.ChunkIndex).Distinct().Count() != rows.Count ||
+            rows.Find(r => r.Id == id && r.ChunkIndex == index) is not { } current ||
+            current.Content != content)
+            return new PassageUnavailable();
+
+        var before = rows.Find(r => r.ChunkIndex < index);
+        var after = rows.Find(r => r.ChunkIndex > index);
+        return new AdjacentPassages(
+            before is null ? "" : before.Content[..^Overlap(before, current)],
+            after is null ? "" : after.Content[Overlap(current, after)..]);
+    }
+
+    // Only trim overlap when both ranges are known and the stored texts
+    // agree exactly. Old unpositioned rows retain their complete excerpts.
+    private static int Overlap(RagChunk left, RagChunk right)
+    {
+        if (left.SourceStart is not >= 0 || left.SourceEnd is not { } end ||
+            right.SourceStart is not >= 0 || right.SourceEnd is null ||
+            end - (long)left.SourceStart.Value != left.Content.Length ||
+            right.SourceEnd.Value - (long)right.SourceStart.Value != right.Content.Length ||
+            right.SourceStart < left.SourceStart || right.SourceEnd < end) return 0;
+        var length = end - right.SourceStart.Value;
+        return length > 0 && left.Content.AsSpan(^length..).SequenceEqual(right.Content.AsSpan(..length))
+            ? length : 0;
     }
 
     public static Task<int> CountPendingAsync(SQLiteAsyncConnection db, string? version = null) =>

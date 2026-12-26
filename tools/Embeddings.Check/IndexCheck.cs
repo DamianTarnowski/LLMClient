@@ -72,6 +72,18 @@ internal static class IndexCheck
                 await DocumentLibrary.CountPendingAsync(db, model.Id) != 3 ||
                 (await DocumentLibrary.ReadAsync(db, false, model.IndexVersion)).Any(r => r.IndexedChunkCount != 1))
                 throw new InvalidDataException("Document ranking or coverage does not match the model version.");
+            var pure = new PassageRanking("rower", new VectorQuery(model.IndexVersion, queries[0]), 0, 1);
+            var bike = pure.Match(first.Source);
+            if (bike is null || bike.Terms.Length != 1 || bike.TextScore != 1 || bike.Score != bike.VectorScore)
+                throw new InvalidDataException("A vector hit lost its word trace or changed its score.");
+            var otherVersion = new PassageRanking("rower", new VectorQuery(model.Id, queries[0]), 0, 1);
+            if (otherVersion.Match(first.Source) is not null)
+                throw new InvalidDataException("A literal match was admitted in vector mode with an old encoder.");
+            var unseen = new PassageRanking("telescope", new VectorQuery(model.IndexVersion, queries[0]), 0, 1);
+            if (unseen.Match(first.Source) is not { Terms.Length: 0, TextScore: 0 } semantic ||
+                semantic.Score != bike.Score ||
+                pure.Match(new RagChunk { Content = first.Source.Content, Embedding = first.Source.Embedding }) is not null)
+                throw new InvalidDataException("A lexical trace affected pure vector retrieval.");
             Console.WriteLine("Verified 516 messages, three document vectors, older records and both rankings.");
         }
         finally

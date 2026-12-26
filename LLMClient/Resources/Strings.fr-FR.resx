@@ -812,4 +812,52 @@
   <data name="LegacyEncoding" xml:space="preserve">
     <value>Certains fichiers ne sont pas en UTF-8. Relire les TXT et CSV illisibles avec Windows-1250 ?</value>
   </data>
+  <data name="CheckSources" xml:space="preserve">
+    <value>Comparer aux sources</value>
+  </data>
+  <data name="YourQuestion" xml:space="preserve">
+    <value>Votre question</value>
+  </data>
+  <data name="EarlierText" xml:space="preserve">
+    <value>Message précédent</value>
+  </data>
+  <data name="ModelReply" xml:space="preserve">
+    <value>Réponse du modèle</value>
+  </data>
+  <data name="LocalComparison" xml:space="preserve">
+    <value>Comparez la réponse à vos documents locaux. Les mots trouvés sont en gras. La recherche fonctionne sans appeler le modèle.</value>
+  </data>
+  <data name="SearchWords" xml:space="preserve">
+    <value>Mots à chercher</value>
+  </data>
+  <data name="ChooseTerms" xml:space="preserve">
+    <value>Saisissez quelques mots à chercher dans vos documents.</value>
+  </data>
+  <data name="SourceTerms" xml:space="preserve">
+    <value>Extrait {0} · {1} mots trouvés sur {2}</value>
+  </data>
+  <data name="ExpandContext" xml:space="preserve">
+    <value>Afficher le contexte</value>
+  </data>
+  <data name="HideContext" xml:space="preserve">
+    <value>Masquer le contexte</value>
+  </data>
+  <data name="AddSource" xml:space="preserve">
+    <value>Ajouter une source</value>
+  </data>
+  <data name="NoteHint" xml:space="preserve">
+    <value>Collez un extrait fiable. Il sera enregistré dans Documents sur cet appareil, puis la recherche sera relancée.</value>
+  </data>
+  <data name="TurnGone" xml:space="preserve">
+    <value>Cette réponse est indisponible.</value>
+  </data>
+  <data name="SourceChanged" xml:space="preserve">
+    <value>Cet extrait a changé. La recherche a été actualisée.</value>
+  </data>
+  <data name="SourceError" xml:space="preserve">
+    <value>Impossible de lire ou d’enregistrer la source locale. Réessayez.</value>
+  </data>
+  <data name="SearchIncomplete" xml:space="preserve">
+    <value>La recherche a été interrompue. Vous pouvez la relancer.</value>
+  </data>
 </root>

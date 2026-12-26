@@ -83,8 +83,9 @@ public class RagService : IRagService
         var firstStep = time.ElapsedMilliseconds;
         trace.Timings.Add(new RagTiming("Query", firstStep));
         var documents = await _databaseService.GetRagDocumentsAsync(includeContent: false);
-        var names = documents.ToDictionary(d => d.Id, d => d.FileName);
+        var sources = documents.ToDictionary(d => d.Id);
         var ranking = new PassageRanking(query, vector, minSimilarity, mode == RetrievalMode.Vector ? 1f : .7f);
+        trace.QueryTermCount = ranking.TermCount;
         // Keep the requested context and a bounded set of nearby alternatives.
         var retained = Math.Max(topK, 50);
         var matches = new PriorityQueue<PassageMatch, (float Score, int Tie)>();
@@ -93,6 +94,7 @@ public class RagService : IRagService
         {
             foreach (var chunk in page)
             {
+                ct.ThrowIfCancellationRequested();
                 examined++;
                 var match = ranking.Match(chunk);
                 // The trace retains text and scores, never the vector payload.
@@ -111,7 +113,8 @@ public class RagService : IRagService
         {
             var item = ranked[i];
             var source = item.Source;
-            var name = names.GetValueOrDefault(source.DocumentId, "");
+            var document = sources.GetValueOrDefault(source.DocumentId);
+            var name = document?.FileName ?? "";
             var preview = new System.Globalization.StringInfo(source.Content);
             trace.Candidates.Add(new RagChunkCandidate(source.Id, name, source.Section, source.ChunkIndex,
                 item.VectorScore, item.TextScore, item.Score, (source.Content.Length + 3) / 4, i < topK,
@@ -121,7 +124,8 @@ public class RagService : IRagService
             selected.Add(new RetrievedChunk
             {
                 ChunkId = source.Id, DocumentId = source.DocumentId, DocumentName = name,
-                Content = source.Content, Score = item.Score, ChunkIndex = source.ChunkIndex
+                Content = source.Content, Score = item.Score, ChunkIndex = source.ChunkIndex,
+                HasNeighbours = document?.ChunkCount > 1
             });
         }
         time.Stop();

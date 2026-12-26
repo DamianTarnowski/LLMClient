@@ -227,6 +227,12 @@ public sealed class ConversationArchiveTests : StorageFixture
         Assert.That(await archive.DeleteEmptyAsync(thread.Id, row.Id), Is.False);
         row.Content = "\n\t ";
         await db.UpdateAsync(row);
+        Assert.That(await archive.DeleteEmptyAsync(thread.Id, row.Id), Is.False);
+        row.ImageBase64 = null;
+        await db.UpdateAsync(row);
+        Assert.That(await archive.DeleteEmptyAsync(thread.Id, row.Id), Is.False);
+        row.ImagePath = null;
+        await db.UpdateAsync(row);
         Assert.That(await archive.DeleteEmptyAsync(thread.Id + 1, row.Id), Is.False);
         Assert.That(await archive.DeleteEmptyAsync(thread.Id, row.Id), Is.True);
     }

@@ -35,7 +35,9 @@ try {
 }
 ```
 
-The recorded Linux run passed **251 selected tests** with zero skips. Among them are a failed database open followed by a retry, an upgrade from earlier tables, a 152-message thread, interrupted writes, overlapping profile saves, ordered undo, two-page PDF extraction and DOCX tables on a non-seekable stream. The selection excludes historical integration fixtures and live provider tests.
+The recorded Linux run passed **273 selected tests** with zero skips. Among them are a failed database open followed by a retry, an upgrade from earlier tables, a 152-message thread, interrupted writes, overlapping profile saves, ordered undo, two-page PDF extraction and DOCX tables on a non-seekable stream. The reply and source tests cover the missing link on older records, a clock rollback, cancelled reads, empty text with an attachment and exact reconstruction of neighbouring passages.
+
+[Reply and source tests](../LLMClient.Tests/Storage/ReplySourceTests.cs) The selection excludes historical integration fixtures and live provider tests.
 
 ## Languages
 
@@ -43,7 +45,7 @@ The recorded Linux run passed **251 selected tests** with zero skips. Among them
 python3 tools/check-locales.py
 ```
 
-The script parses nine XAML views, checks localized resource names and compares formatting placeholders. It checked 204 labels across 13 languages. The check covers missing entries and format arguments. It cannot assess translation quality.
+The script parses ten XAML views, checks localized resource names and compares formatting placeholders. It checked 220 labels across 13 languages. The check covers missing entries and format arguments. It cannot assess translation quality.
 
 ## Tokenizer and search models
 
@@ -84,9 +86,11 @@ The emulator run covered the x86-64 app in airplane mode, Polish and English, li
 
 The x86-64 Release build resumed a cancelled download of Qwen2.5 0.5B and loaded the verified model. The subsequent chat and tokenizer exercise ran in airplane mode. In that run the small model answered “Florence” when asked for Italy’s capital. The correct answer is Rome. This checks generation and storage. Generated answers still require independent verification. The Debug build covered chat, indexing and the token lab as well. The ARM64 Release APK was inspected without a device run.
 
+In a later source comparison the updated app reopened the same Italy reply. In a separate conversation after the update the identical question produced “Rome”. Both conversations were accessible after restarting the app. Searching by the question found five of its six words in an independent note. In a separate Debug check a 2,231-character test note was saved from an empty search result. The Android accessibility tree returned 1,498 characters for the first passage and 733 for the surrounding text. Concatenating the two strings reproduced the exact original.
+
 The native package checker covers the ABI set, required libraries, ELF alignment and ZIP placement. The APK script also runs the Android signing and alignment tools.
 
-[EU country profile for Italy](https://european-union.europa.eu/principles-countries-history/eu-countries/italy_en) · [Package checker](../tools/verify-android.py) · [Build script](../tools/apk.ps1)
+[Two replies to one question](LOCAL_TRIAL.md) · [EU country profile for Italy](https://european-union.europa.eu/principles-countries-history/eu-countries/italy_en) · [Package checker](../tools/verify-android.py) · [Build script](../tools/apk.ps1)
 
 ## Po polsku
 

@@ -6,7 +6,18 @@ namespace LLMClient.Core.Models
     public class Message : INotifyPropertyChanged
     {
         [PrimaryKey, AutoIncrement]
-        public int Id { get; set; }
+        public int Id
+        {
+            get;
+            set
+            {
+                if (field == value) return;
+                var available = CanCheckSources;
+                field = value;
+                if (available != CanCheckSources) OnPropertyChanged(nameof(CanCheckSources));
+                OnPropertyChanged();
+            }
+        }
 
         private string _content = string.Empty;
         private bool _isUser;
@@ -17,7 +28,10 @@ namespace LLMClient.Core.Models
         private string? _embeddingVersion;
 
         [Ignore]
-        public bool IsAwaitingText => Writing && string.IsNullOrEmpty(Content);
+        public bool CanCheckSources => Id > 0 && IsBot && !Writing && !string.IsNullOrWhiteSpace(Content);
+
+        [Ignore]
+        public bool IsAwaitingText => Writing && string.IsNullOrWhiteSpace(Content);
         [Ignore]
         public bool Writing
         {
@@ -25,23 +39,28 @@ namespace LLMClient.Core.Models
             set
             {
                 if (field == value) return;
+                var available = CanCheckSources;
                 var waiting = IsAwaitingText;
                 field = value;
                 if (waiting != IsAwaitingText) OnPropertyChanged(nameof(IsAwaitingText));
+                if (available != CanCheckSources) OnPropertyChanged(nameof(CanCheckSources));
                 OnPropertyChanged();
             }
         }
 
         public int ConversationId { get; set; }
+        public int? ReplyToId { get; set; }
 
         public string Content
         {
             get => _content;
             set
             {
+                var available = CanCheckSources;
                 var waiting = IsAwaitingText;
-                _content = value;
+                _content = value ?? string.Empty;
                 if (waiting != IsAwaitingText) OnPropertyChanged(nameof(IsAwaitingText));
+                if (available != CanCheckSources) OnPropertyChanged(nameof(CanCheckSources));
                 OnPropertyChanged();
             }
         }
@@ -51,7 +70,9 @@ namespace LLMClient.Core.Models
             get => _isUser;
             set
             {
+                var available = CanCheckSources;
                 _isUser = value;
+                if (available != CanCheckSources) OnPropertyChanged(nameof(CanCheckSources));
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(IsBot));
             }

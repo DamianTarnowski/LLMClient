@@ -811,4 +811,52 @@
   <data name="LegacyEncoding" xml:space="preserve">
     <value>Sommige bestanden zijn geen UTF-8. Onleesbare TXT- en CSV-bestanden opnieuw lezen met Windows-1250?</value>
   </data>
+  <data name="CheckSources" xml:space="preserve">
+    <value>Met bronnen vergelijken</value>
+  </data>
+  <data name="YourQuestion" xml:space="preserve">
+    <value>Je vraag</value>
+  </data>
+  <data name="EarlierText" xml:space="preserve">
+    <value>Vorig bericht</value>
+  </data>
+  <data name="ModelReply" xml:space="preserve">
+    <value>Antwoord van het model</value>
+  </data>
+  <data name="LocalComparison" xml:space="preserve">
+    <value>Vergelijk het antwoord met je lokale documenten. Gevonden woorden zijn vetgedrukt. Zoeken gebeurt zonder het model aan te roepen.</value>
+  </data>
+  <data name="SearchWords" xml:space="preserve">
+    <value>Zoekwoorden</value>
+  </data>
+  <data name="ChooseTerms" xml:space="preserve">
+    <value>Typ enkele woorden om in je documenten te zoeken.</value>
+  </data>
+  <data name="SourceTerms" xml:space="preserve">
+    <value>Fragment {0} · {1} van {2} woorden gevonden</value>
+  </data>
+  <data name="ExpandContext" xml:space="preserve">
+    <value>Context tonen</value>
+  </data>
+  <data name="HideContext" xml:space="preserve">
+    <value>Context verbergen</value>
+  </data>
+  <data name="AddSource" xml:space="preserve">
+    <value>Bron toevoegen</value>
+  </data>
+  <data name="NoteHint" xml:space="preserve">
+    <value>Plak een betrouwbaar fragment. Het wordt opgeslagen onder Documenten op dit apparaat en de zoekopdracht wordt herhaald.</value>
+  </data>
+  <data name="TurnGone" xml:space="preserve">
+    <value>Dit antwoord is niet meer beschikbaar.</value>
+  </data>
+  <data name="SourceChanged" xml:space="preserve">
+    <value>Het fragment is gewijzigd. De resultaten zijn vernieuwd.</value>
+  </data>
+  <data name="SourceError" xml:space="preserve">
+    <value>De lokale bron kan niet worden gelezen of opgeslagen. Probeer het opnieuw.</value>
+  </data>
+  <data name="SearchIncomplete" xml:space="preserve">
+    <value>De zoekopdracht is niet voltooid. Je kunt het opnieuw proberen.</value>
+  </data>
 </root>

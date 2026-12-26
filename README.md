@@ -2,13 +2,15 @@
 
 [Po polsku](README.pl.md) · [Android build](docs/ANDROID.md) · [Try it without a phone](docs/CHECKS.md) · [Architecture](ARCHITECTURE.md)
 
-Ask a question in airplane mode. Find the answer later, even if you remember only the subject. LLMClient combines a .NET 11 MAUI chat, local GGUF inference, a Rust tokenizer and an optional ONNX search index.
+Ask a question in airplane mode, then compare the reply with a passage on your phone. LLMClient combines .NET 11 MAUI, local GGUF inference, a Rust tokenizer and optional ONNX search.
 
 <p align="center">
   <a href="docs/images/start-en.png"><img src="docs/images/start-en.png" width="31%" alt="Choose a local chat model, an API profile or the offline token lab." /></a>
   <a href="docs/images/token-en.png"><img src="docs/images/token-en.png" width="31%" alt="A Polish sentence split into 13 tokens with one source range highlighted." /></a>
-  <a href="docs/images/search-en.png"><img src="docs/images/search-en.png" width="31%" alt="Search results from the local message index." /></a>
+  <a href="docs/LOCAL_TRIAL.md"><img src="docs/images/compare-en.png" width="31%" alt="A stored reply and a passage from a local document disagree about the capital of Italy." /></a>
 </p>
+
+**[Florence or Rome?](docs/LOCAL_TRIAL.md)** Two offline conversations, two different answers, the same five matching words. See why a match cannot settle a factual question.
 
 ## Three things to try
 
@@ -18,11 +20,15 @@ Open **Token lab** and select `żół` in “Zażółć gęślą jaźń.” The 
 
 ### [2. Find a passage](docs/SEARCH.md#why-did-a-document-match)
 
-In **Documents**, paste a note or import a file. Search for a word and compare the passage with the original. You can build a local index later to include semantic matches.
+In **Documents**, paste a note or import a file. Search for a word from the note. This works before you download a model or build an index.
 
 ### [3. Start an offline chat](docs/ANDROID.md#offline-walkthrough)
 
-Download Qwen and a search model once. Try “What is the capital of Poland?” and search for “Polish capital city”. Compare the text, vector and hybrid modes. A cloud profile is optional.
+Download Qwen once. Ask “What is the capital of Poland?” and find the conversation later. With a search model installed, try “Polish capital city” in the vector and hybrid modes. A cloud profile is optional.
+
+Below a saved reply, tap **Compare with sources** to search your documents using the question. Edit the search or expand the text around a match. This step works without an encoder.
+
+[Android setup](docs/ANDROID.md#offline-walkthrough) · [Vector search screen](docs/images/search-en.png)
 
 ## The same tokenizer at a terminal
 

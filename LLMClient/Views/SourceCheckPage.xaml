@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="LLMClient.Views.SourceCheckPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:LLMClient.ViewModels"
+             xmlns:models="clr-namespace:LLMClient.Core.Models;assembly=LLMClient.Core"
+             xmlns:helpers="clr-namespace:LLMClient.Helpers"
+             Title="{helpers:Translate CheckSources}" Shell.NavBarIsVisible="False"
+             x:DataType="vm:SourceCheckViewModel"
+             BackgroundColor="{AppThemeBinding Light=#F6F7FC, Dark=#101522}">
+    <Grid RowDefinitions="Auto,*,Auto,Auto" SafeAreaEdges="All">
+        <Grid Padding="9,7" ColumnDefinitions="48,*,Auto" ColumnSpacing="7"
+              BackgroundColor="{AppThemeBinding Light=White, Dark=#1B2435}">
+            <Button BackgroundColor="Transparent" Clicked="GoBack" Padding="0" MinimumHeightRequest="48"
+                    SemanticProperties.Description="{helpers:Translate GoBack}" AutomationId="GoBack">
+                <Button.ImageSource>
+                    <FontImageSource FontFamily="MaterialSymbols" Glyph="&#xe5c4;" Size="23"
+                                     Color="{AppThemeBinding Light=#283351, Dark=#EFF2FF}" />
+                </Button.ImageSource>
+            </Button>
+            <Label Grid.Column="1" Text="{helpers:Translate CheckSources}" Style="{StaticResource PanelTitle}"
+                   VerticalOptions="Center" SemanticProperties.HeadingLevel="Level1" />
+            <ActivityIndicator Grid.Column="2" IsRunning="{Binding Busy}" IsVisible="{Binding Busy}" Margin="6,0"
+                               Color="{AppThemeBinding Light=#5144CC, Dark=#B8B4FF}" />
+        </Grid>
+        <ScrollView Grid.Row="1" IsVisible="{Binding Comparing}" VerticalScrollBarVisibility="Default">
+            <VerticalStackLayout Padding="16,14,16,24" MaximumWidthRequest="760" Spacing="12">
+                <Border Style="{StaticResource PanelCard}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Style="{StaticResource PanelCaption}" FontAttributes="Bold" IsVisible="{Binding HasPrompt}"
+                               Text="{Binding PromptLabel}" />
+                        <Label Style="{StaticResource PanelCaption}" IsVisible="{Binding HasPrompt}" Text="{Binding Prompt}"
+                               FontSize="16" AutomationId="OriginalMessage" />
+                        <BoxView HeightRequest="1" Color="{AppThemeBinding Light=#E0E2F1, Dark=#3E4863}"
+                                 IsVisible="{Binding HasPrompt}" Margin="0,3" />
+                        <Label Text="{helpers:Translate ModelReply}" Style="{StaticResource PanelCaption}" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=#4F3DB8, Dark=#C1BAFF}" />
+                        <Label Text="{Binding Answer}" Style="{StaticResource PanelCaption}" FontSize="17"
+                               TextColor="{AppThemeBinding Light=#192138, Dark=#F4F6FE}" AutomationId="StoredAnswer" />
+                    </VerticalStackLayout>
+                </Border>
+                <VerticalStackLayout Spacing="6" Padding="2,2,2,0">
+                    <Label Text="{helpers:Translate SourceLibrary}" Style="{StaticResource PanelTitle}"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="{helpers:Translate LocalComparison}" Style="{StaticResource PanelCaption}" />
+                    <Border Style="{StaticResource PanelCard}" Padding="12,3,5,3">
+                        <Grid ColumnDefinitions="*,50" ColumnSpacing="6">
+                            <Entry Text="{Binding Query}" Style="{StaticResource PanelEntry}" ReturnType="Search"
+                                   IsEnabled="{Binding Idle}" Completed="Search" x:Name="Find" MaxLength="200"
+                                   Placeholder="{helpers:Translate SearchWords}" IsSpellCheckEnabled="False"
+                                   IsTextPredictionEnabled="False" SemanticProperties.Description="{helpers:Translate SearchWords}"
+                                   AutomationId="SourceQuery" />
+                            <Button Grid.Column="1" Style="{StaticResource PanelAction}" Padding="0" Clicked="Search"
+                                    IsEnabled="{Binding Idle}" SemanticProperties.Description="{helpers:Translate Search}"
+                                    AutomationId="SearchSources">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialSymbols" Glyph="&#xe8b6;" Size="23" Color="White" />
+                                </Button.ImageSource>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+                <Label IsVisible="{Binding HasHint}" Text="{Binding Hint}" Style="{StaticResource PanelCaption}"
+                       Margin="4,2" AutomationId="SourceHint" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Hits}" Spacing="12" IsEnabled="{Binding Idle}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SourcePassage">
+                            <Border Style="{StaticResource PanelCard}" Stroke="{AppThemeBinding Light=#A3ACD6, Dark=#6B77A6}">
+                                <VerticalStackLayout Spacing="9">
+                                    <Label Text="{Binding Name}" Style="{StaticResource PanelTitle}" FontSize="17"
+                                           SemanticProperties.HeadingLevel="Level3" />
+                                    <Label Text="{Binding Details}" Style="{StaticResource PanelCaption}" />
+                                    <Label Text="{Binding Before}" Style="{StaticResource PanelCaption}"
+                                           IsVisible="{Binding HasBefore}" />
+                                    <Border BackgroundColor="{AppThemeBinding Light=#EFEEFF, Dark=#2C3354}" Padding="12"
+                                            StrokeThickness="0" StrokeShape="RoundRectangle 12">
+                                        <Label FormattedText="{Binding Quote}" FontSize="16" LineHeight="1.25"
+                                               TextColor="{AppThemeBinding Light=#202845, Dark=#F4F6FE}" />
+                                    </Border>
+                                    <Label Text="{Binding After}" Style="{StaticResource PanelCaption}"
+                                           IsVisible="{Binding HasAfter}" />
+                                    <Button Text="{helpers:Translate ExpandContext}" IsVisible="{Binding CanExpand}"
+                                            Clicked="Expand" Style="{StaticResource PanelQuiet}" />
+                                    <Button Text="{helpers:Translate HideContext}" IsVisible="{Binding Expanded}"
+                                            Clicked="Collapse" Style="{StaticResource PanelQuiet}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Button Text="{helpers:Translate AddSource}" Style="{StaticResource PanelQuiet}" IsEnabled="{Binding Idle}"
+                        Clicked="StartNote" AutomationId="StartSource" />
+            </VerticalStackLayout>
+        </ScrollView>
+        <ScrollView Grid.Row="1" IsVisible="{Binding Editing}">
+            <VerticalStackLayout Padding="16,14,16,24" MaximumWidthRequest="760" Spacing="12">
+                <Border Style="{StaticResource PanelCard}" IsEnabled="{Binding Idle}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{helpers:Translate AddSource}" Style="{StaticResource PanelTitle}" />
+                        <Label Text="{helpers:Translate NoteHint}" Style="{StaticResource PanelCaption}" />
+                        <Label Text="{helpers:Translate DocumentTitle}" Style="{StaticResource PanelCaption}" FontAttributes="Bold" />
+                        <Entry Text="{Binding Name}" IsEnabled="{Binding Idle}" Style="{StaticResource PanelEntry}" x:Name="DocName" MaxLength="180"
+                               SemanticProperties.Description="{helpers:Translate DocumentTitle}" AutomationId="SourceTitle" />
+                        <Label Text="{helpers:Translate DocumentBody}" Style="{StaticResource PanelCaption}" FontAttributes="Bold" />
+                        <Editor Text="{Binding Body}" x:Name="Body" AutoSize="Disabled" HeightRequest="155" IsEnabled="{Binding Idle}"
+                                BackgroundColor="Transparent" FontSize="16" AutomationId="SourceBody"
+                                SemanticProperties.Description="{helpers:Translate DocumentBody}"
+                                TextColor="{AppThemeBinding Light=#192138, Dark=#F4F6FE}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button Text="{helpers:Translate Cancel}" Style="{StaticResource PanelQuiet}" IsEnabled="{Binding Idle}" Clicked="CancelNote" />
+                            <Button Grid.Column="1" Text="{helpers:Translate Save}" Style="{StaticResource PanelAction}"
+                                    IsEnabled="{Binding Idle}" Clicked="SaveNote" AutomationId="SaveSource" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+        <Button Grid.Row="1" Style="{StaticResource PanelAction}" HorizontalOptions="Center" VerticalOptions="Center"
+                Clicked="Retry" Text="{helpers:Translate HistoryRetry}" IsVisible="{Binding CanRetry}" />
+        <Button Grid.Row="2" Text="{helpers:Translate Cancel}" Style="{StaticResource PanelQuiet}" Clicked="Stop"
+                IsVisible="{Binding CanStop}" Margin="16,0,16,8" />
+        <Border Grid.Row="3" Margin="16,0,16,8" StrokeThickness="0" Padding="15,12"
+                StrokeShape="RoundRectangle 15" BackgroundColor="#292959" IsVisible="{Binding HasStatus}">
+            <Label Text="{Binding Status}" TextColor="White" LineHeight="1.2" AutomationId="Status" />
+        </Border>
+    </Grid>
+</ContentPage>

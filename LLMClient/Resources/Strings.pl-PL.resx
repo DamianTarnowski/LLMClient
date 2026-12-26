@@ -1085,4 +1085,52 @@
   <data name="LegacyEncoding" xml:space="preserve">
     <value>Część plików ma inne kodowanie niż UTF-8. Odczytać nieczytelne pliki TXT i CSV z tej partii w Windows-1250?</value>
   </data>
+  <data name="CheckSources" xml:space="preserve">
+    <value>Porównaj ze źródłami</value>
+  </data>
+  <data name="YourQuestion" xml:space="preserve">
+    <value>Twoje pytanie</value>
+  </data>
+  <data name="EarlierText" xml:space="preserve">
+    <value>Poprzednia wiadomość</value>
+  </data>
+  <data name="ModelReply" xml:space="preserve">
+    <value>Odpowiedź modelu</value>
+  </data>
+  <data name="LocalComparison" xml:space="preserve">
+    <value>Porównaj odpowiedź z dokumentami na urządzeniu. Pogrubienie wskazuje szukane słowa. Model nie bierze udziału w wyszukiwaniu.</value>
+  </data>
+  <data name="SearchWords" xml:space="preserve">
+    <value>Szukane słowa</value>
+  </data>
+  <data name="ChooseTerms" xml:space="preserve">
+    <value>Wpisz kilka słów, które chcesz znaleźć w dokumentach.</value>
+  </data>
+  <data name="SourceTerms" xml:space="preserve">
+    <value>Fragment {0} · pasujące słowa {1}/{2}</value>
+  </data>
+  <data name="ExpandContext" xml:space="preserve">
+    <value>Pokaż sąsiedni tekst</value>
+  </data>
+  <data name="HideContext" xml:space="preserve">
+    <value>Ukryj sąsiedni tekst</value>
+  </data>
+  <data name="AddSource" xml:space="preserve">
+    <value>Dodaj źródło</value>
+  </data>
+  <data name="NoteHint" xml:space="preserve">
+    <value>Wklej fragment z zaufanego źródła. Po zapisaniu trafi do Dokumentów na tym urządzeniu, a aplikacja powtórzy wyszukiwanie.</value>
+  </data>
+  <data name="TurnGone" xml:space="preserve">
+    <value>Ta odpowiedź jest już niedostępna.</value>
+  </data>
+  <data name="SourceChanged" xml:space="preserve">
+    <value>Fragment się zmienił. Wyniki zostały odświeżone.</value>
+  </data>
+  <data name="SourceError" xml:space="preserve">
+    <value>Nie udało się odczytać lub zapisać lokalnego źródła. Spróbuj ponownie.</value>
+  </data>
+  <data name="SearchIncomplete" xml:space="preserve">
+    <value>Wyszukiwanie nie zostało zakończone. Możesz je powtórzyć.</value>
+  </data>
 </root>

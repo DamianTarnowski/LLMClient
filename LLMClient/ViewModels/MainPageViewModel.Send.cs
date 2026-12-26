@@ -53,7 +53,7 @@ public partial class MainPageViewModel
             var prior = thread.Messages.TakeLast(20).ToList();
             var question = new Message
             {
-                Content = text, IsUser = true, Timestamp = DateTime.Now, ConversationId = thread.Id,
+                IsUser = true, Content = text, Timestamp = thread.TimeForAppend(DateTime.Now), ConversationId = thread.Id,
                 ImagePath = SelectedImagePath, ImageBase64 = SelectedImageBase64
             };
             question.Id = await _databaseService.SaveMessageAsync(question);
@@ -80,7 +80,11 @@ public partial class MainPageViewModel
                 }
             }
 
-            reply = new Message { IsUser = false, Writing = true, Timestamp = DateTime.Now, ConversationId = thread.Id };
+            reply = new Message
+            {
+                IsUser = false, Writing = true, Timestamp = thread.TimeForAppend(DateTime.Now),
+                ConversationId = thread.Id, ReplyToId = question.Id
+            };
             reply.Id = await _databaseService.SaveMessageAsync(reply);
             thread.Messages.Add(reply);
             UpdateFilteredMessages();

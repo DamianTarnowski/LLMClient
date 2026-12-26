@@ -1044,4 +1044,52 @@
   <data name="LegacyEncoding" xml:space="preserve">
     <value>Some text files are not UTF-8. Retry unreadable TXT and CSV files in this batch using Windows-1250?</value>
   </data>
+  <data name="CheckSources" xml:space="preserve">
+    <value>Compare with sources</value>
+  </data>
+  <data name="YourQuestion" xml:space="preserve">
+    <value>Your question</value>
+  </data>
+  <data name="EarlierText" xml:space="preserve">
+    <value>Previous message</value>
+  </data>
+  <data name="ModelReply" xml:space="preserve">
+    <value>Model reply</value>
+  </data>
+  <data name="LocalComparison" xml:space="preserve">
+    <value>Compare the reply with your local documents. Bold words match the search. No model is called.</value>
+  </data>
+  <data name="SearchWords" xml:space="preserve">
+    <value>Words to find</value>
+  </data>
+  <data name="ChooseTerms" xml:space="preserve">
+    <value>Enter a few words to look for in your documents.</value>
+  </data>
+  <data name="SourceTerms" xml:space="preserve">
+    <value>Passage {0} · word matches {1}/{2}</value>
+  </data>
+  <data name="ExpandContext" xml:space="preserve">
+    <value>Read surrounding text</value>
+  </data>
+  <data name="HideContext" xml:space="preserve">
+    <value>Hide surrounding text</value>
+  </data>
+  <data name="AddSource" xml:space="preserve">
+    <value>Add a source</value>
+  </data>
+  <data name="NoteHint" xml:space="preserve">
+    <value>Paste a passage you trust. Saving adds it to Documents on this device and repeats the search.</value>
+  </data>
+  <data name="TurnGone" xml:space="preserve">
+    <value>This reply is no longer available.</value>
+  </data>
+  <data name="SourceChanged" xml:space="preserve">
+    <value>That passage changed. The search was refreshed.</value>
+  </data>
+  <data name="SourceError" xml:space="preserve">
+    <value>Could not read or save the local source. Try again.</value>
+  </data>
+  <data name="SearchIncomplete" xml:space="preserve">
+    <value>The search did not finish. You can try it again.</value>
+  </data>
 </root>

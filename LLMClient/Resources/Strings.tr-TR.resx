@@ -811,4 +811,52 @@
   <data name="LegacyEncoding" xml:space="preserve">
     <value>Bazı dosyalar UTF-8 değil. Okunamayan TXT ve CSV dosyaları Windows-1250 ile tekrar okunsun mu?</value>
   </data>
+  <data name="CheckSources" xml:space="preserve">
+    <value>Kaynaklarla karşılaştır</value>
+  </data>
+  <data name="YourQuestion" xml:space="preserve">
+    <value>Sorunuz</value>
+  </data>
+  <data name="EarlierText" xml:space="preserve">
+    <value>Önceki ileti</value>
+  </data>
+  <data name="ModelReply" xml:space="preserve">
+    <value>Modelin yanıtı</value>
+  </data>
+  <data name="LocalComparison" xml:space="preserve">
+    <value>Yanıtı cihazınızdaki belgelerle karşılaştırın. Eşleşen sözcükler kalın yazılır. Arama sırasında model çağrılmaz.</value>
+  </data>
+  <data name="SearchWords" xml:space="preserve">
+    <value>Aranacak sözcükler</value>
+  </data>
+  <data name="ChooseTerms" xml:space="preserve">
+    <value>Belgelerinizde aramak istediğiniz birkaç sözcük girin.</value>
+  </data>
+  <data name="SourceTerms" xml:space="preserve">
+    <value>Bölüm {0} · {2} sözcükten {1} tanesi eşleşti</value>
+  </data>
+  <data name="ExpandContext" xml:space="preserve">
+    <value>Bağlamı göster</value>
+  </data>
+  <data name="HideContext" xml:space="preserve">
+    <value>Bağlamı gizle</value>
+  </data>
+  <data name="AddSource" xml:space="preserve">
+    <value>Kaynak ekle</value>
+  </data>
+  <data name="NoteHint" xml:space="preserve">
+    <value>Güvenilir bir metin yapıştırın. Kaydettiğinizde bu cihazdaki Belgelere eklenir ve arama tekrarlanır.</value>
+  </data>
+  <data name="TurnGone" xml:space="preserve">
+    <value>Bu yanıta artık erişilemiyor.</value>
+  </data>
+  <data name="SourceChanged" xml:space="preserve">
+    <value>Metin değişti. Arama sonuçları yenilendi.</value>
+  </data>
+  <data name="SourceError" xml:space="preserve">
+    <value>Yerel kaynak okunamadı veya kaydedilemedi. Tekrar deneyin.</value>
+  </data>
+  <data name="SearchIncomplete" xml:space="preserve">
+    <value>Arama tamamlanmadı. Tekrar deneyebilirsiniz.</value>
+  </data>
 </root>

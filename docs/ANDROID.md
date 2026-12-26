@@ -42,7 +42,7 @@ Run `adb devices` to select a dedicated test device, then use `adb -s SERIAL ins
 3. **Prepare local search.** In **Model settings** choose **EmbeddingGemma 300M Q4**, tap **Load** and allow the download. The two example models together require about 709 MB for the final files, plus space for the app, temporary files and your data.
 4. **Disconnect.** Ask “What is the capital of Poland? Reply with one word.” In the recorded test the device answered “Warsaw”. Generated text may vary. Open a second conversation and come back to check the saved reply.
 5. **Find the exchange.** Open **Search messages**. Try the exact answer in **Text**. In **Vector**, load the installed search model if needed, select **Index messages** and search for “Polish capital city”. **Hybrid** blends the two scores. Tap **Open chat** to return to the message.
-6. **Check a source.** In **Documents**, paste a short note and search for a word from it. Compare the returned passage against your note. Indexing the passages lets local semantic search contribute as well.
+6. **[Compare the reply with a source](LOCAL_TRIAL.md).** Below the answer, tap **Compare with sources**. Add a short note from an independent reference or search documents already on the device. Edit the search if useful. This step works without the search model in step 3.
 
 The Debug run used previously verified model files in the emulator's private test cache. The Release run used the app to download Qwen, cancel, resume, then load it and generate a reply in airplane mode. The Linux client separately repaired a damaged copy of the Q4 search model.
 
@@ -55,3 +55,7 @@ Wybierz jeden cel i zainstaluj odpowiadający mu komponent Rust. Uruchom skrypt 
 Do prób bez konta wystarczą **Laboratorium tokenów**, **Dokumenty** i wyszukiwanie tekstowe. Żeby porozmawiać bez sieci, wybierz Qwen na ekranie czatu, naciśnij **Pobierz**, a następnie **Uruchom**. W ustawieniach wybierz EmbeddingGemma Q4 i naciśnij **Uruchom**, żeby pobrać również model wyszukiwania. Dopiero wtedy włącz tryb samolotowy. Otwórz **Szukaj wiadomości**, wybierz **Wektor** i naciśnij **Indeksuj wiadomości**.
 
 Na emulatorze w wersji Debug użyto wcześniej zweryfikowanych plików. W wersji Release pobieranie Qwena uruchomiono w aplikacji, przerwano i wznowiono. Po odłączeniu sieci model wygenerował odpowiedź. Naprawę niepełnego zestawu plików modelu wyszukiwania sprawdzono osobno na Linuksie.
+
+Pod zapisaną odpowiedzią wybierz **Porównaj ze źródłami**. Możesz dodać notatkę i odczytać fragment bez modelu wyszukiwania.
+
+[Dwie odpowiedzi na pytanie o stolicę Włoch](LOCAL_TRIAL.md#florencja-czy-rzym)

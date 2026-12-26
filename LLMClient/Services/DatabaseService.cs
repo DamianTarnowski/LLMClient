@@ -785,6 +785,13 @@ namespace LLMClient.Services
             await DocumentLibrary.DeleteAsync(database, documentId);
         }
 
+        public async Task<PassageContext> ReadContextAsync(int documentId, int id, int index,
+            string name, string content, CancellationToken ct)
+        {
+            using var lease = await _store.AcquireAsync(ct);
+            return await DocumentLibrary.ReadContextAsync(lease.Connection, documentId, id, index, name, content, ct);
+        }
+
         public async IAsyncEnumerable<IReadOnlyList<RagChunk>> ReadRagPagesAsync(string? version,
             bool pendingOnly = false, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
         {

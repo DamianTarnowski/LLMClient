@@ -1,28 +1,34 @@
 # LLMClient
 
-[English](README.md) · [Android](docs/ANDROID.md) · [Próby bez telefonu](docs/CHECKS.md) · [Architektura](ARCHITECTURE.md)
+[English](README.md) · [Android](docs/ANDROID.md#po-polsku) · [Próby bez telefonu](docs/CHECKS.md) · [Architektura](ARCHITECTURE.md)
 
-Włącz tryb samolotowy, zadaj pytanie na telefonie, a potem odszukaj odpowiedź własnymi słowami. LLMClient łączy czat w .NET 11 MAUI, lokalne modele GGUF, tokenizer w Rust i opcjonalny indeks wyszukiwania ONNX.
+Zadaj pytanie w trybie samolotowym i porównaj odpowiedź z fragmentem dokumentu na telefonie. LLMClient łączy czat w .NET 11 MAUI, lokalne modele GGUF, tokenizer w Rust i opcjonalne wyszukiwanie z ONNX.
 
 <p align="center">
   <a href="docs/images/start-pl.png"><img src="docs/images/start-pl.png" width="31%" alt="Wybór modelu lokalnego, profilu API albo laboratorium tokenów." /></a>
   <a href="docs/images/token-pl.png"><img src="docs/images/token-pl.png" width="31%" alt="Polskie zdanie podzielone na 13 tokenów z podświetlonym tekstem źródłowym." /></a>
-  <a href="docs/images/documents-pl.png"><img src="docs/images/documents-pl.png" width="31%" alt="Wyszukiwanie fragmentów w dokumentach na telefonie." /></a>
+  <a href="docs/LOCAL_TRIAL.md#florencja-czy-rzym"><img src="docs/images/compare-pl.png" width="31%" alt="Model i lokalna notatka podają inne miasta w odpowiedzi na pytanie o stolicę Włoch." /></a>
 </p>
+
+**[Florencja czy Rzym?](docs/LOCAL_TRIAL.md#florencja-czy-rzym)** Dwie rozmowy bez internetu, dwie różne odpowiedzi i te same pasujące słowa. Zobacz, dlaczego samo dopasowanie nie wystarcza do sprawdzenia faktów.
 
 ## Trzy próby na początek
 
-### [1. Sprawdź podział polskiego zdania](docs/ANDROID.md#offline-walkthrough)
+### [1. Sprawdź podział polskiego zdania](docs/ANDROID.md#po-polsku)
 
 Otwórz **Laboratorium tokenów** i dotknij `żół` w zdaniu „Zażółć gęślą jaźń.” Podświetlą się znaki od trzeciego do piątego. Słownik jest w aplikacji, więc możesz zacząć bez konta i bez pobierania modelu.
 
-### [2. Odszukaj fragment](docs/SEARCH.md#why-did-a-document-match)
+### [2. Odszukaj fragment](docs/SEARCH.md#po-polsku)
 
-W widoku **Dokumenty** wklej notatkę lub wybierz plik. Wyszukaj słowo i porównaj fragment z oryginałem. Gdy zechcesz wyszukiwać również po znaczeniu, zbuduj lokalny indeks.
+W widoku **Dokumenty** wklej notatkę lub wybierz plik. Wyszukaj słowo z tekstu. Ta funkcja działa już przed pobraniem modelu i zbudowaniem indeksu.
 
-### [3. Porozmawiaj bez sieci](docs/ANDROID.md#offline-walkthrough)
+### [3. Porozmawiaj bez sieci](docs/ANDROID.md#po-polsku)
 
-Pobierz wcześniej model Qwen i model wyszukiwania. Zapytaj o stolicę Polski, a potem odszukaj rozmowę innymi słowami. Porównaj tryby tekstowy, wektorowy i hybrydowy. Profil w chmurze jest opcjonalny.
+Pobierz Qwena i zapytaj o stolicę Polski. Znajdź rozmowę w historii. Po pobraniu modelu wyszukiwania możesz odszukać ją innymi słowami w trybie wektorowym i hybrydowym. Profil w chmurze jest opcjonalny.
+
+Pod zapisaną odpowiedzią dotknij **Porównaj ze źródłami**. Zmień szukane słowa i rozwiń tekst obok trafienia. Do tej próby wystarczą dokument i zapisana rozmowa.
+
+[Przygotowanie Androida](docs/ANDROID.md#po-polsku) · [Wyszukiwanie w dokumentach](docs/images/documents-pl.png)
 
 ## Ten sam tokenizer w terminalu
 
@@ -45,7 +51,7 @@ Program porównuje domyślną i nazwaną instancję tokenizera, sprawdza wyniki 
 ## Co się dzieje z tekstem?
 
 - Historia rozmów trafia do lokalnej bazy SQLCipher. Podczas pracy aplikacji każdy wątek zachowuje własną niedokończoną wiadomość.
-- Wyszukiwarka korzysta z osobnego tokenizera i zweryfikowanych plików ONNX. Gdy model jest niedostępny, nadal możesz wyszukiwać słowa. Starsze wektory wymagają ponownego zindeksowania.
+- Wyszukiwarka korzysta z osobnego tokenizera i zweryfikowanych plików ONNX. Gdy model jest niedostępny, nadal możesz wyszukiwać słowa. Wyszukiwanie pomija wektory starsze lub z innej wersji modelu, dopóki nie odświeżysz indeksu.
 - Dostawca chmurowy otrzymuje przesłane wiadomości i dołączony kontekst. Opcja **Dołączaj pamięć do zapytań w chmurze** jest domyślnie włączona. **Wyodrębniaj notatki z rozmów** jest domyślnie wyłączona i może powodować dodatkowe opłaty.
 - Profile API zapisują klucze w magazynie urządzenia. **Testuj API** wysyła prawdziwe zapytanie, za które dostawca może naliczyć opłatę. Klucze trzymaj poza repozytorium.
 

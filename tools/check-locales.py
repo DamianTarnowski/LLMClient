@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1] / "LLMClient"
 PAGES = (
     "MainPage", "LocalModelStatusView", "GgufModelManagerPage", "ModelSettingsPage",
     "ModelConfigurationPage", "TokenLabPage", "MemoryPage", "RagDocumentsPage", "SemanticSearchPage",
+    "SourceCheckPage",
 )
 LANGUAGES = {
     "de-DE", "es-ES", "fr-FR", "it-IT", "ja-JP", "ko-KR", "nl-NL",
@@ -51,8 +52,9 @@ def main():
             "RagDocumentsPage": "RagViewModel.cs", "LocalModelStatusView": "LocalModelStatusViewModel.cs",
             "SemanticSearchPage": "SemanticSearchViewModel.cs", "ModelSettingsPage": "ModelSettingsViewModel.cs",
             "ModelConfigurationPage": "ModelConfigurationViewModel.cs",
+            "SourceCheckPage": "SourceCheckViewModel.cs",
         }.get(page, page + "ViewModel*.cs"))]:
-            names.update(re.findall(r'(?:\bL|_language)\??\["(\w+)"\]', code.read_text(encoding="utf-8-sig")))
+            names.update(re.findall(r'(?:\bL|\b_?language)\??\["(\w+)"\]', code.read_text(encoding="utf-8-sig")))
 
     default = resources("")
     failures = []
