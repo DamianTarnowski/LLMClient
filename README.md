@@ -4,6 +4,8 @@
 
 Ask a question in airplane mode, then compare the reply with a passage on your phone. LLMClient combines .NET 11 MAUI, local GGUF inference, a Rust tokenizer and optional ONNX search.
 
+**[Inspect token 138371](https://app.aidamian.uk/portfolio/#en/tokens?sample=1&chosen=2)**. Select a different piece of “Zażółć” and compare its UTF-16 offsets. Four recorded examples are available without downloading a model.
+
 <p align="center">
   <a href="docs/images/start-en.png"><img src="docs/images/start-en.png" width="31%" alt="Choose a local chat model, an API profile or the offline token lab." /></a>
   <a href="docs/images/token-en.png"><img src="docs/images/token-en.png" width="31%" alt="A Polish sentence split into 13 tokens with one source range highlighted." /></a>

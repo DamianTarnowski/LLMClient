@@ -4,6 +4,8 @@
 
 Zadaj pytanie w trybie samolotowym i porównaj odpowiedź z fragmentem dokumentu na telefonie. LLMClient łączy czat w .NET 11 MAUI, lokalne modele GGUF, tokenizer w Rust i opcjonalne wyszukiwanie z ONNX.
 
+**[Zobacz, co kryje token 138371](https://app.aidamian.uk/portfolio/#pl/tokens?sample=1&chosen=2)**. Wybierz inny token w słowie „Zażółć” i porównaj jego zakres z zapisem UTF-16. Pokaz działa na czterech zapisanych wynikach, bez pobierania modelu.
+
 <p align="center">
   <a href="docs/images/start-pl.png"><img src="docs/images/start-pl.png" width="31%" alt="Wybór modelu lokalnego, profilu API albo laboratorium tokenów." /></a>
   <a href="docs/images/token-pl.png"><img src="docs/images/token-pl.png" width="31%" alt="Polskie zdanie podzielone na 13 tokenów z podświetlonym tekstem źródłowym." /></a>
