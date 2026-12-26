@@ -65,6 +65,6 @@ Program porównuje domyślną i nazwaną instancję tokenizera, sprawdza wyniki 
 
 Pakiety Debug i Release uruchomiono na emulatorze Androida x86-64 ze stronami pamięci 16 KiB. Dla ARM64 sprawdzono pakiet APK w konfiguracji Release. Próby nie obejmowały telefonów fizycznych, platform Apple, interfejsu Windows ani zdalnych dostawców czatu.
 
-Pierwotny opis wskazuje licencję MIT. W repozytorium nie ma osobnego pliku LICENSE. Warunki korzystania z modeli określają ich wydawcy.
+Projekt jest udostępniany na [licencji MIT](LICENSE). Warunki korzystania z modeli określają ich wydawcy.
 
 [Pierwotny opis licencji](https://github.com/DamianTarnowski/LLMClient/blob/653ed282db57d82be5af50c055cffb5e69fd128e/README.md#license) · [Wydawcy modeli](docs/SEARCH.md#model-files)

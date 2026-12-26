@@ -65,6 +65,6 @@ The check compares default and named tokenizers, verifies decoder output and exe
 
 Both Debug and Release ran on an Android x86-64 emulator with 16 KiB pages. The ARM64 Release APK passed package checks. Physical phones, Apple targets, Windows UI and cloud chat providers are outside this run.
 
-The original README lists MIT. This repository has no separate LICENSE file. Model publishers maintain their own terms.
+Released under the [MIT License](LICENSE). Model publishers maintain their own terms.
 
 [Original license statement](https://github.com/DamianTarnowski/LLMClient/blob/653ed282db57d82be5af50c055cffb5e69fd128e/README.md#license) · [Model publishers](docs/SEARCH.md#model-files)
